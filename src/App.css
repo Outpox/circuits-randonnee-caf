@@ -71,7 +71,7 @@ h1, h2 { line-height: 1.2; }
   filter: brightness(0.9);
 }
 /* Download button: both texts in one cell, only one visible. */
-.btn[download], .btn-ghost[download] { display: inline-grid; }
+.dl { display: inline-grid; }
 .dl-text, .dl-done { grid-area: 1 / 1; text-align: center; }
 .dl-done { visibility: hidden; font-weight: 600; }
 .is-started .dl-text { visibility: hidden; }
@@ -501,7 +501,7 @@ h1, h2 { line-height: 1.2; }
 /* ---------- Route page: floating back button ---------- */
 .back-fab {
   position: fixed;
-  z-index: 600; /* above Leaflet (400) and the toolbar (500) */
+  z-index: 1100; /* above the toolbar (500) and the Leaflet panes and controls (up to 1000) */
   top: calc(0.6rem + env(safe-area-inset-top));
   left: calc(0.6rem + env(safe-area-inset-left));
   display: grid;
@@ -518,6 +518,29 @@ h1, h2 { line-height: 1.2; }
 .route { padding-top: 0.25rem; }
 /* Keep the site name clear of the floating button. */
 body:has(.back-fab) .site-header { padding-left: 4.2rem; }
+
+/* ---------- Route page: map ---------- */
+.route-map-wrap { position: relative; margin: 1.25rem -1rem; }
+.route-map { height: min(65dvh, 26rem); background: #e9ece6; }
+.route-map-hint {
+  position: absolute;
+  z-index: 500;
+  left: 50%;
+  bottom: 1.75rem;
+  translate: -50% 0;
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgb(27 42 34 / 75%);
+  color: #fff;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (min-width: 40rem) {
+  .route-map-wrap { margin: 1.5rem 0; }
+  .route-map { height: min(70dvh, 32rem); border-radius: 0.75rem; overflow: hidden; }
+}
 
 /* ---------- Route page: variants ---------- */
 .variants ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }

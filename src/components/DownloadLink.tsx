@@ -1,13 +1,37 @@
-import { createSignal, onSettled } from 'solid-js';
+import { createSignal, onSettled, Show } from 'solid-js';
 import { formatBytes } from '../lib/format';
 import type { Download } from '../lib/types';
 import { asset } from '../router';
 
 /**
  * A download button. Phones often show nothing when a download starts, so
- * the button says so for a moment after the tap.
+ * the button says so for a moment after the tap. A PDF opens in a new tab.
  */
-export default function DownloadLink(props: { download: Download; class?: string }) {
+type Props = { download: Download; class?: string };
+
+export default function DownloadLink(props: Props) {
+  return (
+    <Show when={props.download.kind === 'pdf'} fallback={<FileLink {...props} />}>
+      <PdfLink {...props} />
+    </Show>
+  );
+}
+
+/** A PDF opens in a new tab: the browser shows it, and the visitor can save it from there. */
+function PdfLink(props: Props) {
+  return (
+    <a class={[props.class ?? 'btn', 'dl']} href={asset(props.download.href)} target="_blank" rel="noopener">
+      <span class="dl-text">
+        {props.download.label} <small>({formatBytes(props.download.bytes)})</small>{' '}
+        <span aria-hidden="true">↗</span>
+        <span class="visually-hidden"> (nouvel onglet)</span>
+      </span>
+    </a>
+  );
+}
+
+/** A file to download (GPX): the button says for a moment that the download started. */
+function FileLink(props: Props) {
   const [started, setStarted] = createSignal(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
   onSettled(() => () => clearTimeout(timer));
@@ -20,7 +44,7 @@ export default function DownloadLink(props: { download: Download; class?: string
 
   return (
     <a
-      class={[props.class ?? 'btn', { 'is-started': started() }]}
+      class={[props.class ?? 'btn', 'dl', { 'is-started': started() }]}
       href={asset(props.download.href)}
       download
       onClick={onClick}

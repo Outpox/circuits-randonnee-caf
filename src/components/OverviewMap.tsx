@@ -2,26 +2,15 @@ import 'leaflet/dist/leaflet.css';
 import type * as Leaflet from 'leaflet';
 import { createEffect, createSignal, onSettled } from 'solid-js';
 import { formatKm, formatMeters } from '../lib/format';
+import { createIgnMap, GREEN, HIT, LINE, LINE_HI, ORANGE, toLatLng, VARIANT, VARIANT_HI } from '../lib/ign';
 import type { RouteSummary } from '../lib/types';
 import { asset, paths, srcset } from '../router';
-
-const IGN_ATTRIBUTION = '© <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> – Géoplateforme';
-/** One IGN Géoplateforme WMTS layer (free, no key). `matrixSet` and `style` come from the GetCapabilities document. */
-const ign = (layer: string, format: string, matrixSet = 'PM', style = 'normal') =>
-  `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=${style}&TILEMATRIXSET=${matrixSet}` +
-  `&LAYER=${layer}&FORMAT=${format}&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}`;
-
-const GREEN = '#1f6f50';
-const ORANGE = '#d9480f';
-const LINE = { color: GREEN, weight: 4, opacity: 0.85 };
-const LINE_HI = { color: ORANGE, weight: 7, opacity: 1 };
-const VARIANT = { color: GREEN, weight: 3, opacity: 0.8, dashArray: '6 7' };
-const VARIANT_HI = { color: ORANGE, weight: 4, opacity: 1, dashArray: '6 7' };
 
 interface RouteLayers {
   line: Leaflet.Polyline;
   start: Leaflet.CircleMarker;
   variants: Leaflet.Polyline[];
+  hits: Leaflet.Polyline[];
 }
 
 interface Ctx {
@@ -106,34 +95,8 @@ export default function OverviewMap(props: OverviewMapProps) {
 
     import('leaflet').then((L) => {
       if (disposed) return;
-      // Wheel zoom only after a click, so the map does not trap page scrolling (also in an iframe).
-      map = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.5 });
-      map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
-      // crossOrigin: CORS requests let the service worker keep the tiles (IGN sends no cache headers).
-      const tiles = (url: string, opts: Leaflet.TileLayerOptions = {}) =>
-        L.tileLayer(url, { maxZoom: 19, attribution: IGN_ATTRIBUTION, crossOrigin: true, ...opts });
-      const plan = tiles(ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png')).addTo(map);
-      // Higher zooms than the source has: Leaflet enlarges the last level (maxNativeZoom).
-      const planHd = tiles(ign('IGNF_PLAN-IGN-HD', 'image/jpeg', 'PM_6_18', 'PLAN-IGN-HD'), { minZoom: 6, maxNativeZoom: 18 });
-      const photos = tiles(ign('ORTHOIMAGERY.ORTHOPHOTOS', 'image/jpeg'));
-      const contours = tiles(ign('ELEVATION.CONTOUR.LINE', 'image/png', 'PM_6_18'), { minZoom: 6, maxNativeZoom: 18, opacity: 0.8 });
-      const relief = tiles(ign('IGNF_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW', 'image/png', 'PM_6_17'), {
-        minZoom: 6,
-        maxNativeZoom: 17,
-        opacity: 0.35,
-      });
-      L.control
-        .layers(
-          { 'Plan IGN': plan, 'Plan IGN HD': planHd, 'Photos aériennes': photos },
-          { 'Courbes de niveau': contours, 'Relief (estompage)': relief },
-          { position: 'topright' },
-        )
-        .addTo(map);
-      map.on('click', () => {
-        map!.scrollWheelZoom.enable();
-        map!.closePopup(); // a tap outside the traces (taps on a trace do not reach the map)
-      });
-      map.on('mouseout', () => map!.scrollWheelZoom.disable());
+      map = createIgnMap(L, el);
+      map.on('click', () => map!.closePopup()); // a tap outside the traces (taps on a trace do not reach the map)
 
       // closeOnClick false: Leaflet would close the popup on "preclick", before the
       // trace gets the click, and the second tap would never see the selection.
@@ -147,9 +110,8 @@ export default function OverviewMap(props: OverviewMapProps) {
       });
 
       const layers: Ctx['layers'] = new Map();
-      const toLatLng = (line: [number, number][]) => line.map(([lon, lat]) => [lat, lon] as [number, number]);
       for (const r of props.routes) {
-        const line = L.polyline(toLatLng(r.line), { ...LINE });
+        const line = L.polyline(toLatLng(r.line), { ...LINE, interactive: false });
         const start = L.circleMarker([r.start.lat, r.start.lon], {
           radius: 8,
           color: '#fff',
@@ -157,8 +119,11 @@ export default function OverviewMap(props: OverviewMapProps) {
           fillColor: GREEN,
           fillOpacity: 1,
         });
-        const variants = r.variants.flatMap((v) => (v.line ? [L.polyline(toLatLng(v.line), { ...VARIANT })] : []));
-        const all = [line, start, ...variants];
+        const variantLines = r.variants.flatMap((v) => (v.line ? [toLatLng(v.line)] : []));
+        const variants = variantLines.map((ll) => L.polyline(ll, { ...VARIANT, interactive: false }));
+        // The visible lines take no events: the wide invisible lines above them do.
+        const hits = [toLatLng(r.line), ...variantLines].map((ll) => L.polyline(ll, { ...HIT, pane: 'hits' }));
+        const all = [start, ...hits];
 
         const onTap = (e: Leaflet.LeafletMouseEvent) => {
           L.DomEvent.stopPropagation(e); // the map click would close the popup at once
@@ -177,7 +142,7 @@ export default function OverviewMap(props: OverviewMapProps) {
             layer.on('mouseout', () => props.onHighlight(null));
           }
         }
-        layers.set(r.slug, { line, start, variants });
+        layers.set(r.slug, { line, start, variants, hits });
       }
 
       // A map hidden in list view has no size. When it shows again, Leaflet
@@ -205,8 +170,8 @@ export default function OverviewMap(props: OverviewMapProps) {
     () => ({ c: ctx(), visible: props.visible }),
     ({ c, visible }) => {
       if (!c) return;
-      for (const [slug, { line, start, variants }] of c.layers) {
-        for (const layer of [line, ...variants, start]) {
+      for (const [slug, { line, start, variants, hits }] of c.layers) {
+        for (const layer of [line, ...variants, ...hits, start]) {
           if (visible.has(slug)) layer.addTo(c.map);
           else layer.remove();
         }

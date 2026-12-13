@@ -5,6 +5,7 @@ import { createMemo, For, Show } from 'solid-js';
 import Carousel from '../../components/Carousel';
 import DownloadLink from '../../components/DownloadLink';
 import Ffrando from '../../components/Ffrando';
+import RouteMap from '../../components/RouteMap';
 import { formatDuration, formatKm, formatMeters } from '../../lib/format';
 import { cameFromHome } from '../../lib/nav';
 import { getRouteDetail } from '../../lib/routes';
@@ -53,6 +54,8 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
             <Ffrando rating={r().ffrando} />
             <p class="start"><strong>Départ :</strong> {r().start.label}</p>
           </section>
+
+          <RouteMap route={r()} />
 
           <section class="downloads" aria-label="Téléchargements">
             <h2>Téléchargements</h2>
