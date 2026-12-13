@@ -31,9 +31,7 @@ export default function RouteMap(props: { route: RouteDetail }) {
     import('leaflet').then((L) => {
       if (disposed) return;
       const r = props.route;
-      // Zoom buttons on the right: the floating back button covers the top left corner.
-      map = createIgnMap(L, el, { dragging: !touch, zoomControl: false });
-      L.control.zoom({ position: 'topright' }).addTo(map);
+      map = createIgnMap(L, el, { dragging: !touch });
       if (touch) {
         setLocked(true);
         map.on('click', () => {
