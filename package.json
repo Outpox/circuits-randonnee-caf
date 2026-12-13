@@ -6,7 +6,7 @@
     "content": "node scripts/build-content.ts",
     "dev": "node scripts/build-content.ts && vite",
     "build": "node scripts/build-content.ts && vite build && node scripts/prerender.ts",
-    "preview": "sirv dist/client --port 4173",
+    "preview": "sirv dist/client --port 4173 --etag --maxage 600",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src scripts"
@@ -31,6 +31,7 @@
     "filesystem-routing": "0.5.0",
     "marked": "^18.4.1",
     "oxlint": "^1.97.0",
+    "sharp": "^0.35.6",
     "sirv-cli": "^3.0.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",

@@ -33,8 +33,11 @@ content/routes/circuit-a/
   index.md      front matter + text
   trace.gpx     required
   guide.pdf     optional, offered as "Topoguide (PDF)"
-  photos/       optional, cover.jpg is the tile image
+  photos/       optional, cover.jpg is the tile image and the first carousel photo
+  variante-<id>.gpx   optional, one file per entry in "variants:"
 ```
+
+Site-wide: `content/site/hero.jpg` is the home page header photo.
 
 Front matter:
 
@@ -52,6 +55,14 @@ tags: [forêt, patrimoine]
 months: [4, 5, 6, 7, 8, 9, 10] # optional, recommended months
 loop: true                     # optional, default is computed from the GPX
 ffrando: { effort: 2, technicite: 1, risque: 1 }   # FFRandonnée rating, 1 to 5
+captions:                      # optional, photo file name -> caption (also the alt text)
+  cover.jpg: Sentier en forêt de Haye
+variants:                      # optional, alternative ways
+  - id: haut-de-la-taye        # trace file: variante-haut-de-la-taye.gpx
+    title: Variante par le Haut de la Taye
+    summary: Retour direct à Chaligny par le sentier du Haut de la Taye.
+    distance_km: 10.7          # shown only while the GPX is missing
+    gain: 255
 ---
 Markdown text: route steps, points of interest, history.
 ```
@@ -59,6 +70,14 @@ Markdown text: route steps, points of interest, history.
 The build computes distance, elevation gain and loss, lowest and highest point,
 the elevation profile and the map lines from `trace.gpx`. The public GPX copy has
 its timestamps removed.
+
+Variants: with `variante-<id>.gpx`, the figures come from the GPX, the page offers
+the GPX, and the overview map shows a dashed line. Without the file, the page shows
+the text, the figures from the front matter and "Trace GPX à venir".
+
+Photos: the build makes WebP copies 480, 960 and 1600 px wide (never wider than
+the original), and the page lets the browser pick one. The copies are kept in
+`node_modules/.cache/photos`, so only new or changed photos are encoded again.
 
 FFRandonnée rating: `effort` comes from [IBP Index](https://www.ibpindex.com) for the
 trace; `technicite` and `risque` follow the FFRandonnée guide. Add
@@ -75,8 +94,19 @@ without a photo.
    - `src/generated/routes.json`: summaries for the home page (about 1.3 KiB per route).
    - `src/generated/routes/<slug>.json`: everything for one route page. Vite makes
      one chunk per route, so a visitor loads only the route that they open.
-   - `public/routes/<slug>/`: the files to download.
+   - `public/routes/<slug>/`: the files to download, and the photo sizes.
+   - `public/site/` and `src/generated/site.json`: the header photo.
 2. `vite build` (SSR start mode) emits the client assets and a server handler.
 3. `scripts/prerender.ts` calls the handler for `/`, each route and a 404 page, and
    writes the HTML into `dist/client`. The server bundle is then removed.
    Each page is complete HTML and hydrates on the client.
+
+## Cache
+
+- GitHub Pages sends `Cache-Control: max-age=600` for every file. `pnpm preview`
+  sends the same headers.
+- The IGN tile server sends no cache headers, so `public/sw.js` (a service worker,
+  production build only) keeps up to 3000 tiles on the device. It also keeps the
+  built files and the photos. Pages always come from the network.
+- A service worker needs HTTPS or `localhost`: it does not run over a plain
+  `http://<ip>` address.

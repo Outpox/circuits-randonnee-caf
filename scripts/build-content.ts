@@ -2,7 +2,9 @@
  * Reads content/routes/<slug>/ and writes:
  *   src/generated/routes.json          summaries for the home page (small, loaded up front)
  *   src/generated/routes/<slug>.json   full data for one route page (code-split, loaded on demand)
- *   public/routes/<slug>/...           files to download (GPX without timestamps, PDF, photos)
+ *   src/generated/site.json            site-wide data (hero photo)
+ *   public/routes/<slug>/...           files to download (GPX without timestamps, PDF) and photo sizes
+ *   public/site/...                    site-wide photo sizes
  *
  * Run: node scripts/build-content.ts
  */
@@ -11,12 +13,15 @@ import { join, extname } from 'node:path';
 import { marked } from 'marked';
 import { ContentError, splitFrontMatter, validateFrontMatter } from './lib/content.ts';
 import { computeStats, elevationProfile, parseGpx, round, simplify, stripTimes } from './lib/gpx.ts';
-import type { Download, RouteDetail, RouteSummary } from '../src/lib/types.ts';
+import { processPhoto } from './lib/photos.ts';
+import type { Download, Photo, RouteDetail, RouteSummary, VariantDetail } from '../src/lib/types.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CONTENT = join(ROOT, 'content/routes');
 const GEN = join(ROOT, 'src/generated');
 const PUBLIC = join(ROOT, 'public/routes');
+const SITE = join(ROOT, 'content/site');
+const PUBLIC_SITE = join(ROOT, 'public/site');
 
 /** Tolerances in metres for the two line simplifications. */
 const OVERVIEW_TOLERANCE = 25;
@@ -25,7 +30,14 @@ const PHOTO_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-function buildRoute(slug: string): { summary: RouteSummary; detail: RouteDetail; order: number } {
+interface Built {
+  summary: RouteSummary;
+  detail: RouteDetail;
+  order: number;
+  warnings: string[];
+}
+
+async function buildRoute(slug: string): Promise<Built> {
   const dir = join(CONTENT, slug);
   if (!SLUG.test(slug)) throw new ContentError(`folder name "${slug}": use lower-case letters, digits and dashes`);
 
@@ -58,16 +70,48 @@ function buildRoute(slug: string): { summary: RouteSummary; detail: RouteDetail;
     downloads.push({ kind: 'pdf', label: 'Topoguide (PDF)', href: `${base}/${pdfName}`, bytes: statSync(guidePath).size });
   }
 
-  let cover: string | null = null;
-  let gallery: string[] = [];
+  const photos: Photo[] = [];
   const photoDir = join(dir, 'photos');
   if (existsSync(photoDir)) {
-    const photos = readdirSync(photoDir).filter((f) => PHOTO_EXT.has(extname(f).toLowerCase())).sort();
-    mkdirSync(join(out, 'photos'), { recursive: true });
-    for (const p of photos) copyFileSync(join(photoDir, p), join(out, 'photos', p));
-    const c = photos.find((p) => p.startsWith('cover.')) ?? photos[0];
-    if (c) cover = `${base}/photos/${c}`;
-    gallery = photos.filter((p) => p !== c).map((p) => `${base}/photos/${p}`);
+    const files = readdirSync(photoDir).filter((f) => PHOTO_EXT.has(extname(f).toLowerCase())).sort();
+    // The cover goes first: cover.* if there is one, else the first file.
+    const c = files.find((p) => p.startsWith('cover.')) ?? files[0];
+    const ordered = c ? [c, ...files.filter((f) => f !== c)] : [];
+    for (const f of ordered) {
+      photos.push(await processPhoto(join(photoDir, f), join(out, 'photos'), `${base}/photos`, fm.captions[f] ?? ''));
+    }
+    for (const name of Object.keys(fm.captions)) {
+      if (!files.includes(name)) throw new ContentError(`captions: no photo named "${name}" in photos/`);
+    }
+  }
+
+  // Variants: variante-<id>.gpx next to trace.gpx. Without the file, the page shows the text and "GPX à venir".
+  const warnings: string[] = [];
+  const variants: VariantDetail[] = fm.variants.map((v) => {
+    const file = join(dir, `variante-${v.id}.gpx`);
+    if (!existsSync(file)) {
+      warnings.push(`variant "${v.id}": variante-${v.id}.gpx is missing (page shows "GPX à venir")`);
+      return { id: v.id, title: v.title, summary: v.summary, line: null, distanceKm: v.distanceKm ?? null, gain: v.gain ?? null, download: null };
+    }
+    const xml = readFileSync(file, 'utf8');
+    const pts = parseGpx(xml).points;
+    const st = computeStats(pts);
+    const name = `caf-nancy-${slug}-variante-${v.id}.gpx`;
+    const pub = stripTimes(xml);
+    writeFileSync(join(out, name), pub);
+    return {
+      id: v.id,
+      title: v.title,
+      summary: v.summary,
+      line: simplify(pts, OVERVIEW_TOLERANCE),
+      distanceKm: round(st.distance / 1000, 1),
+      gain: st.gain,
+      download: { kind: 'gpx', label: `GPX ${v.title}`, href: `${base}/${name}`, bytes: Buffer.byteLength(pub) },
+    };
+  });
+  for (const f of readdirSync(dir)) {
+    const m = /^variante-(.+)\.gpx$/.exec(f);
+    if (m && !fm.variants.some((v) => v.id === m[1])) warnings.push(`${f} has no entry in "variants:" and is not used`);
   }
 
   const first = points[0];
@@ -93,7 +137,8 @@ function buildRoute(slug: string): { summary: RouteSummary; detail: RouteDetail;
     },
     bbox: stats.bbox.map((v) => round(v, 5)) as RouteSummary['bbox'],
     line: simplify(points, OVERVIEW_TOLERANCE),
-    cover,
+    cover: photos[0] ?? null,
+    variants: variants.map((v) => ({ id: v.id, title: v.title, line: v.line })),
   };
 
   const detail: RouteDetail = {
@@ -102,26 +147,36 @@ function buildRoute(slug: string): { summary: RouteSummary; detail: RouteDetail;
     profile: elevationProfile(points),
     track: simplify(points, DETAIL_TOLERANCE),
     downloads,
-    photos: gallery,
+    photos,
+    variants,
   };
 
-  return { summary, detail, order: fm.order ?? Infinity };
+  return { summary, detail, order: fm.order ?? Infinity, warnings };
 }
 
-function main() {
-  rmSync(GEN, { recursive: true, force: true });
+async function buildSite(): Promise<{ hero: Photo | null }> {
+  const hero = ['hero.jpg', 'hero.jpeg', 'hero.png', 'hero.webp'].map((f) => join(SITE, f)).find(existsSync);
+  // Low quality is fine: the hero sits under a dark gradient and text.
+  return { hero: hero ? await processPhoto(hero, PUBLIC_SITE, 'site', '', 45) : null };
+}
+
+async function main() {
+  // src/generated is overwritten in place, not deleted first: a running dev
+  // server would otherwise see the files missing for a moment.
   rmSync(PUBLIC, { recursive: true, force: true });
+  rmSync(PUBLIC_SITE, { recursive: true, force: true });
   mkdirSync(join(GEN, 'routes'), { recursive: true });
 
   const slugs = readdirSync(CONTENT).filter((f) => statSync(join(CONTENT, f)).isDirectory());
-  const built: ReturnType<typeof buildRoute>[] = [];
+  const built: Built[] = [];
   const errors: string[] = [];
   const warnings: string[] = [];
 
   for (const slug of slugs) {
     try {
-      const r = buildRoute(slug);
+      const r = await buildRoute(slug);
       built.push(r);
+      for (const w of r.warnings) warnings.push(`${slug}: ${w}`);
       if (!r.summary.ffrando) warnings.push(`${slug}: no FFRando rating (ffrando: effort/technicite/risque)`);
       else if (r.summary.ffrando.placeholder) warnings.push(`${slug}: FFRando rating is a placeholder (remove "placeholder: true" once real)`);
       if (!r.summary.cover) warnings.push(`${slug}: no photo (add photos/cover.jpg)`);
@@ -139,9 +194,12 @@ function main() {
   built.sort((a, b) => a.order - b.order || a.summary.title.localeCompare(b.summary.title, 'fr'));
   writeFileSync(join(GEN, 'routes.json'), JSON.stringify(built.map((b) => b.summary)));
   for (const b of built) writeFileSync(join(GEN, 'routes', `${b.summary.slug}.json`), JSON.stringify(b.detail));
+  const keep = new Set(built.map((b) => `${b.summary.slug}.json`));
+  for (const f of readdirSync(join(GEN, 'routes'))) if (!keep.has(f)) rmSync(join(GEN, 'routes', f));
+  writeFileSync(join(GEN, 'site.json'), JSON.stringify(await buildSite()));
 
   const size = statSync(join(GEN, 'routes.json')).size;
   console.log(`content: ${built.length} routes, routes.json ${(size / 1024).toFixed(1)} KiB`);
 }
 
-main();
+await main();

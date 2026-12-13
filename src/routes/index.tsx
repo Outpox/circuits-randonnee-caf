@@ -1,12 +1,12 @@
 import { Title } from '@solidjs/meta';
 import { useNavigate } from '@solidjs/router';
-import { createEffect, createMemo, createSignal, For, onSettled, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, flush, For, onSettled, Show } from 'solid-js';
 import FilterPanel from '../components/FilterPanel';
 import OverviewMap from '../components/OverviewMap';
 import RouteTile from '../components/RouteTile';
 import { activeCount, applyFilters, emptyFilters, fromQuery, optionCounts, toQuery, type FilterState } from '../lib/filters';
-import { routes } from '../lib/routes';
-import { asset } from '../router';
+import { routes, site } from '../lib/routes';
+import { asset, srcset } from '../router';
 
 /** Width from which filters, list and map show side by side (keep in step with App.css). */
 const WIDE = '(min-width: 64rem)';
@@ -30,12 +30,24 @@ export default function Home() {
   const counts = createMemo(() => optionCounts(routes, filters()));
   const active = createMemo(() => activeCount(filters()));
   const communes = [...new Set(routes.map((r) => r.commune))].sort((a, b) => a.localeCompare(b, 'fr'));
-  // Leaflet and the map tiles load only once the map is on screen.
-  const showMap = createMemo(() => hydrated() && (wide() || view() === 'map'));
+  // Leaflet and the map tiles load only once the map is on screen. After
+  // that the map stays loaded (hidden in list view), so a switch back is instant.
+  const [mapWanted, setMapWanted] = createSignal(false);
+  const showMap = createMemo(() => hydrated() && (wide() || mapWanted()));
 
   onSettled(() => {
     setFilters(fromQuery(location.search));
-    if (new URLSearchParams(location.search).get('vue') === 'carte') setView('map');
+    if (new URLSearchParams(location.search).get('vue') === 'carte') {
+      setView('map');
+      setMapWanted(true);
+      // A shared map link on a phone: show the map, not the hero. Only from the
+      // top of the page, so a scroll position that Back restores is kept.
+      if (!window.matchMedia(WIDE).matches && window.scrollY === 0) {
+        // After the DOM shows the map, or the page is too short to scroll.
+        // (flush() is not allowed inside onSettled: wait for the microtask after it.)
+        queueMicrotask(scrollToMap);
+      }
+    }
     setHydrated(true);
     const mq = window.matchMedia(WIDE);
     setWide(mq.matches);
@@ -62,14 +74,29 @@ export default function Home() {
   const reset = () => setFilters({ ...emptyFilters(), q: filters().q });
   const open = (slug: string) => navigate(`/circuits/${slug}`);
 
-  // On a phone the map fills the screen under the toolbar: scroll the hero away.
-  const showMapView = () => {
-    setView('map');
-    // After the DOM update: before it, the map is hidden and the page is too short to scroll.
-    onSettled(() => {
-      const top = layout.getBoundingClientRect().top + window.scrollY - toolbar.offsetHeight;
-      if (window.scrollY < top) window.scrollTo({ top, behavior: 'instant' });
-    });
+  const scrollToMap = () => {
+    const top = layout.getBoundingClientRect().top + window.scrollY - toolbar.offsetHeight;
+    if (window.scrollY < top) window.scrollTo({ top, behavior: 'instant' });
+  };
+
+  /**
+   * List <-> map switch on a phone. The new view slides in (View Transitions
+   * API, where the browser has it). For the map, the page scrolls so the map
+   * fills the screen under the toolbar.
+   */
+  const switchView = (next: 'list' | 'map') => {
+    if (next === view()) return;
+    const apply = () => {
+      setView(next);
+      if (next === 'map') setMapWanted(true);
+      flush(); // the DOM must show the new view before the scroll and the snapshot
+      if (next === 'map') scrollToMap();
+    };
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || reduce) return apply();
+    document.documentElement.dataset.slide = next === 'map' ? 'left' : 'right';
+    const t = document.startViewTransition(apply);
+    t.finished.finally(() => delete document.documentElement.dataset.slide);
   };
 
   const panel = (onClose?: () => void) => (
@@ -89,7 +116,19 @@ export default function Home() {
       <Title>Sentiers du CAF Nancy</Title>
 
       <section class="hero">
-        <img src={asset('images/hero.jpg')} alt="" fetchpriority="high" />
+        <Show when={site.hero}>
+          {(p) => (
+            <img
+              src={asset(p().src)}
+              srcset={srcset(p())}
+              // On a phone the hero is small and dark: a smaller file is enough.
+              sizes="(max-width: 40rem) 80vw, 100vw"
+              alt=""
+              fetchpriority="high"
+              style={{ 'background-color': p().color }}
+            />
+          )}
+        </Show>
         <div class="hero-text">
           <h1>Sentiers du Club Alpin de Nancy</h1>
           <p>
@@ -116,10 +155,10 @@ export default function Home() {
           </Show>
         </button>
         <div class="view-switch" role="group" aria-label="Affichage">
-          <button type="button" aria-pressed={view() === 'list' ? 'true' : 'false'} onClick={() => setView('list')}>
+          <button type="button" aria-pressed={view() === 'list' ? 'true' : 'false'} onClick={() => switchView('list')}>
             Liste
           </button>
-          <button type="button" aria-pressed={view() === 'map' ? 'true' : 'false'} onClick={showMapView}>
+          <button type="button" aria-pressed={view() === 'map' ? 'true' : 'false'} onClick={() => switchView('map')}>
             Carte
           </button>
         </div>

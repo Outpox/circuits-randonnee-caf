@@ -13,7 +13,8 @@ export default defineConfig({
     solid({ start: true, ssr: true, extensions: ['.jsx', '.tsx'], diagnostics: true }),
     fileRoutes({ types: true }),
   ],
-  server: { port: 3000 },
+  // .ts.net: lets `tailscale serve` proxy the dev server to the tailnet.
+  server: { port: 3000, allowedHosts: ['.ts.net'] },
   build: { target: 'esnext', assetsInlineLimit: 0 },
   test: {
     environment: 'node',

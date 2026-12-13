@@ -1,9 +1,16 @@
 import { Title } from '@solidjs/meta';
-import { Loading } from 'solid-js';
-import { paths, Router } from './router';
+import { Loading, onSettled } from 'solid-js';
+import { asset, paths, Router } from './router';
 import './App.css';
 
 export default function App() {
+  // Production only: in dev a service worker would serve stale files.
+  onSettled(() => {
+    if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register(asset('sw.js')).catch(() => {});
+    }
+  });
+
   return (
     <Router>
       {(props) => (

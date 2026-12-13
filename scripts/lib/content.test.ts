@@ -65,3 +65,20 @@ describe('ffrando placeholder flag', () => {
     expect(() => validateFrontMatter({ ...base, ffrando: { effort: 1, technicite: 1, risque: 1, placeholder: 'yes' } })).toThrow('placeholder');
   });
 });
+
+describe('variants', () => {
+  const base = { title: 'A', summary: 'S', commune: 'C', duration: '1h' };
+  it('defaults to an empty list', () => {
+    expect(validateFrontMatter(base).variants).toEqual([]);
+  });
+  it('reads a variant, with fallback figures', () => {
+    const v = validateFrontMatter({ ...base, variants: [{ id: 'haut-de-la-taye', title: ' Variante ', summary: 'Courte', distance_km: 10.7, gain: 255 }] }).variants;
+    expect(v).toEqual([{ id: 'haut-de-la-taye', title: 'Variante', summary: 'Courte', distanceKm: 10.7, gain: 255 }]);
+  });
+  it('rejects bad ids, duplicates and missing text', () => {
+    expect(() => validateFrontMatter({ ...base, variants: [{ id: 'Bad Id', title: 'T', summary: 'S' }] })).toThrow('variants[0].id');
+    expect(() => validateFrontMatter({ ...base, variants: [{ id: 'a', title: 'T', summary: 'S' }, { id: 'a', title: 'T', summary: 'S' }] })).toThrow('used twice');
+    expect(() => validateFrontMatter({ ...base, variants: [{ id: 'a', title: 'T' }] })).toThrow('variants[0].summary');
+    expect(() => validateFrontMatter({ ...base, variants: [{ id: 'a', title: 'T', summary: 'S', gain: -1 }] })).toThrow('gain');
+  });
+});

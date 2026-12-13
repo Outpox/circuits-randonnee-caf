@@ -16,3 +16,10 @@ export const { paths } = Router;
 
 /** URL of a file in public/, with the base path. */
 export const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
+
+/** The `srcset` of a photo, with the base path on every URL. */
+export const srcset = (p: { srcset: string }) =>
+  p.srcset
+    .split(', ')
+    .map((entry) => asset(entry))
+    .join(', ');

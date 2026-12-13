@@ -12,6 +12,37 @@ export interface FfrRating {
 /** [longitude, latitude], GeoJSON order. */
 export type LonLat = [number, number];
 
+/**
+ * One photo, made by the content build in several widths (WebP).
+ * `src` is the middle size; `srcset` lists all of them for the browser to pick.
+ */
+export interface Photo {
+  src: string;
+  srcset: string;
+  width: number;
+  height: number;
+  /** Main colour, shown while the image loads. */
+  color: string;
+  /** Short text from the file name, for the alt text and the caption. */
+  caption: string;
+}
+
+/** An alternative way along part of a route. */
+export interface VariantSummary {
+  id: string;
+  title: string;
+  /** Coarse line for the overview map; null while the GPX is missing. */
+  line: LonLat[] | null;
+}
+
+export interface VariantDetail extends VariantSummary {
+  summary: string;
+  distanceKm: number | null;
+  gain: number | null;
+  /** Null while the GPX is missing. */
+  download: Download | null;
+}
+
 export interface Download {
   kind: 'gpx' | 'pdf';
   label: string;
@@ -42,7 +73,8 @@ export interface RouteSummary {
   bbox: [number, number, number, number];
   /** Coarse line for the overview map. */
   line: LonLat[];
-  cover: string | null;
+  cover: Photo | null;
+  variants: VariantSummary[];
 }
 
 /** Everything a route page needs: loaded only when that page opens. */
@@ -53,6 +85,7 @@ export interface RouteDetail extends RouteSummary {
   /** Detailed line for the route map. */
   track: LonLat[];
   downloads: Download[];
-  /** Photos other than the cover, in file-name order. */
-  photos: string[];
+  /** All photos, the cover first, then the others in file-name order. */
+  photos: Photo[];
+  variants: VariantDetail[];
 }

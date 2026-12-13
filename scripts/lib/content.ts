@@ -12,6 +12,56 @@ export interface FrontMatter {
   tags: string[];
   months: number[];
   order?: number;
+  variants: VariantFrontMatter[];
+  /** Photo file name -> caption, for example "lavoir-chaligny.jpg": "Le lavoir de Chaligny". */
+  captions: Record<string, string>;
+}
+
+/** A variant in index.md. Its trace is variante-<id>.gpx, next to trace.gpx. */
+export interface VariantFrontMatter {
+  id: string;
+  title: string;
+  summary: string;
+  /** Used only while the GPX is missing: the GPX values win once it exists. */
+  distanceKm?: number;
+  gain?: number;
+}
+
+function captions(v: unknown): Record<string, string> {
+  if (v == null) return {};
+  if (typeof v !== 'object' || Array.isArray(v)) throw new ContentError('captions: expected "file.jpg: text" lines');
+  for (const [k, t] of Object.entries(v)) {
+    if (typeof t !== 'string') throw new ContentError(`captions.${k}: expected text`);
+  }
+  return v as Record<string, string>;
+}
+
+const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function variants(v: unknown): VariantFrontMatter[] {
+  if (v == null) return [];
+  if (!Array.isArray(v)) throw new ContentError('variants: expected a list');
+  const seen = new Set<string>();
+  return v.map((raw, i) => {
+    const d = (raw ?? {}) as Record<string, unknown>;
+    const where = `variants[${i}]`;
+    if (typeof d.id !== 'string' || !ID.test(d.id)) throw new ContentError(`${where}.id: use lower-case letters, digits and dashes`);
+    if (seen.has(d.id)) throw new ContentError(`${where}.id: "${d.id}" is used twice`);
+    seen.add(d.id);
+    for (const k of ['title', 'summary']) {
+      if (typeof d[k] !== 'string' || !(d[k] as string).trim()) throw new ContentError(`${where}.${k}: required text`);
+    }
+    for (const k of ['distance_km', 'gain']) {
+      if (d[k] != null && (typeof d[k] !== 'number' || (d[k] as number) < 0)) throw new ContentError(`${where}.${k}: expected a positive number`);
+    }
+    return {
+      id: d.id,
+      title: (d.title as string).trim(),
+      summary: (d.summary as string).trim(),
+      distanceKm: d.distance_km as number | undefined,
+      gain: d.gain as number | undefined,
+    };
+  });
 }
 
 export class ContentError extends Error {}
@@ -88,5 +138,7 @@ export function validateFrontMatter(data: unknown): FrontMatter {
     tags: tags as string[],
     months: (months as number[]).slice().sort((a, b) => a - b),
     order: d.order as number | undefined,
+    variants: variants(d.variants),
+    captions: captions(d.captions),
   };
 }

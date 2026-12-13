@@ -2,6 +2,7 @@ import { Title } from '@solidjs/meta';
 import type { RouteDefinition, RouteProps } from '@solidjs/router';
 import { httpStatus } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
+import Carousel from '../../components/Carousel';
 import Ffrando from '../../components/Ffrando';
 import { formatBytes, formatDuration, formatKm, formatMeters } from '../../lib/format';
 import { getRouteDetail } from '../../lib/routes';
@@ -20,11 +21,11 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
         <main class="page route">
           <Title>{`${r().title} - Sentiers du CAF Nancy`}</Title>
           <p class="back"><a href={paths()}>← Tous les circuits</a></p>
+          <Show when={r().photos.length > 0}>
+            <Carousel photos={r().photos} label={`Photos du ${r().title}`} />
+          </Show>
           <h1>{r().title}</h1>
           <p class="lead">{r().summary}</p>
-          <Show when={r().cover}>
-            {(src) => <img class="route-cover" src={asset(src())} alt="" />}
-          </Show>
 
           <section class="facts" aria-label="Chiffres clés">
             <dl class="stats stats-large">
@@ -54,26 +55,40 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
             </ul>
           </section>
 
-          {/* Our own Markdown from content/, rendered at build time: no visitor input. */}
-          {/* oxlint-disable-next-line solid/no-innerhtml */}
-          <article class="prose" innerHTML={r().html} />
-
-          <Show when={r().photos.length > 0}>
-            <section class="gallery" aria-label="Photos">
-              <h2>Photos</h2>
+          <Show when={r().variants.length > 0}>
+            <section class="variants" aria-label="Variantes">
+              <h2>Variante{r().variants.length > 1 ? 's' : ''}</h2>
               <ul>
-                <For each={r().photos}>
-                  {(p) => (
-                    <li>
-                      <a href={asset(p)}>
-                        <img src={asset(p)} alt="" loading="lazy" />
-                      </a>
+                <For each={r().variants}>
+                  {(v) => (
+                    <li class="variant">
+                      <h3>{v.title}</h3>
+                      <p>{v.summary}</p>
+                      <Show when={v.distanceKm != null || v.gain != null}>
+                        <p class="variant-stats">
+                          <Show when={v.distanceKm != null}>{formatKm(v.distanceKm!)}</Show>
+                          <Show when={v.distanceKm != null && v.gain != null}> · </Show>
+                          <Show when={v.gain != null}>D+ {formatMeters(v.gain!)}</Show>
+                        </p>
+                      </Show>
+                      <Show when={v.download} fallback={<p class="variant-missing">Trace GPX à venir</p>}>
+                        {(d) => (
+                          <a class="btn-ghost btn-gpx" href={asset(d().href)} download>
+                            {d().label} <small>({formatBytes(d().bytes)})</small>
+                          </a>
+                        )}
+                      </Show>
                     </li>
                   )}
                 </For>
               </ul>
             </section>
           </Show>
+
+          {/* Our own Markdown from content/, rendered at build time: no visitor input. */}
+          {/* oxlint-disable-next-line solid/no-innerhtml */}
+          <article class="prose" innerHTML={r().html} />
+
         </main>
       )}
     </Show>

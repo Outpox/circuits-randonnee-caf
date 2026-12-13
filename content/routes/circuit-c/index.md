@@ -9,6 +9,16 @@ start:
 tags: [forêt, patrimoine, mines]
 # Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
 ffrando: { effort: 3, technicite: 2, risque: 1, placeholder: true }  # FICTIF : à remplacer
+captions:
+  cover.jpg: Vue depuis les hauteurs de Chaligny
+  eglise-chaligny.jpg: L'église de Chaligny
+  lavoir-chaligny.jpg: Le lavoir de Chaligny
+variants:
+  - id: haut-de-la-taye
+    title: Variante par le Haut de la Taye
+    summary: Retour direct à Chaligny par le sentier du Haut de la Taye (étape 7, balisage « Chaligny »).
+    distance_km: 10.7  # en attendant le GPX
+    gain: 255
 ---
 
 ## Itinéraire
@@ -23,13 +33,13 @@ ffrando: { effort: 3, technicite: 2, risque: 1, placeholder: true }  # FICTIF : 
    À l'angle de la parcelle 472, partir à droite.
 4. Après 10 min, à un carrefour, partir à gauche en direction de la maison forestière de Chavigny. Arriver sur la route Nanquette, partir à gauche sur 50 m, puis à droite. Vous êtes sur le GRP Tour de Nancy.
 5. Après 30 min sur cette route forestière, partir à gauche entre les parcelles 444 et 450 en direction de la Vierge de Chaligny (route forestière Henri Barré).
-6. Face à la Vierge, partir à gauche et emprunter le chemin portant le panneau « sens interdit ». Après 1/4 d'heure sur ce beau chemin plat, arriver à un carrefour.
-7. **Variante** pour rejoindre directement Chaligny par le sentier du Haut de la Taye (balisage « Chaligny », distance 10,7 km, D+ 255 m) : partir en face. Prendre à droite, puis à gauche, à 30 m partir à droite entre les parcelles 5 et 6. Arriver sur une route. Partir à droite sur 50 m et s'engager à gauche, le long d'une prairie. Longer la forêt sur la gauche et arriver entre forêt et prairie à un large découvert. Dans la descente, partir à gauche pour rejoindre Chaligny.
+6. Face à la Vierge, partir à gauche et emprunter le chemin portant le panneau « sens interdit ». Après 1/4 d'heure sur ce beau chemin plat, arriver à un carrefour.
+7. **Variante** pour rejoindre directement Chaligny par le sentier du Haut de la Taye (balisage « Chaligny », distance 10,7 km, D+ 255 m) : partir en face. Prendre à droite, puis à gauche, à 30 m partir à droite entre les parcelles 5 et 6. Arriver sur une route. Partir à droite sur 50 m et s'engager à gauche, le long d'une prairie. Longer la forêt sur la gauche et arriver entre forêt et prairie à un large découvert. Dans la descente, partir à gauche pour rejoindre Chaligny.
 
-   Pour le circuit complet, suivre le balisage « Chaligny par le tour du Bois du Four ».
+   Pour le circuit complet, suivre le balisage « Chaligny par le tour du Bois du Four ».
 
 ## Les mines de fer du bassin de Nancy
 
-L'exploitation de la « minette » est à l'origine de la sidérurgie du bassin de Nancy. L'extraction s'est faite par galeries à partir du front de côte. Au sud de Nancy, bassin le plus méridional de Lorraine, ces mines étaient situées à Vandœuvre, Houdemont, Ludres et Chavigny et représentaient environ 300 km de galeries. Extrait jusqu'en 1968, le minerai alimentait les aciéries de Jarville, Neuves-Maisons et Pompey. Il était acheminé par des chevaux jusqu'aux « descenderies » puis par des télébennes jusqu'à la voie ferrée. Au puits de la Faille à Chavigny, un ascenseur à minerai permettait de relever les wagonnets d'une dizaine de mètres lors d'une rupture de veine. Comme seuls témoins restent l'accumulateur du Val de Fer inscrit à l'Inventaire des Monuments Historiques et le Musée de la Mine à Chavigny.
+L'exploitation de la « minette » est à l'origine de la sidérurgie du bassin de Nancy. L'extraction s'est faite par galeries à partir du front de côte. Au sud de Nancy, bassin le plus méridional de Lorraine, ces mines étaient situées à Vandœuvre, Houdemont, Ludres et Chavigny et représentaient environ 300 km de galeries. Extrait jusqu'en 1968, le minerai alimentait les aciéries de Jarville, Neuves-Maisons et Pompey. Il était acheminé par des chevaux jusqu'aux « descenderies » puis par des télébennes jusqu'à la voie ferrée. Au puits de la Faille à Chavigny, un ascenseur à minerai permettait de relever les wagonnets d'une dizaine de mètres lors d'une rupture de veine. Comme seuls témoins restent l'accumulateur du Val de Fer inscrit à l'Inventaire des Monuments Historiques et le Musée de la Mine à Chavigny.
 
 *Source : Jean-Pierre Migot*
