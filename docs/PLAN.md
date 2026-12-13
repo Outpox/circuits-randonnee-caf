@@ -75,7 +75,8 @@ SCAN 25 is restricted (key needed). Check with IGN before use.
 
 ## Phases
 
-1. Scaffold + GPX pipeline with Circuits A, B, C (+ C variant, missing online).
+1. Done: scaffold + GPX pipeline with Circuits A, B, C, photos, plain route pages.
+   Still missing: FFRando ratings for A, B, C, and the Circuit C variant GPX.
 2. Home: tiles, filters, overview map.
 3. Route page.
 4. Iframe resizer + embed snippet.
