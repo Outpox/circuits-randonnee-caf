@@ -4,9 +4,20 @@ import type { LonLat } from './types';
 const IGN_ATTRIBUTION = '© <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> – Géoplateforme';
 
 /** One IGN Géoplateforme WMTS layer (free, no key). `matrixSet` and `style` come from the GetCapabilities document. */
-const ign = (layer: string, format: string, matrixSet = 'PM', style = 'normal') =>
-  `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=${style}&TILEMATRIXSET=${matrixSet}` +
+const ign = (layer: string, format: string, matrixSet = 'PM', style = 'normal', endpoint = 'https://data.geopf.fr/wmts?') =>
+  `${endpoint}SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=${style}&TILEMATRIXSET=${matrixSet}` +
   `&LAYER=${layer}&FORMAT=${format}&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}`;
+
+/**
+ * The classic IGN topographic map ("Cartes IGN": SCAN 25 Touristique at
+ * hiking zooms) is not on the open endpoint. It needs a key on the private
+ * one. `ign_scan_ws` is a shared key that many sites use; IGN does not
+ * document it and can reset it. If the tiles stop, create the club's own key
+ * on cartes.gouv.fr and put it here.
+ * SCAN licence: free for associations (not Etalab 2.0).
+ */
+const SCAN_KEY = 'ign_scan_ws';
+const PRIVATE = `https://data.geopf.fr/private/wmts?apikey=${SCAN_KEY}&`;
 
 export const GREEN = '#1f6f50';
 export const ORANGE = '#d9480f';
@@ -21,7 +32,7 @@ export const HIT = { color: '#000', weight: 24, opacity: 0, lineCap: 'round', li
 export const toLatLng = (line: LonLat[]) => line.map(([lon, lat]) => [lat, lon] as [number, number]);
 
 /**
- * A Leaflet map on IGN tiles, with the layer menu (3 base maps, 2 overlays).
+ * A Leaflet map on IGN tiles, with the layer menu (4 base maps, 2 overlays).
  */
 export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.MapOptions = {}): Leaflet.Map {
   // Mouse wheel and trackpad zoom at once (a smaller wheelPxPerZoomLevel than the default 60 would be too fast on a trackpad).
@@ -33,6 +44,7 @@ export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.M
   const plan = tiles(ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png')).addTo(map);
   // Higher zooms than the source has: Leaflet enlarges the last level (maxNativeZoom).
   const planHd = tiles(ign('IGNF_PLAN-IGN-HD', 'image/jpeg', 'PM_6_18', 'PLAN-IGN-HD'), { minZoom: 6, maxNativeZoom: 18 });
+  const scan = tiles(ign('GEOGRAPHICALGRIDSYSTEMS.MAPS', 'image/jpeg', 'PM', 'normal', PRIVATE), { maxNativeZoom: 18 });
   const photos = tiles(ign('ORTHOIMAGERY.ORTHOPHOTOS', 'image/jpeg'));
   const contours = tiles(ign('ELEVATION.CONTOUR.LINE', 'image/png', 'PM_6_18'), { minZoom: 6, maxNativeZoom: 18, opacity: 0.8 });
   const relief = tiles(ign('IGNF_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW', 'image/png', 'PM_6_17'), {
@@ -42,7 +54,7 @@ export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.M
   });
   L.control
     .layers(
-      { 'Plan IGN': plan, 'Plan IGN HD': planHd, 'Photos aériennes': photos },
+      { 'Plan IGN': plan, 'Plan IGN HD': planHd, 'Carte IGN (topo)': scan, 'Photos aériennes': photos },
       { 'Courbes de niveau': contours, 'Relief (estompage)': relief },
       { position: 'topright' },
     )
