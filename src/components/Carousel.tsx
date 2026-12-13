@@ -1,6 +1,7 @@
 import { createEffect, createSignal, For, onSettled, Show } from 'solid-js';
 import type { Photo } from '../lib/types';
 import { asset, srcset } from '../router';
+import Chevron from './Chevron';
 
 const smooth = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
 
@@ -26,8 +27,12 @@ function createLoopRow(count: () => number, looped: () => boolean) {
     return (((pos() - offset()) % n) + n) % n;
   };
 
+  let drag: { x: number; left: number; moved: boolean } | null = null;
+
   const wrap = () => {
-    if (!row || !looped()) return;
+    if (!row || drag) return;
+    row.classList.remove('is-dragging'); // a mouse drag ended: snapping again
+    if (!looped()) return;
     const n = count();
     const p = Math.round(row.scrollLeft / width());
     if (p === 0) row.scrollLeft = n * width();
@@ -48,9 +53,45 @@ function createLoopRow(count: () => number, looped: () => boolean) {
     row.scrollTo({ left: (target + offset()) * width(), behavior });
     if (behavior === 'instant') setPos(target + offset()); // no wait for the scroll event: the counter is right at once
   };
+  /**
+   * Mouse drag (a touch screen swipes natively). While the mouse moves, the
+   * row follows it with no snapping; on release it goes to the next or the
+   * previous photo if the drag was longer than 15 % of the width, else back.
+   */
+  const onPointerDown = (e: PointerEvent) => {
+    if (!row || e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { x: e.clientX, left: row.scrollLeft, moved: false };
+  };
+  const onPointerMove = (e: PointerEvent) => {
+    if (!row || !drag) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) < 5) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      row.classList.add('is-dragging');
+      row.setPointerCapture(e.pointerId);
+    }
+    row.scrollLeft = drag.left - dx;
+  };
+  const onPointerUp = (e: PointerEvent) => {
+    if (!row || !drag) return;
+    const d = drag;
+    drag = null;
+    if (!d.moved) return;
+    // The release must not open the photo under the mouse.
+    row.addEventListener('click', (c) => c.stopPropagation(), { capture: true, once: true });
+    const dx = e.clientX - d.x;
+    const step = Math.abs(dx) > width() * 0.15 ? -Math.sign(dx) : 0;
+    go(Math.round(d.left / width()) - offset() + step);
+  };
+
   const ref = (el: HTMLElement) => {
     row = el;
     el.addEventListener('scrollend', wrap);
+    el.addEventListener('pointerdown', onPointerDown);
+    el.addEventListener('pointermove', onPointerMove);
+    el.addEventListener('pointerup', onPointerUp);
+    el.addEventListener('pointercancel', onPointerUp);
   };
   return { ref, onScroll, go, index };
 }
@@ -135,10 +176,10 @@ export default function Carousel(props: { photos: Photo[]; label: string }) {
 
       <Show when={n() > 1}>
         <button type="button" class="carousel-btn carousel-prev" aria-label="Photo précédente" onClick={() => strip.go(strip.index() - 1)}>
-          ‹
+          <Chevron dir="left" />
         </button>
         <button type="button" class="carousel-btn carousel-next" aria-label="Photo suivante" onClick={() => strip.go(strip.index() + 1)}>
-          ›
+          <Chevron dir="right" />
         </button>
         <span class="carousel-count" aria-hidden="true">
           {strip.index() + 1} / {n()}
@@ -174,14 +215,16 @@ export default function Carousel(props: { photos: Photo[]; label: string }) {
           {view.index() + 1} / {n()}
         </span>
         <button type="button" class="viewer-close" aria-label="Fermer" onClick={() => viewer.close()}>
-          ×
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
         </button>
         <Show when={n() > 1}>
           <button type="button" class="carousel-btn viewer-prev" aria-label="Photo précédente" onClick={() => view.go(view.index() - 1)}>
-            ‹
+            <Chevron dir="left" />
           </button>
           <button type="button" class="carousel-btn viewer-next" aria-label="Photo suivante" onClick={() => view.go(view.index() + 1)}>
-            ›
+            <Chevron dir="right" />
           </button>
         </Show>
       </dialog>

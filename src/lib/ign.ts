@@ -22,11 +22,10 @@ export const toLatLng = (line: LonLat[]) => line.map(([lon, lat]) => [lat, lon] 
 
 /**
  * A Leaflet map on IGN tiles, with the layer menu (3 base maps, 2 overlays).
- * The mouse wheel zooms only after a click on the map, so the map does not
- * trap the page scroll (also in an iframe).
  */
 export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.MapOptions = {}): Leaflet.Map {
-  const map = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.5, ...opts });
+  // Mouse wheel and trackpad zoom at once (a smaller wheelPxPerZoomLevel than the default 60 would be too fast on a trackpad).
+  const map = L.map(el, { zoomSnap: 0.5, wheelPxPerZoomLevel: 90, ...opts });
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   // crossOrigin: CORS requests let the service worker keep the tiles (IGN sends no cache headers).
   const tiles = (url: string, o: Leaflet.TileLayerOptions = {}) =>
@@ -48,8 +47,6 @@ export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.M
       { position: 'topright' },
     )
     .addTo(map);
-  map.on('click', () => map.scrollWheelZoom.enable());
-  map.on('mouseout', () => map.scrollWheelZoom.disable());
   // The tap zones go in their own pane above the traces: a trace brought to
   // the front (highlight) can never cover the tap zone of another trace.
   map.createPane('hits').style.zIndex = '450';

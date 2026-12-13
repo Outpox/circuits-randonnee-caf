@@ -415,23 +415,25 @@ h1, h2 { line-height: 1.2; }
 .carousel-dots button[aria-current='true']::before { background: #fff; }
 .carousel-btn {
   display: none;
+  place-items: center;
   position: absolute;
   top: 50%;
   translate: 0 -50%;
   width: 2.75rem;
   height: 2.75rem;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: rgb(255 255 255 / 85%);
-  font-size: 1.6rem;
-  line-height: 1;
+  color: var(--ink);
   cursor: pointer;
   box-shadow: var(--shadow);
 }
+.carousel-btn svg, .back-fab svg, .viewer-close svg { display: block; }
 .carousel-prev { left: 0.75rem; }
 .carousel-next { right: 0.75rem; }
 @media (hover: hover) and (pointer: fine) {
-  .carousel-btn { display: block; opacity: 0; transition: opacity 0.15s; }
+  .carousel-btn { display: grid; opacity: 0; transition: opacity 0.15s; }
   .carousel:hover .carousel-btn,
   .carousel-btn:focus-visible { opacity: 1; }
 }
@@ -462,13 +464,24 @@ h1, h2 { line-height: 1.2; }
   padding: 0;
   list-style: none;
   overflow-x: auto;
+  overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   overscroll-behavior: contain;
 }
 .viewer-track::-webkit-scrollbar { display: none; }
-.viewer-slide { position: relative; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; place-items: center; }
-.viewer-slide img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.viewer-slide {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: grid;
+  place-items: center;
+}
+/* Sizes from the screen, not from the slide: a percentage height of a grid cell has no base, and the image took its full height. */
+.viewer-slide img { width: auto; height: auto; max-width: 100vw; max-height: 100dvh; object-fit: contain; display: block; user-select: none; -webkit-user-drag: none; }
 .viewer-caption {
   position: absolute;
   inset: auto 0 0;
@@ -487,8 +500,9 @@ h1, h2 { line-height: 1.2; }
   border-radius: 50%;
   background: rgb(255 255 255 / 15%);
   color: #fff;
-  font-size: 2rem;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
   cursor: pointer;
 }
 .viewer-prev { left: 0.75rem; }
@@ -500,11 +514,11 @@ h1, h2 { line-height: 1.2; }
 
 /* ---------- Route page: floating back button ---------- */
 .back-fab {
+  display: none;
   position: fixed;
   z-index: 1100; /* above the toolbar (500) and the Leaflet panes and controls (up to 1000) */
   right: calc(1rem + env(safe-area-inset-right));
   bottom: calc(1rem + env(safe-area-inset-bottom));
-  display: grid;
   place-items: center;
   width: 3.25rem;
   height: 3.25rem;
@@ -515,8 +529,18 @@ h1, h2 { line-height: 1.2; }
   color: var(--ink);
   box-shadow: 0 2px 10px rgb(0 0 0 / 25%);
 }
-/* Space at the end of the page, so the floating button does not cover the last lines. */
-.route { padding-top: 0.25rem; padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+/* Touch screens: the floating button replaces the link at the top. */
+@media (pointer: coarse) {
+  .back-fab { display: grid; }
+  .route .back { display: none; }
+  /* Space at the end of the page, so the floating button does not cover the last lines. */
+  .route { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+}
+/* Mouse drag on the photo rows. */
+.carousel-track, .viewer-track { cursor: grab; }
+.is-dragging { cursor: grabbing; scroll-snap-type: none !important; }
+.is-dragging img { pointer-events: none; }
+.carousel-slide img { user-select: none; -webkit-user-drag: none; }
 
 /* ---------- Route page: map ---------- */
 .route-map-wrap { position: relative; margin: 1.25rem -1rem; }

@@ -3,6 +3,7 @@ import { useNavigate, type RouteDefinition, type RouteProps } from '@solidjs/rou
 import { httpStatus } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import Carousel from '../../components/Carousel';
+import Chevron from '../../components/Chevron';
 import DownloadLink from '../../components/DownloadLink';
 import Ffrando from '../../components/Ffrando';
 import RouteMap from '../../components/RouteMap';
@@ -31,10 +32,14 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
       {(r) => (
         <main class="page route">
           <Title>{`${r().title} - Sentiers du CAF Nancy`}</Title>
+          {/* Desktop: a plain link at the top. Touch screens: a round button at the bottom right, under the thumb (CSS). */}
+          <p class="back">
+            <a href={paths()} onClick={back}>
+              ← Tous les circuits
+            </a>
+          </p>
           <a class="back-fab" href={paths()} onClick={back} aria-label="Tous les circuits" title="Tous les circuits">
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-              <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <Chevron dir="left" />
           </a>
           <Show when={r().photos.length > 0}>
             <Carousel photos={r().photos} label={`Photos du ${r().title}`} />
