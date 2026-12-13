@@ -6,9 +6,15 @@ import './App.css';
 export default function App() {
   // Production only: in dev a service worker would serve stale files.
   onSettled(() => {
+    // iOS Safari ignores user-scalable=no: cancel its pinch gesture. Leaflet
+    // uses touch events for its own pinch, so the map still zooms.
+    const noPinch = (e: Event) => e.preventDefault();
+    document.addEventListener('gesturestart', noPinch);
+
     if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       navigator.serviceWorker.register(asset('sw.js')).catch(() => {});
     }
+    return () => document.removeEventListener('gesturestart', noPinch);
   });
 
   return (

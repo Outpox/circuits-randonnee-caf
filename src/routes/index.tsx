@@ -6,6 +6,7 @@ import OverviewMap from '../components/OverviewMap';
 import RouteTile from '../components/RouteTile';
 import { activeCount, applyFilters, emptyFilters, fromQuery, optionCounts, toQuery, type FilterState } from '../lib/filters';
 import { routes, site } from '../lib/routes';
+import { markLeftHome } from '../lib/nav';
 import { asset, srcset } from '../router';
 
 /** Width from which filters, list and map show side by side (keep in step with App.css). */
@@ -53,7 +54,10 @@ export default function Home() {
     setWide(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setWide(e.matches);
     mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    return () => {
+      mq.removeEventListener('change', onChange);
+      markLeftHome(); // the home page closes: the visitor goes to another page of the site
+    };
   });
 
   // Keep the URL in step with the filters and the view, so Back, a reload or a shared link restore them.
@@ -80,23 +84,17 @@ export default function Home() {
   };
 
   /**
-   * List <-> map switch on a phone. The new view slides in (View Transitions
-   * API, where the browser has it). For the map, the page scrolls so the map
-   * fills the screen under the toolbar.
+   * List <-> map switch on a phone: the strip slides sideways (CSS). For the
+   * map, the page scrolls so the map fills the screen under the toolbar.
    */
   const switchView = (next: 'list' | 'map') => {
     if (next === view()) return;
-    const apply = () => {
-      setView(next);
-      if (next === 'map') setMapWanted(true);
-      flush(); // the DOM must show the new view before the scroll and the snapshot
-      if (next === 'map') scrollToMap();
-    };
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!document.startViewTransition || reduce) return apply();
-    document.documentElement.dataset.slide = next === 'map' ? 'left' : 'right';
-    const t = document.startViewTransition(apply);
-    t.finished.finally(() => delete document.documentElement.dataset.slide);
+    setView(next);
+    if (next === 'map') {
+      setMapWanted(true);
+      flush(); // the map pane must be in the DOM before the scroll
+      scrollToMap();
+    }
   };
 
   const panel = (onClose?: () => void) => (

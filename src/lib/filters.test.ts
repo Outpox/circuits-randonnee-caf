@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeCount, applyFilters, emptyFilters, FACETS, fromQuery, normalize, optionCounts, toggle, toQuery } from './filters';
+import { activeCount, allowedErrors, applyFilters, editDistance, emptyFilters, FACETS, fromQuery, normalize, optionCounts, toggle, toQuery } from './filters';
 import type { RouteSummary } from './types';
 
 const route = (over: Partial<RouteSummary>): RouteSummary => ({
@@ -101,5 +101,34 @@ describe('helpers', () => {
     expect(toggle(['1'], '2')).toEqual(['1', '2']);
     expect(toggle(['1', '2'], '1')).toEqual(['2']);
     expect(toggle(undefined, '1')).toEqual(['1']);
+  });
+});
+
+describe('fuzzy search', () => {
+  it('measures edits, with swaps as one edit', () => {
+    expect(editDistance('chaligny', 'chaligny')).toBe(0);
+    expect(editDistance('chaligy', 'chaligny')).toBe(1);
+    expect(editDistance('chlaigny', 'chaligny')).toBe(1); // swap
+    expect(editDistance('abc', 'xyz')).toBe(3);
+    expect(editDistance('abcdef', 'a', 2)).toBe(3); // stops early above max
+  });
+
+  it('allows more errors in longer words', () => {
+    expect([allowedErrors('le'), allowedErrors('fort'), allowedErrors('houdemont')]).toEqual([0, 1, 2]);
+  });
+
+  it('finds routes despite small mistakes', () => {
+    const f = (q: string) => slugs(applyFilters(ALL, { ...emptyFilters(), q }));
+    expect(f('houdemond')).toEqual(['a']); // typo
+    expect(f('chavginy')).toEqual(['b']); // swapped letters
+    expect(f('afrique')).toEqual(['a']); // missing letter
+    expect(f('chalig')).toEqual(['c']); // start of a word, exact
+    expect(f('chaliny')).toEqual(['c']); // start of a word with a typo
+    expect(f('zzzz')).toEqual([]);
+  });
+
+  it('does not match short words loosely', () => {
+    const f = (q: string) => slugs(applyFilters(ALL, { ...emptyFilters(), q }));
+    expect(f('cxt')).toEqual([]);
   });
 });

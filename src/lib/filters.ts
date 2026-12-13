@@ -55,15 +55,79 @@ export function normalize(s: string): string {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
-function matchesText(r: RouteSummary, q: string): boolean {
-  if (!q) return true;
-  const hay = normalize([r.title, r.summary, r.commune, r.start.label, ...r.tags].join(' '));
-  return normalize(q).split(' ').every((word) => hay.includes(word));
+/**
+ * Edit distance with transpositions (optimal string alignment): the number
+ * of single-letter inserts, deletes, changes or swaps of two neighbours.
+ * Stops early and returns max + 1 when the distance is above `max`.
+ */
+export function editDistance(a: string, b: string, max = Infinity): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev2: number[] = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let d = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, prev2[j - 2] + 1);
+      cur.push(d);
+      rowMin = Math.min(rowMin, d);
+    }
+    if (rowMin > max) return max + 1;
+    prev2 = prev;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/**
+ * Errors allowed for a query word: none under 4 letters, 1 up to 8, then 2.
+ * Not 2 at 8 letters: local names are close ("chavigny" and "chaligny" are 2 edits apart).
+ */
+export const allowedErrors = (word: string) => (word.length < 4 ? 0 : word.length < 9 ? 1 : 2);
+
+/**
+ * True when a query word is in the text: as a part of a word, or with a few
+ * typing errors against a whole word or the start of a longer word
+ * ("chalig" -> "chaligny", "houdemond" -> "houdemont").
+ */
+export function fuzzyWordMatch(query: string, words: string[], joined: string): boolean {
+  if (joined.includes(query)) return true;
+  const max = allowedErrors(query);
+  if (max === 0) return false;
+  return words.some(
+    (w) =>
+      editDistance(query, w, max) <= max ||
+      (w.length > query.length && editDistance(query, w.slice(0, query.length), max) <= max),
+  );
+}
+
+/** Words of a text for the search: no accents, lower case, letters and digits only. */
+const searchWords = (s: string) => normalize(s).split(/[^a-z0-9]+/).filter(Boolean);
+
+function matchesText(r: RouteSummary, query: string[], tolerant: boolean): boolean {
+  const words = searchWords([r.title, r.summary, r.commune, r.start.label, ...r.tags].join(' '));
+  const joined = words.join(' ');
+  return query.every((word) => (tolerant ? fuzzyWordMatch(word, words, joined) : joined.includes(word)));
+}
+
+/**
+ * Slugs that match the search text, or null when there is no text.
+ * Exact matches win: the tolerant match is used only when nothing matches
+ * exactly. Without this, "chalig" would also find "chavigny" (1 edit away).
+ */
+export function textMatches(routes: RouteSummary[], q: string): Set<string> | null {
+  const query = searchWords(q);
+  if (!query.length) return null;
+  const exact = routes.filter((r) => matchesText(r, query, false));
+  const hits = exact.length ? exact : routes.filter((r) => matchesText(r, query, true));
+  return new Set(hits.map((r) => r.slug));
 }
 
 /** True when the route passes every filter except the facet named in `skip`. */
-function matches(r: RouteSummary, f: FilterState, skip?: string): boolean {
-  if (!matchesText(r, f.q)) return false;
+function matches(r: RouteSummary, f: FilterState, text: Set<string> | null, skip?: string): boolean {
+  if (text && !text.has(r.slug)) return false;
   if (f.loop && !r.loop) return false;
   if (skip !== 'commune' && f.commune.length && !f.commune.includes(r.commune)) return false;
   for (const facet of FACETS) {
@@ -76,7 +140,8 @@ function matches(r: RouteSummary, f: FilterState, skip?: string): boolean {
 }
 
 export function applyFilters(routes: RouteSummary[], f: FilterState): RouteSummary[] {
-  return routes.filter((r) => matches(r, f));
+  const text = textMatches(routes, f.q);
+  return routes.filter((r) => matches(r, f, text));
 }
 
 /**
@@ -84,12 +149,13 @@ export function applyFilters(routes: RouteSummary[], f: FilterState): RouteSumma
  * every other facet as it is. An option with 0 can be greyed out.
  */
 export function optionCounts(routes: RouteSummary[], f: FilterState): Record<string, Record<string, number>> {
+  const text = textMatches(routes, f.q);
   const out: Record<string, Record<string, number>> = {};
   for (const facet of FACETS) {
-    const pool = routes.filter((r) => matches(r, f, facet.key));
+    const pool = routes.filter((r) => matches(r, f, text, facet.key));
     out[facet.key] = Object.fromEntries(facet.options.map((o) => [o.id, pool.filter(o.test).length]));
   }
-  const pool = routes.filter((r) => matches(r, f, 'commune'));
+  const pool = routes.filter((r) => matches(r, f, text, 'commune'));
   out.commune = {};
   for (const r of pool) out.commune[r.commune] = (out.commune[r.commune] ?? 0) + 1;
   return out;

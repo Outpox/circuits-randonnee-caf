@@ -6,8 +6,9 @@ import type { RouteSummary } from '../lib/types';
 import { asset, paths, srcset } from '../router';
 
 const IGN_ATTRIBUTION = '© <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> – Géoplateforme';
-const ign = (layer: string, format: string) =>
-  'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM' +
+/** One IGN Géoplateforme WMTS layer (free, no key). `matrixSet` and `style` come from the GetCapabilities document. */
+const ign = (layer: string, format: string, matrixSet = 'PM', style = 'normal') =>
+  `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=${style}&TILEMATRIXSET=${matrixSet}` +
   `&LAYER=${layer}&FORMAT=${format}&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}`;
 
 const GREEN = '#1f6f50';
@@ -108,17 +109,26 @@ export default function OverviewMap(props: OverviewMapProps) {
       // Wheel zoom only after a click, so the map does not trap page scrolling (also in an iframe).
       map = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.5 });
       map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
-      const plan = L.tileLayer(ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png'), {
-        maxZoom: 19,
-        attribution: IGN_ATTRIBUTION,
-        crossOrigin: true, // CORS: lets the service worker keep the tiles (IGN sends no cache headers)
-      }).addTo(map);
-      const photos = L.tileLayer(ign('ORTHOIMAGERY.ORTHOPHOTOS', 'image/jpeg'), {
-        maxZoom: 19,
-        attribution: IGN_ATTRIBUTION,
-        crossOrigin: true, // CORS: lets the service worker keep the tiles (IGN sends no cache headers)
+      // crossOrigin: CORS requests let the service worker keep the tiles (IGN sends no cache headers).
+      const tiles = (url: string, opts: Leaflet.TileLayerOptions = {}) =>
+        L.tileLayer(url, { maxZoom: 19, attribution: IGN_ATTRIBUTION, crossOrigin: true, ...opts });
+      const plan = tiles(ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png')).addTo(map);
+      // Higher zooms than the source has: Leaflet enlarges the last level (maxNativeZoom).
+      const planHd = tiles(ign('IGNF_PLAN-IGN-HD', 'image/jpeg', 'PM_6_18', 'PLAN-IGN-HD'), { minZoom: 6, maxNativeZoom: 18 });
+      const photos = tiles(ign('ORTHOIMAGERY.ORTHOPHOTOS', 'image/jpeg'));
+      const contours = tiles(ign('ELEVATION.CONTOUR.LINE', 'image/png', 'PM_6_18'), { minZoom: 6, maxNativeZoom: 18, opacity: 0.8 });
+      const relief = tiles(ign('IGNF_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW', 'image/png', 'PM_6_17'), {
+        minZoom: 6,
+        maxNativeZoom: 17,
+        opacity: 0.35,
       });
-      L.control.layers({ 'Plan IGN': plan, 'Photos aériennes': photos }, undefined, { position: 'topright' }).addTo(map);
+      L.control
+        .layers(
+          { 'Plan IGN': plan, 'Plan IGN HD': planHd, 'Photos aériennes': photos },
+          { 'Courbes de niveau': contours, 'Relief (estompage)': relief },
+          { position: 'topright' },
+        )
+        .addTo(map);
       map.on('click', () => {
         map!.scrollWheelZoom.enable();
         map!.closePopup(); // a tap outside the traces (taps on a trace do not reach the map)

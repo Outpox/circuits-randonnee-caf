@@ -8,7 +8,7 @@ export default function Document(props: ParentProps) {
     <html lang="fr">
       <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
         <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico`} />
         <title>Sentiers du CAF Nancy</title>
         <HydrationScript />

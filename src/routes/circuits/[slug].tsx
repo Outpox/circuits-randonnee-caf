@@ -1,12 +1,14 @@
 import { Title } from '@solidjs/meta';
-import type { RouteDefinition, RouteProps } from '@solidjs/router';
+import { useNavigate, type RouteDefinition, type RouteProps } from '@solidjs/router';
 import { httpStatus } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import Carousel from '../../components/Carousel';
+import DownloadLink from '../../components/DownloadLink';
 import Ffrando from '../../components/Ffrando';
-import { formatBytes, formatDuration, formatKm, formatMeters } from '../../lib/format';
+import { formatDuration, formatKm, formatMeters } from '../../lib/format';
+import { cameFromHome } from '../../lib/nav';
 import { getRouteDetail } from '../../lib/routes';
-import { asset, paths } from '../../router';
+import { paths } from '../../router';
 
 export const route = {
   preload: ({ params }) => void getRouteDetail(params.slug!),
@@ -14,13 +16,25 @@ export const route = {
 
 export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
   const route = createMemo(() => getRouteDetail(props.params.slug));
+  const navigate = useNavigate();
+  // Back in history keeps the home page as the visitor left it; after a direct visit, open the home page.
+  const back = (e: MouseEvent) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (cameFromHome()) history.back();
+    else navigate('/');
+  };
 
   return (
     <Show when={route()} fallback={<NotFound />}>
       {(r) => (
         <main class="page route">
           <Title>{`${r().title} - Sentiers du CAF Nancy`}</Title>
-          <p class="back"><a href={paths()}>← Tous les circuits</a></p>
+          <a class="back-fab" href={paths()} onClick={back} aria-label="Tous les circuits" title="Tous les circuits">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
           <Show when={r().photos.length > 0}>
             <Carousel photos={r().photos} label={`Photos du ${r().title}`} />
           </Show>
@@ -46,9 +60,7 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
               <For each={r().downloads}>
                 {(d) => (
                   <li>
-                    <a class={`btn btn-${d.kind}`} href={asset(d.href)} download>
-                      {d.label} <small>({formatBytes(d.bytes)})</small>
-                    </a>
+                    <DownloadLink download={d} />
                   </li>
                 )}
               </For>
@@ -72,11 +84,7 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
                         </p>
                       </Show>
                       <Show when={v.download} fallback={<p class="variant-missing">Trace GPX à venir</p>}>
-                        {(d) => (
-                          <a class="btn-ghost btn-gpx" href={asset(d().href)} download>
-                            {d().label} <small>({formatBytes(d().bytes)})</small>
-                          </a>
-                        )}
+                        {(d) => <DownloadLink download={d()} class="btn-ghost" />}
                       </Show>
                     </li>
                   )}
