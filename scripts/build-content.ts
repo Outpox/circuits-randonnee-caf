@@ -59,6 +59,7 @@ function buildRoute(slug: string): { summary: RouteSummary; detail: RouteDetail;
   }
 
   let cover: string | null = null;
+  let gallery: string[] = [];
   const photoDir = join(dir, 'photos');
   if (existsSync(photoDir)) {
     const photos = readdirSync(photoDir).filter((f) => PHOTO_EXT.has(extname(f).toLowerCase())).sort();
@@ -66,6 +67,7 @@ function buildRoute(slug: string): { summary: RouteSummary; detail: RouteDetail;
     for (const p of photos) copyFileSync(join(photoDir, p), join(out, 'photos', p));
     const c = photos.find((p) => p.startsWith('cover.')) ?? photos[0];
     if (c) cover = `${base}/photos/${c}`;
+    gallery = photos.filter((p) => p !== c).map((p) => `${base}/photos/${p}`);
   }
 
   const first = points[0];
@@ -100,6 +102,7 @@ function buildRoute(slug: string): { summary: RouteSummary; detail: RouteDetail;
     profile: elevationProfile(points),
     track: simplify(points, DETAIL_TOLERANCE),
     downloads,
+    photos: gallery,
   };
 
   return { summary, detail, order: fm.order ?? Infinity };

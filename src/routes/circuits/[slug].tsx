@@ -22,6 +22,9 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
           <p class="back"><a href={paths()}>← Tous les circuits</a></p>
           <h1>{r().title}</h1>
           <p class="lead">{r().summary}</p>
+          <Show when={r().cover}>
+            {(src) => <img class="route-cover" src={asset(src())} alt="" />}
+          </Show>
 
           <section class="facts" aria-label="Chiffres clés">
             <dl class="stats stats-large">
@@ -54,6 +57,23 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
           {/* Our own Markdown from content/, rendered at build time: no visitor input. */}
           {/* oxlint-disable-next-line solid/no-innerhtml */}
           <article class="prose" innerHTML={r().html} />
+
+          <Show when={r().photos.length > 0}>
+            <section class="gallery" aria-label="Photos">
+              <h2>Photos</h2>
+              <ul>
+                <For each={r().photos}>
+                  {(p) => (
+                    <li>
+                      <a href={asset(p)}>
+                        <img src={asset(p)} alt="" loading="lazy" />
+                      </a>
+                    </li>
+                  )}
+                </For>
+              </ul>
+            </section>
+          </Show>
         </main>
       )}
     </Show>

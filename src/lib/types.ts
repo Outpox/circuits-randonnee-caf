@@ -51,4 +51,6 @@ export interface RouteDetail extends RouteSummary {
   /** Detailed line for the route map. */
   track: LonLat[];
   downloads: Download[];
+  /** Photos other than the cover, in file-name order. */
+  photos: string[];
 }
