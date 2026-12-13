@@ -1,22 +1,37 @@
 {
-  "name": "example-basic",
+  "name": "caf-nancy-sentiers",
+  "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
-    "start": "node .output/server/index.mjs",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "@solidjs/meta": "^0.29.4",
-    "@solidjs/router": "^1.0.0",
-    "@solidjs/start": "^2.0.0",
-    "solid-js": "^1.9.14",
-    "vite": "^8.0.0",
-    "nitro": "^3.0.260610-beta"
+    "content": "node scripts/build-content.ts",
+    "dev": "node scripts/build-content.ts && vite",
+    "build": "node scripts/build-content.ts && vite build && node scripts/prerender.ts",
+    "preview": "sirv dist/client --port 4173",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src scripts"
   },
   "engines": {
     "node": ">=24"
   },
-  "devDependencies": {}
+  "dependencies": {
+    "@solidjs/meta": "^2.0.0",
+    "@solidjs/router": "^2.0.1",
+    "@solidjs/web": "^2.0.5",
+    "solid-js": "^2.0.5"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@types/node": "^26.6.12",
+    "eslint-plugin-solid": "~0.20.1",
+    "fast-xml-parser": "^5.12.1",
+    "filesystem-routing": "0.5.0",
+    "marked": "^18.4.1",
+    "oxlint": "^1.97.0",
+    "sirv-cli": "^3.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
 }

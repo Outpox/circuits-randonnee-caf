@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { ContentError, parseDuration, splitFrontMatter, validateFrontMatter } from './content.ts';
+
+describe('parseDuration', () => {
+  it.each([
+    ['3h30', 210],
+    ['3 h 30', 210],
+    ['2h', 120],
+    ['2h05', 125],
+    ['45min', 45],
+    ['1:15', 75],
+    [90, 90],
+  ])('%s -> %i minutes', (input, minutes) => {
+    expect(parseDuration(input)).toBe(minutes);
+  });
+
+  it('rejects text it cannot read', () => {
+    expect(() => parseDuration('trois heures')).toThrow(ContentError);
+  });
+});
+
+describe('splitFrontMatter', () => {
+  it('splits YAML and body', () => {
+    const r = splitFrontMatter('---\ntitle: A\n---\nHello\n');
+    expect(r.data).toEqual({ title: 'A' });
+    expect(r.body).toBe('Hello\n');
+  });
+
+  it('needs the opening marker', () => {
+    expect(() => splitFrontMatter('title: A')).toThrow(ContentError);
+  });
+});
+
+describe('validateFrontMatter', () => {
+  const base = { title: 'A', summary: 'S', commune: 'C', duration: '1h' };
+
+  it('accepts a minimal route without FFRando rating', () => {
+    const fm = validateFrontMatter(base);
+    expect(fm.ffrando).toBeNull();
+    expect(fm.tags).toEqual([]);
+  });
+
+  it('checks the FFRando levels', () => {
+    expect(validateFrontMatter({ ...base, ffrando: { effort: 2, technicite: 1, risque: 1 } }).ffrando).toEqual({
+      effort: 2, technicite: 1, risque: 1,
+    });
+    expect(() => validateFrontMatter({ ...base, ffrando: { effort: 6, technicite: 1, risque: 1 } })).toThrow('ffrando.effort');
+  });
+
+  it('names the missing field', () => {
+    expect(() => validateFrontMatter({ ...base, commune: '' })).toThrow('commune');
+  });
+
+  it('sorts months and rejects bad ones', () => {
+    expect(validateFrontMatter({ ...base, months: [10, 4] }).months).toEqual([4, 10]);
+    expect(() => validateFrontMatter({ ...base, months: [13] })).toThrow('months');
+  });
+});

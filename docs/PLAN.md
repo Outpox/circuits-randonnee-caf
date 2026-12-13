@@ -1,10 +1,13 @@
 # CAF Nancy hiking routes site: plan
 
-Status: planning (2026-12-13). No code yet.
+Status: phase 1 done (2026-12-13).
 
 ## Decisions
 
-- Stack: SolidStart, static prerender (Nitro `prerender.crawlLinks`), GitHub Pages via Actions.
+- Stack: Solid 2.0 + `@solidjs/vite-plugin` (start mode, `ssr: true`) + `@solidjs/router` 2 with
+  file routes. SolidStart 2.x still targets Solid 1.9, so it is not used. The plugin has no
+  built-in static generation: `scripts/prerender.ts` renders each route with the built
+  handler. GitHub Pages via Actions.
 - About 30 routes, rarely changed, maintained by the repo owner. Content is Markdown + files in the repo. No CMS.
 - No pagination. Lazy-load images and per-route geometry.
 - Difficulty: FFRandonnée scale. Three criteria, each 1 to 5: effort, technicité, risque (blue, green, orange, red, black).

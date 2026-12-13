@@ -1,0 +1,54 @@
+/** FFRandonnée rating: each criterion goes from 1 (easy) to 5 (very hard). */
+export type Level = 1 | 2 | 3 | 4 | 5;
+
+export interface FfrRating {
+  effort: Level;
+  technicite: Level;
+  risque: Level;
+}
+
+/** [longitude, latitude], GeoJSON order. */
+export type LonLat = [number, number];
+
+export interface Download {
+  kind: 'gpx' | 'pdf';
+  label: string;
+  href: string;
+  bytes: number;
+}
+
+/** What the home page needs for every route: kept small, loaded up front. */
+export interface RouteSummary {
+  slug: string;
+  title: string;
+  summary: string;
+  commune: string;
+  /** Walking time in minutes. */
+  duration: number;
+  loop: boolean;
+  distanceKm: number;
+  gain: number;
+  loss: number;
+  minEle: number;
+  maxEle: number;
+  ffrando: FfrRating | null;
+  tags: string[];
+  /** Recommended months, 1 to 12. Empty means all year. */
+  months: number[];
+  start: { lat: number; lon: number; label: string };
+  /** [west, south, east, north] */
+  bbox: [number, number, number, number];
+  /** Coarse line for the overview map. */
+  line: LonLat[];
+  cover: string | null;
+}
+
+/** Everything a route page needs: loaded only when that page opens. */
+export interface RouteDetail extends RouteSummary {
+  html: string;
+  /** [distance in km, elevation in m], sampled at equal distance. */
+  profile: [number, number][];
+  /** Detailed line for the route map. */
+  track: LonLat[];
+  downloads: Download[];
+}
