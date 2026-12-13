@@ -56,6 +56,8 @@ export function validateFrontMatter(data: unknown): FrontMatter {
   if (d.ffrando != null) {
     const f = d.ffrando as Record<string, unknown>;
     ffrando = { effort: level(f.effort, 'effort'), technicite: level(f.technicite, 'technicite'), risque: level(f.risque, 'risque') };
+    if (f.placeholder != null && typeof f.placeholder !== 'boolean') throw new ContentError('ffrando.placeholder: expected true or false');
+    if (f.placeholder) ffrando.placeholder = true;
   }
 
   const months = (d.months ?? []) as unknown[];

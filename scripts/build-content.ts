@@ -123,6 +123,7 @@ function main() {
       const r = buildRoute(slug);
       built.push(r);
       if (!r.summary.ffrando) warnings.push(`${slug}: no FFRando rating (ffrando: effort/technicite/risque)`);
+      else if (r.summary.ffrando.placeholder) warnings.push(`${slug}: FFRando rating is a placeholder (remove "placeholder: true" once real)`);
       if (!r.summary.cover) warnings.push(`${slug}: no photo (add photos/cover.jpg)`);
     } catch (e) {
       errors.push(`${slug}: ${(e as Error).message}`);

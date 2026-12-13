@@ -56,3 +56,12 @@ describe('validateFrontMatter', () => {
     expect(() => validateFrontMatter({ ...base, months: [13] })).toThrow('months');
   });
 });
+
+describe('ffrando placeholder flag', () => {
+  const base = { title: 'A', summary: 'S', commune: 'C', duration: '1h' };
+  it('keeps the flag when true and drops it otherwise', () => {
+    expect(validateFrontMatter({ ...base, ffrando: { effort: 1, technicite: 1, risque: 1, placeholder: true } }).ffrando?.placeholder).toBe(true);
+    expect(validateFrontMatter({ ...base, ffrando: { effort: 1, technicite: 1, risque: 1 } }).ffrando).not.toHaveProperty('placeholder');
+    expect(() => validateFrontMatter({ ...base, ffrando: { effort: 1, technicite: 1, risque: 1, placeholder: 'yes' } })).toThrow('placeholder');
+  });
+});

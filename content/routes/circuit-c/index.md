@@ -8,7 +8,7 @@ start:
   label: Parking de la mairie, Chaligny
 tags: [forêt, patrimoine, mines]
 # Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
-# ffrando: { effort: 2, technicite: 1, risque: 1 }
+ffrando: { effort: 3, technicite: 2, risque: 1, placeholder: true }  # FICTIF : à remplacer
 ---
 
 ## Itinéraire

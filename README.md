@@ -9,9 +9,10 @@ plain HTML, hosted on GitHub Pages.
 ```sh
 pnpm install
 pnpm dev          # content build + dev server on http://localhost:3000
+                  # (content changes need a restart of pnpm dev)
 pnpm build        # content build + vite build + prerender -> dist/client
 pnpm preview      # serve dist/client on http://localhost:4173
-pnpm test         # unit tests (GPX maths, front matter)
+pnpm test         # unit tests (GPX maths, front matter, filters)
 pnpm typecheck
 pnpm lint
 ```
@@ -60,10 +61,13 @@ the elevation profile and the map lines from `trace.gpx`. The public GPX copy ha
 its timestamps removed.
 
 FFRandonnée rating: `effort` comes from [IBP Index](https://www.ibpindex.com) for the
-trace; `technicite` and `risque` follow the FFRandonnée guide.
+trace; `technicite` and `risque` follow the FFRandonnée guide. Add
+`placeholder: true` to the `ffrando` block while the values are not final: the site
+then shows them with the note "provisoire".
 
 `pnpm content` checks every route and stops on an error (for example a missing
-field or a bad duration). It prints a warning for a route without a rating or a photo.
+field or a bad duration). It prints a warning for a route without a rating, with a placeholder rating, or
+without a photo.
 
 ## How the build works
 

@@ -1,6 +1,6 @@
 # CAF Nancy hiking routes site: plan
 
-Status: phase 1 done (2026-12-13).
+Status: phase 2 done (2026-12-13).
 
 ## Decisions
 
@@ -76,8 +76,12 @@ SCAN 25 is restricted (key needed). Check with IGN before use.
 ## Phases
 
 1. Done: scaffold + GPX pipeline with Circuits A, B, C, photos, plain route pages.
-   Still missing: FFRando ratings for A, B, C, and the Circuit C variant GPX.
-2. Home: tiles, filters, overview map.
+   Still missing: real FFRando ratings for A, B, C (dummy values now, marked
+   `placeholder: true`), and the Circuit C variant GPX.
+2. Done: home page, mobile first. Hero, search, filter chips (distance, D+, duration,
+   FFRando effort/technicite/risque, loop, commune) with counts, list/map switch on a
+   phone, three columns from 1024px. Leaflet overview map with IGN Plan v2 and aerial
+   photos, loaded only when shown. Filters, search and view are kept in the URL.
 3. Route page.
 4. Iframe resizer + embed snippet.
 5. Deploy to GitHub Pages (ask before).

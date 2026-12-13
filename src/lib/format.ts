@@ -1,4 +1,4 @@
-import type { FfrRating, Level } from './types';
+import type { Level } from './types';
 
 const nf1 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
 
@@ -27,7 +27,7 @@ export const LEVEL_COLORS: Record<Level, string> = {
   5: 'black',
 };
 
-export const CRITERIA: { key: keyof FfrRating; label: string }[] = [
+export const CRITERIA: { key: 'effort' | 'technicite' | 'risque'; label: string }[] = [
   { key: 'effort', label: 'Effort' },
   { key: 'technicite', label: 'Technicité' },
   { key: 'risque', label: 'Risque' },

@@ -5,6 +5,8 @@ export interface FfrRating {
   effort: Level;
   technicite: Level;
   risque: Level;
+  /** True while the values are dummy values that wait for the real rating. */
+  placeholder?: boolean;
 }
 
 /** [longitude, latitude], GeoJSON order. */
