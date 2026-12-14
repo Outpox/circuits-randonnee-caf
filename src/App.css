@@ -201,6 +201,11 @@ h1, h2 { line-height: 1.2; }
 @media (prefers-reduced-motion: reduce) {
   .results, .map-pane { transition: none; }
 }
+/* Map view on a phone or tablet: the map fills the screen under the toolbar. A footer below
+   it would let the page scroll further and push the map buttons under the toolbar. */
+@media (max-width: 63.99rem) {
+  body:has(.layout[data-view='map']) .site-footer { display: none; }
+}
 .filters-side { display: none; }
 
 .results-count { margin: 0.9rem 0 0.6rem; color: var(--muted); font-size: 0.9rem; }
