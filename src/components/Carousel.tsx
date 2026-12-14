@@ -1,4 +1,5 @@
 import { createEffect, createSignal, For, onSettled, Show } from 'solid-js';
+import { createPinchZoom } from '../lib/pinchZoom';
 import type { Photo } from '../lib/types';
 import { asset, srcset } from '../router';
 import Icon from './Icon';
@@ -118,6 +119,9 @@ export default function Carousel(props: { photos: Photo[]; label: string }) {
 
   const strip = createLoopRow(n, () => hydrated() && n() > 1);
   const view = createLoopRow(n, () => n() > 1);
+  const zoom = createPinchZoom();
+  // Another photo in the viewer: the zoomed one goes back to 1x.
+  createEffect(view.index, () => zoom.reset());
 
   // The copies appear after hydration: keep the first photo in view.
   createEffect(hydrated, (h) => {
@@ -137,7 +141,10 @@ export default function Carousel(props: { photos: Photo[]; label: string }) {
     view.go(i, 'instant');
   };
   // On close, the carousel shows the last photo seen in the viewer.
-  const onViewerClose = () => strip.go(view.index(), 'instant');
+  const onViewerClose = () => {
+    zoom.reset();
+    strip.go(view.index(), 'instant');
+  };
 
   return (
     <section class="carousel" aria-roledescription="carrousel" aria-label={props.label}>
@@ -204,7 +211,14 @@ export default function Carousel(props: { photos: Photo[]; label: string }) {
       </Show>
 
       <dialog class="viewer" ref={viewer} aria-label={props.label} onClose={onViewerClose}>
-        <ul class="viewer-track" ref={view.ref} onScroll={view.onScroll}>
+        <ul
+          class="viewer-track"
+          ref={(el) => {
+            zoom.ref(el); // first: its capture listeners see a drag of a zoomed photo before the row does
+            view.ref(el);
+          }}
+          onScroll={view.onScroll}
+        >
           <For each={slides(n() > 1)}>
             {(s) => (
               <li class="viewer-slide" aria-hidden={s.copy ? 'true' : undefined}>
