@@ -2,7 +2,7 @@ import 'leaflet/dist/leaflet.css';
 import type * as Leaflet from 'leaflet';
 import { createEffect, createSignal, onSettled } from 'solid-js';
 import { formatKm, formatMeters } from '../lib/format';
-import { createIgnMap, GREEN, HIT, LINE, LINE_HI, ORANGE, toLatLng, VARIANT, VARIANT_HI } from '../lib/ign';
+import { addFullscreenControl, createIgnMap, GREEN, HIT, LINE, LINE_HI, ORANGE, toLatLng, VARIANT, VARIANT_HI } from '../lib/ign';
 import type { RouteSummary } from '../lib/types';
 import { asset, paths, srcset } from '../router';
 
@@ -96,6 +96,9 @@ export default function OverviewMap(props: OverviewMapProps) {
     import('leaflet').then((L) => {
       if (disposed) return;
       map = createIgnMap(L, el);
+      // No window-filling fallback (iPhone): on a phone the map pane moves with a CSS
+      // transform (list/map slide), and there the map already fills the screen.
+      addFullscreenControl(L, map, el, { fallback: false });
       map.on('click', () => map!.closePopup()); // a tap outside the traces (taps on a trace do not reach the map)
 
       // closeOnClick false: Leaflet would close the popup on "preclick", before the

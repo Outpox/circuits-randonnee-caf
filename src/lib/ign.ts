@@ -80,3 +80,82 @@ export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.M
   map.createPane('hits').style.zIndex = '450';
   return map;
 }
+
+const ICON_ENTER =
+  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_EXIT =
+  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/** Event that the map fires when it enters or leaves full screen. */
+export type FullscreenEvent = Leaflet.LeafletEvent & { active: boolean };
+
+/**
+ * A button under the zoom buttons that shows the map full screen.
+ *
+ * With the Fullscreen API (desktop, Android, iPad), the map takes the whole
+ * screen. Without it (iPhone), the map fills the window (CSS class
+ * "map-fs-fallback"), if `fallback` is true. That needs an ancestor with no
+ * CSS transform: a transform makes "position: fixed" relative to it.
+ *
+ * The map fires "fullscreenchange" ({ active }) after each change.
+ */
+export function addFullscreenControl(L: typeof Leaflet, map: Leaflet.Map, el: HTMLElement, opts: { fallback?: boolean } = {}) {
+  const native = Boolean(document.fullscreenEnabled && el.requestFullscreen);
+  if (!native && !opts.fallback) return;
+  let pseudo = false;
+  let button!: HTMLAnchorElement;
+  // The window-filling mode can also follow a refused native request.
+  const isOn = () => pseudo || document.fullscreenElement === el;
+
+  const update = () => {
+    const on = isOn();
+    el.classList.toggle('is-fullscreen', on);
+    button.innerHTML = on ? ICON_EXIT : ICON_ENTER;
+    const label = on ? 'Quitter le plein écran' : 'Carte en plein écran';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    // The new size is known after the layout: measure again on the next frame.
+    requestAnimationFrame(() => map.invalidateSize());
+    map.fire('fullscreenchange', { active: on });
+  };
+  const setPseudo = (on: boolean) => {
+    pseudo = on;
+    el.classList.toggle('map-fs-fallback', on);
+    document.documentElement.classList.toggle('has-map-fs', on); // no page scroll under the map
+    update();
+  };
+  const toggle = () => {
+    if (!native || pseudo) return setPseudo(!pseudo);
+    if (isOn()) void document.exitFullscreen();
+    else void el.requestFullscreen().catch(() => opts.fallback && setPseudo(true));
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (pseudo && e.key === 'Escape') setPseudo(false);
+  };
+
+  const Control = L.Control.extend({
+    options: { position: 'topleft' },
+    onAdd() {
+      const bar = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+      button = L.DomUtil.create('a', 'map-fs-btn', bar);
+      button.href = '#';
+      button.setAttribute('role', 'button');
+      L.DomEvent.disableClickPropagation(bar);
+      L.DomEvent.on(button, 'click', (e) => {
+        L.DomEvent.preventDefault(e);
+        toggle();
+      });
+      return bar;
+    },
+  });
+  map.addControl(new Control());
+  update();
+
+  document.addEventListener('fullscreenchange', update);
+  document.addEventListener('keydown', onKey);
+  map.on('unload', () => {
+    document.removeEventListener('fullscreenchange', update);
+    document.removeEventListener('keydown', onKey);
+    if (pseudo) document.documentElement.classList.remove('has-map-fs');
+  });
+}

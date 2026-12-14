@@ -1,7 +1,7 @@
 import 'leaflet/dist/leaflet.css';
 import type * as Leaflet from 'leaflet';
 import { createSignal, onSettled, Show } from 'solid-js';
-import { createIgnMap, GREEN, LINE, toLatLng, VARIANT } from '../lib/ign';
+import { addFullscreenControl, createIgnMap, GREEN, LINE, toLatLng, VARIANT, type FullscreenEvent } from '../lib/ign';
 import type { RouteDetail } from '../lib/types';
 
 /**
@@ -32,6 +32,15 @@ export default function RouteMap(props: { route: RouteDetail }) {
       if (disposed) return;
       const r = props.route;
       map = createIgnMap(L, el, { dragging: !touch });
+      addFullscreenControl(L, map, el, { fallback: true });
+      // Full screen: no page to scroll, so one finger moves the map at once.
+      map.on('fullscreenchange', (e) => {
+        if (!touch) return;
+        const active = (e as FullscreenEvent).active;
+        if (active) map!.dragging.enable();
+        else map!.dragging.disable();
+        setLocked(!active);
+      });
       if (touch) {
         setLocked(true);
         map.on('click', () => {

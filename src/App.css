@@ -548,6 +548,21 @@ h1, h2 { line-height: 1.2; }
 .is-topo path[stroke='#1f6f50'] { stroke: #1d4ed8; }
 .is-topo path[fill='#1f6f50'] { fill: #1d4ed8; }
 
+/* Map full screen */
+.map-fs-btn { display: grid !important; place-items: center; color: var(--ink) !important; }
+.map-fs-btn svg { display: block; }
+.leaflet-container.is-fullscreen { border-radius: 0; }
+/* Without the Fullscreen API (iPhone): the map fills the window. */
+.leaflet-container.map-fs-fallback {
+  position: fixed !important;
+  inset: 0;
+  z-index: 2000; /* above the floating back button */
+  width: 100vw !important;
+  height: 100dvh !important;
+  margin: 0;
+}
+html.has-map-fs { overflow: hidden; }
+
 /* ---------- Route page: map ---------- */
 .route-map-wrap { position: relative; margin: 1.25rem -1rem; }
 .route-map { height: min(65dvh, 26rem); background: #e9ece6; }
