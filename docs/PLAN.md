@@ -13,7 +13,7 @@ Status: phase 2 done (2026-12-13).
 - Difficulty: FFRandonnée scale. Three criteria, each 1 to 5: effort, technicité, risque (blue, green, orange, red, black).
   Effort comes from IBP Index (formula not public): enter it by hand per route.
 - Photo and GPX rights: cleared.
-- Integration in the CAF site: probably an iframe (to confirm). Domain later.
+- Integration: the site works on its own (no iframe in the CAF site, decided 2026-12-14). The CAF site links to it. Domain later.
 
 ## Content layout
 
@@ -63,15 +63,7 @@ effort / technicité / risque, loop, commune, tags, text search.
 ## Map
 
 Leaflet or MapLibre. IGN Géoplateforme tiles: Plan IGN v2 + orthophotos (no key).
-SCAN 25 is restricted (key needed). Check with IGN before use.
-
-## Iframe constraints
-
-- GitHub Pages sends no frame-blocking header: OK.
-- Auto height: post the document height to the parent with `postMessage`. Give the CAF webmaster a small snippet that resizes the iframe.
-- Map: no scroll-wheel zoom until click (avoid trapping page scroll), fullscreen button.
-- Routes open inside the iframe. Add "Ouvrir en plein écran" (target=_blank) and shareable URLs.
-- Downloads: `download` attribute on same-origin links works inside iframes.
+SCAN 25 style map ("Carte IGN (topo)"): IGN's shared key `ign_scan_ws`, accepted for the association. A club key can replace it later.
 
 ## Phases
 
@@ -82,9 +74,10 @@ SCAN 25 is restricted (key needed). Check with IGN before use.
    FFRando effort/technicite/risque, loop, commune) with counts, list/map switch on a
    phone, three columns from 1024px. Leaflet overview map with IGN Plan v2 and aerial
    photos, loaded only when shown. Filters, search and view are kept in the URL.
-3. Route page.
-4. Iframe resizer + embed snippet.
-5. Deploy to GitHub Pages (ask before).
+3. Done: route page. Photo carousel and full-screen viewer (pinch zoom), route map,
+   elevation profile linked with the map, downloads, itinerary.
+4. Dropped: iframe embedding (the site works on its own).
+5. Done: deploy to GitHub Pages on each push to main (https://outpox.github.io/circuits-randonnee-caf/).
 
 ## Research artifacts
 
