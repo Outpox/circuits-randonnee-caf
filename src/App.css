@@ -580,7 +580,11 @@ h1, h2 { line-height: 1.2; }
 .map-fs-btn { display: grid !important; place-items: center; color: var(--ink) !important; }
 .leaflet-control-zoom svg,
 .map-fs-btn svg { display: block; width: 18px; height: 18px; }
-.leaflet-control-layers-toggle { display: grid; place-items: center; background-image: none !important; color: var(--ink); }
+/* leaflet.css loads after this file in the production build, and its ".leaflet-control-layers-toggle
+   { display: block }" would win: a more specific selector. Not !important, because Leaflet hides
+   the button with "display: none" while the layer list is open. */
+.leaflet-control-layers:not(.leaflet-control-layers-expanded) .leaflet-control-layers-toggle { display: grid; place-items: center; }
+.leaflet-control-layers-toggle { background-image: none !important; color: var(--ink); }
 .leaflet-control-layers-toggle svg { width: 22px; height: 22px; }
 
 /* Map full screen */
