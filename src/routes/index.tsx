@@ -152,7 +152,7 @@ export default function Home() {
             <span class="btn-count">{active()}</span>
           </Show>
         </button>
-        <div class="view-switch" role="group" aria-label="Affichage">
+        <div class="view-switch" role="group" aria-label="Affichage" data-view={view()}>
           <button type="button" aria-pressed={view() === 'list' ? 'true' : 'false'} onClick={() => switchView('list')}>
             Liste
           </button>

@@ -40,7 +40,11 @@ export const toLatLng = (line: LonLat[]) => line.map(([lon, lat]) => [lat, lon] 
  */
 export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.MapOptions = {}): Leaflet.Map {
   // Mouse wheel and trackpad zoom at once (a smaller wheelPxPerZoomLevel than the default 60 would be too fast on a trackpad).
-  const map = L.map(el, { zoomSnap: 0.5, wheelPxPerZoomLevel: 90, ...opts });
+  const map = L.map(el, { zoomSnap: 0.5, wheelPxPerZoomLevel: 90, ...opts, zoomControl: false });
+  // Drawn icons in place of the font "+" and "−": a font glyph sits on half pixels and looks blurred.
+  const icon = (d: string) =>
+    `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+  L.control.zoom({ zoomInText: icon('M12 5v14M5 12h14'), zoomOutText: icon('M5 12h14'), zoomInTitle: 'Zoomer', zoomOutTitle: 'Dézoomer' }).addTo(map);
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   // crossOrigin: CORS requests let the service worker keep the tiles (IGN sends no cache headers).
   const tiles = (url: string, o: Leaflet.TileLayerOptions = {}) => {

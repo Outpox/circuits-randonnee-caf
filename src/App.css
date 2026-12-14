@@ -139,12 +139,32 @@ h1, h2 { line-height: 1.2; }
 }
 .view-switch {
   grid-column: 1 / -1;
+  position: relative;
+  isolation: isolate; /* the pill below stays behind the buttons, inside the switch */
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: 3px;
   border-radius: 999px;
   background: var(--bg);
   border: 1px solid var(--line);
+}
+/* The white pill under the selected button: one shape that slides, with the same timing as the list/map strip. */
+.view-switch::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.view-switch[data-view='map']::before { transform: translateX(100%); }
+@media (prefers-reduced-motion: reduce) {
+  .view-switch::before { transition: none; }
 }
 .view-switch button {
   min-height: 2.25rem;
@@ -153,7 +173,7 @@ h1, h2 { line-height: 1.2; }
   background: transparent;
   cursor: pointer;
 }
-.view-switch button[aria-pressed='true'] { background: var(--card); box-shadow: var(--shadow); font-weight: 600; }
+.view-switch button[aria-pressed='true'] { font-weight: 600; }
 
 /* ---------- Home: list / map ---------- */
 /* Phone and tablet: list and map side by side in a strip two screens wide;
@@ -547,6 +567,10 @@ h1, h2 { line-height: 1.2; }
    The orange highlight has another value and does not change. Keep in step with GREEN in src/lib/ign.ts. */
 .is-topo path[stroke='#1f6f50'] { stroke: #1d4ed8; }
 .is-topo path[fill='#1f6f50'] { fill: #1d4ed8; }
+
+/* Map buttons: drawn icons, centred on whole pixels (the font "+" looked 1 px too wide). */
+.leaflet-control-zoom a { display: grid !important; place-items: center; }
+.leaflet-control-zoom svg { display: block; }
 
 /* Map full screen */
 .map-fs-btn { display: grid !important; place-items: center; color: var(--ink) !important; }
