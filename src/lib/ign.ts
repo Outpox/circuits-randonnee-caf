@@ -196,3 +196,29 @@ export function addFullscreenControl(L: typeof Leaflet, map: Leaflet.Map, el: HT
     if (pseudo) document.documentElement.classList.remove('has-map-fs');
   });
 }
+
+/**
+ * Button under the full-screen button: back to the start view of the map
+ * (`reset` frames the route, or the routes of the list).
+ */
+export function addResetViewControl(L: typeof Leaflet, map: Leaflet.Map, reset: () => void): void {
+  const Control = L.Control.extend({
+    options: { position: 'topleft' },
+    onAdd() {
+      const bar = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+      const button = L.DomUtil.create('a', 'map-fs-btn', bar);
+      button.href = '#';
+      button.setAttribute('role', 'button');
+      button.title = 'Recentrer la carte';
+      button.setAttribute('aria-label', 'Recentrer la carte');
+      button.innerHTML = iconSvg('reset-view');
+      L.DomEvent.disableClickPropagation(bar);
+      L.DomEvent.on(button, 'click', (e) => {
+        L.DomEvent.preventDefault(e);
+        reset();
+      });
+      return bar;
+    },
+  });
+  map.addControl(new Control());
+}

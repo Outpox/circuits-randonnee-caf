@@ -1,7 +1,7 @@
 import 'leaflet/dist/leaflet.css';
 import type * as Leaflet from 'leaflet';
 import { createEffect, createSignal, onSettled, Show } from 'solid-js';
-import { addFullscreenControl, createIgnMap, GREEN, HIT, LINE, ORANGE, toLatLng, VARIANT, type FullscreenEvent } from '../lib/ign';
+import { addFullscreenControl, addResetViewControl, createIgnMap, GREEN, HIT, LINE, ORANGE, toLatLng, VARIANT, type FullscreenEvent } from '../lib/ign';
 import { nearestByPosition } from '../lib/profile';
 import type { RouteDetail } from '../lib/types';
 
@@ -85,7 +85,9 @@ export default function RouteMap(props: RouteMapProps) {
       L.circleMarker([r.start.lat, r.start.lon], { radius: 9, color: '#fff', weight: 3, fillColor: GREEN, fillOpacity: 1 })
         .bindTooltip(`Départ : ${r.start.label}`)
         .addTo(map);
-      map.fitBounds(bounds, { padding: [20, 20], maxZoom: 16 });
+      const fit = () => map!.fitBounds(bounds, { padding: [20, 20], maxZoom: 16 });
+      fit();
+      addResetViewControl(L, map, fit);
 
       // Trace -> profile: a wide invisible line over the trace catches the mouse and the taps.
       if (r.profile.length > 1) {

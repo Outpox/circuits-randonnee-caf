@@ -24,7 +24,8 @@ export type IconName =
   | 'fullscreen-exit'
   | 'layers'
   | 'minus'
-  | 'plus';
+  | 'plus'
+  | 'reset-view';
 
 /** The SVG markup of an icon, hidden from screen readers (the control around it has the label). */
 export function iconSvg(name: IconName): string {
