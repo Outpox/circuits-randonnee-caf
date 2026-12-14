@@ -23,6 +23,17 @@ For a GitHub Pages project site, build with the repository sub-path:
 BASE_PATH=/<repo>/ pnpm build
 ```
 
+## Deploy
+
+Each push to `main` publishes the site on GitHub Pages
+(`.github/workflows/deploy.yml`): install, build with `BASE_PATH=/<repo>/`,
+typecheck, lint, tests, then deploy. A failed check stops the deploy.
+The workflow can also run by hand (Actions > Deploy > Run workflow).
+
+One-time setup: repository Settings > Pages > Source = "GitHub Actions".
+
+Site: https://outpox.github.io/circuits-randonnee-caf/
+
 ## Add or change a route
 
 One folder per route in `content/routes/<slug>/`. The folder name becomes the URL
