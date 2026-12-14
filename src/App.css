@@ -205,6 +205,11 @@ h1, h2 { line-height: 1.2; }
    it would let the page scroll further and push the map buttons under the toolbar. */
 @media (max-width: 63.99rem) {
   body:has(.layout[data-view='map']) .site-footer { display: none; }
+  /* Firefox for Android limits the scroll with the screen height of a hidden address bar
+     (100lvh), but the map height uses the visible part (100dvh). Without this space the page
+     is one address bar too short, and the toolbar stops below the top of the screen. The space
+     is 0 when the address bar is hidden, and stays off screen under the map. */
+  .layout[data-view='map'] { padding-bottom: calc(100lvh - 100dvh); }
 }
 .filters-side { display: none; }
 

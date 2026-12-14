@@ -81,7 +81,9 @@ export default function Home() {
 
   const scrollToMap = () => {
     const top = layout.getBoundingClientRect().top + window.scrollY - toolbar.offsetHeight;
-    if (window.scrollY < top) window.scrollTo({ top, behavior: 'instant' });
+    // Also from below (the list was scrolled further): Firefox for Android then keeps the page
+    // too low and shifts its visible area, and the toolbar shows below an empty band.
+    if (Math.round(window.scrollY) !== Math.round(top)) window.scrollTo({ top, behavior: 'instant' });
   };
 
   /**
