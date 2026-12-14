@@ -619,6 +619,64 @@ html.has-map-fs { overflow: hidden; }
   .route-map { height: min(70dvh, 32rem); border-radius: 0.75rem; overflow: hidden; }
 }
 
+/* ---------- Route page: elevation profile ---------- */
+.profile { margin: 0 0 1.5rem; padding: 0.9rem 1rem 0.6rem; border-radius: 0.75rem; background: var(--card); box-shadow: var(--shadow); }
+.profile-head h2 { margin: 0 0 0.6rem; font-size: 1.05rem; }
+.profile-chart {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  grid-template-rows: 8.5rem 1.5rem;
+}
+.profile-y, .profile-x { position: relative; font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.profile-y span { position: absolute; right: 0.5rem; translate: 0 -50%; white-space: nowrap; }
+.profile-x { grid-column: 2; }
+.profile-x span { position: absolute; top: 0.3rem; translate: -50% 0; white-space: nowrap; }
+.profile-x span[data-align='start'] { translate: 0 0; }
+.profile-x span[data-align='end'] { translate: -100% 0; }
+.profile-plot {
+  position: relative;
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  cursor: crosshair;
+  touch-action: pan-y; /* a finger moving sideways follows the profile; up and down still scroll the page */
+  outline-offset: 4px;
+}
+.profile-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.profile-grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.profile-area { fill: #1f6f50; opacity: 0.14; }
+.profile-line { fill: none; stroke: #1f6f50; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.profile-cursor { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--ink); pointer-events: none; }
+.profile-dot {
+  position: absolute;
+  width: 0.75rem;
+  height: 0.75rem;
+  translate: -50% -50%;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #d9480f;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+  pointer-events: none;
+}
+.profile-tip {
+  position: absolute;
+  top: -0.35rem;
+  translate: -50% -100%;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.profile-tip[data-align='start'] { translate: -0.6rem -100%; }
+.profile-tip[data-align='end'] { translate: calc(-100% + 0.6rem) -100%; }
+@media (min-width: 40rem) {
+  .profile { padding: 1rem 1.25rem 0.75rem; }
+  .profile-chart { grid-template-rows: 10rem 1.5rem; }
+}
+
 /* ---------- Route page: variants ---------- */
 .variants ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
 .variant { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.9rem 1rem; border-left: 4px dashed var(--accent); }

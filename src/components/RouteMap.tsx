@@ -1,7 +1,8 @@
 import 'leaflet/dist/leaflet.css';
 import type * as Leaflet from 'leaflet';
-import { createSignal, onSettled, Show } from 'solid-js';
-import { addFullscreenControl, createIgnMap, GREEN, LINE, toLatLng, VARIANT, type FullscreenEvent } from '../lib/ign';
+import { createEffect, createSignal, onSettled, Show } from 'solid-js';
+import { addFullscreenControl, createIgnMap, GREEN, HIT, LINE, ORANGE, toLatLng, VARIANT, type FullscreenEvent } from '../lib/ign';
+import { nearestByPosition } from '../lib/profile';
 import type { RouteDetail } from '../lib/types';
 
 /**
@@ -12,10 +13,32 @@ import type { RouteDetail } from '../lib/types';
  * scroll the page. So a one-finger drag moves the map only after a tap on
  * the map, and a tap outside the map stops that again. Pinch zoom (two
  * fingers) works at all times.
+ *
+ * Link with the elevation profile: an orange point shows the profile point
+ * `cursor`; the mouse along the trace (or a tap on it) gives the nearest
+ * profile point to `onCursor`.
  */
-export default function RouteMap(props: { route: RouteDetail }) {
+export interface RouteMapProps {
+  route: RouteDetail;
+  /** Index of the profile point to show, or null. */
+  cursor: number | null;
+  onCursor: (index: number | null) => void;
+}
+
+export default function RouteMap(props: RouteMapProps) {
   let el!: HTMLDivElement;
   const [locked, setLocked] = createSignal(false);
+  const [marker, setMarker] = createSignal<{ map: Leaflet.Map; dot: Leaflet.CircleMarker } | null>(null);
+
+  // The orange point follows the profile.
+  createEffect(
+    () => ({ m: marker(), p: props.cursor == null ? null : props.route.profile[props.cursor] }),
+    ({ m, p }) => {
+      if (!m) return;
+      if (p) m.dot.setLatLng([p[3], p[2]]).addTo(m.map);
+      else m.dot.remove();
+    },
+  );
 
   onSettled(() => {
     let map: Leaflet.Map | undefined;
@@ -63,6 +86,20 @@ export default function RouteMap(props: { route: RouteDetail }) {
         .bindTooltip(`Départ : ${r.start.label}`)
         .addTo(map);
       map.fitBounds(bounds, { padding: [20, 20], maxZoom: 16 });
+
+      // Trace -> profile: a wide invisible line over the trace catches the mouse and the taps.
+      if (r.profile.length > 1) {
+        const hit = L.polyline(toLatLng(r.track), { ...HIT, pane: 'hits' }).addTo(map);
+        // Leaflet event, not a Solid one: props are read at the moment of the event, which is what we want.
+        // oxlint-disable-next-line solid/reactivity
+        const toProfile = (e: Leaflet.LeafletMouseEvent) => props.onCursor(nearestByPosition(r.profile, e.latlng.lng, e.latlng.lat));
+        hit.on('mousemove', toProfile);
+        hit.on('click', toProfile);
+        // oxlint-disable-next-line solid/reactivity
+        hit.on('mouseout', () => props.onCursor(null));
+      }
+      const dot = L.circleMarker([0, 0], { radius: 7, color: '#fff', weight: 3, fillColor: ORANGE, fillOpacity: 1, interactive: false });
+      setMarker({ map, dot });
     });
 
     return () => {

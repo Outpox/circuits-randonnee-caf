@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { nearestByKm, nearestByPosition, niceStep, profilePaths, profileScale, toPercent } from './profile';
+import type { ProfilePoint } from './types';
+
+/** A profile of n points at equal distance up to `km`, with the given elevations repeated. */
+const make = (km: number, eles: number[]): ProfilePoint[] =>
+  eles.map((e, i) => [(km * i) / (eles.length - 1), e, 6 + i * 0.001, 48 + i * 0.001]);
+
+describe('profileScale', () => {
+  it('picks round elevation and distance ticks', () => {
+    const s = profileScale(make(12.7, [267, 300, 422, 350, 267]));
+    expect(s.yTicks).toEqual([250, 300, 350, 400, 450]);
+    expect([s.yMin, s.yMax]).toEqual([250, 450]);
+    expect(s.xTicks).toEqual([0, 2.5, 5, 7.5, 10]); // 12.5 is in the last 8 %: no label there
+    expect(s.xMax).toBe(12.7);
+  });
+
+  it('shows at least 100 m of elevation, so a flat route looks flat', () => {
+    const s = profileScale(make(4, [200, 205, 210]));
+    expect(s.yMax - s.yMin).toBeGreaterThanOrEqual(100);
+    expect(s.yMin).toBeLessThanOrEqual(200);
+    expect(s.yMax).toBeGreaterThanOrEqual(210);
+  });
+
+  it('niceStep takes the smallest step with few enough intervals', () => {
+    expect(niceStep(155, 4, [10, 20, 25, 50, 100])).toBe(50);
+    expect(niceStep(30, 4, [10, 20])).toBe(10);
+    expect(niceStep(9999, 4, [10, 20])).toBe(20);
+  });
+});
+
+describe('profile geometry', () => {
+  const p = make(10, [100, 200, 100]);
+  const s = profileScale(p);
+
+  it('places points in percent of the plot', () => {
+    expect(toPercent(p[0], s)).toEqual({ x: 0, y: 100 });
+    expect(toPercent(p[1], s)).toEqual({ x: 50, y: 0 });
+  });
+
+  it('draws the line and closes the area at the bottom', () => {
+    const { line, area } = profilePaths(p, s);
+    expect(line).toBe('M0.0,100.00L500.0,0.00L1000.0,100.00');
+    expect(area.endsWith('L1000,100L0,100Z')).toBe(true);
+  });
+});
+
+describe('nearest point', () => {
+  const p = make(10, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]); // one point per km
+
+  it('by distance, inside the route', () => {
+    expect(nearestByKm(p, 3.4)).toBe(3);
+    expect(nearestByKm(p, -5)).toBe(0);
+    expect(nearestByKm(p, 99)).toBe(10);
+  });
+
+  it('by map position', () => {
+    expect(nearestByPosition(p, 6.0071, 48.0069)).toBe(7);
+  });
+});

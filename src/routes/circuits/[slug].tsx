@@ -1,10 +1,11 @@
 import { Title } from '@solidjs/meta';
 import { useNavigate, type RouteDefinition, type RouteProps } from '@solidjs/router';
 import { httpStatus } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import Carousel from '../../components/Carousel';
 import Icon from '../../components/Icon';
 import DownloadLink from '../../components/DownloadLink';
+import ElevationProfile from '../../components/ElevationProfile';
 import Ffrando from '../../components/Ffrando';
 import RouteMap from '../../components/RouteMap';
 import { formatDuration, formatKm, formatMeters } from '../../lib/format';
@@ -19,6 +20,8 @@ export const route = {
 export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
   const route = createMemo(() => getRouteDetail(props.params.slug));
   const navigate = useNavigate();
+  // Point shared by the map and the elevation profile (index in route.profile).
+  const [cursor, setCursor] = createSignal<number | null>(null);
   // Back in history keeps the home page as the visitor left it; after a direct visit, open the home page.
   const back = (e: MouseEvent) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -60,7 +63,10 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
             <p class="start"><strong>Départ :</strong> {r().start.label}</p>
           </section>
 
-          <RouteMap route={r()} />
+          <RouteMap route={r()} cursor={cursor()} onCursor={setCursor} />
+          <Show when={r().profile.length > 1}>
+            <ElevationProfile profile={r().profile} index={cursor()} onIndex={setCursor} />
+          </Show>
 
           <section class="downloads" aria-label="Téléchargements">
             <h2>Téléchargements</h2>
