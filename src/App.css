@@ -542,6 +542,12 @@ h1, h2 { line-height: 1.2; }
 .is-dragging img { pointer-events: none; }
 .carousel-slide img { user-select: none; -webkit-user-drag: none; }
 
+/* Topo map (green forests): the green traces and start points turn blue.
+   Leaflet writes the colour as an SVG attribute; a CSS rule takes precedence over it.
+   The orange highlight has another value and does not change. Keep in step with GREEN in src/lib/ign.ts. */
+.is-topo path[stroke='#1f6f50'] { stroke: #1d4ed8; }
+.is-topo path[fill='#1f6f50'] { fill: #1d4ed8; }
+
 /* ---------- Route page: map ---------- */
 .route-map-wrap { position: relative; margin: 1.25rem -1rem; }
 .route-map { height: min(65dvh, 26rem); background: #e9ece6; }

@@ -60,6 +60,9 @@ function createLoopRow(count: () => number, looped: () => boolean) {
    */
   const onPointerDown = (e: PointerEvent) => {
     if (!row || e.pointerType !== 'mouse' || e.button !== 0) return;
+    // No native image drag and no text selection: the browser would take the
+    // mouse moves for itself and cancel ours (pointercancel). The click still comes.
+    e.preventDefault();
     drag = { x: e.clientX, left: row.scrollLeft, moved: false };
   };
   const onPointerMove = (e: PointerEvent) => {
@@ -92,6 +95,7 @@ function createLoopRow(count: () => number, looped: () => boolean) {
     el.addEventListener('pointermove', onPointerMove);
     el.addEventListener('pointerup', onPointerUp);
     el.addEventListener('pointercancel', onPointerUp);
+    el.addEventListener('dragstart', (e) => e.preventDefault());
   };
   return { ref, onScroll, go, index };
 }
@@ -164,6 +168,7 @@ export default function Carousel(props: { photos: Photo[]; label: string }) {
                   loading={s.i === 0 && !s.copy ? 'eager' : 'lazy'}
                   fetchpriority={s.i === 0 && !s.copy ? 'high' : 'auto'}
                   decoding="async"
+                  draggable="false"
                 />
               </button>
               <Show when={s.p.caption}>
@@ -203,7 +208,8 @@ export default function Carousel(props: { photos: Photo[]; label: string }) {
           <For each={slides(n() > 1)}>
             {(s) => (
               <li class="viewer-slide" aria-hidden={s.copy ? 'true' : undefined}>
-                <img src={asset(s.p.src)} srcset={srcset(s.p)} sizes="100vw" alt={s.copy ? '' : s.p.caption} loading="lazy" decoding="async" />
+                <img src={asset(s.p.src)} srcset={srcset(s.p)} sizes="100vw" alt={s.copy ? '' : s.p.caption} loading="lazy" decoding="async"
+                  draggable="false" />
                 <Show when={s.p.caption}>
                   <span class="viewer-caption">{s.p.caption}</span>
                 </Show>

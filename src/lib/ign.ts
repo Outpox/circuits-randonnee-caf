@@ -19,6 +19,7 @@ const ign = (layer: string, format: string, matrixSet = 'PM', style = 'normal', 
 const SCAN_KEY = 'ign_scan_ws';
 const PRIVATE = `https://data.geopf.fr/private/wmts?apikey=${SCAN_KEY}&`;
 
+/** Trace colour. On the topo map, App.css (.is-topo) turns this value blue: keep the two in step. */
 export const GREEN = '#1f6f50';
 export const ORANGE = '#d9480f';
 export const LINE = { color: GREEN, weight: 5, opacity: 0.9 };
@@ -59,6 +60,8 @@ export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.M
       { position: 'topright' },
     )
     .addTo(map);
+  // On the topo map the forests are green: the traces turn blue there (CSS, class "is-topo").
+  map.on('baselayerchange', (e) => el.classList.toggle('is-topo', e.layer === scan));
   // The tap zones go in their own pane above the traces: a trace brought to
   // the front (highlight) can never cover the tap zone of another trace.
   map.createPane('hits').style.zIndex = '450';
