@@ -1,5 +1,6 @@
 import type * as Leaflet from 'leaflet';
 import { iconSvg } from './icons';
+import { loadPrefs, savePrefs } from './mapPrefs';
 import type { LonLat } from './types';
 
 /** Without a service worker: a tile with no answer after this time loads again. */
@@ -86,7 +87,7 @@ export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.M
     });
     return layer;
   };
-  const plan = tiles(ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png')).addTo(map);
+  const plan = tiles(ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png'));
   // Higher zooms than the source has: Leaflet enlarges the last level (maxNativeZoom).
   const planHd = tiles(ign('IGNF_PLAN-IGN-HD', 'image/jpeg', 'PM_6_18', 'PLAN-IGN-HD'), { minZoom: 6, maxNativeZoom: 18 });
   const scan = tiles(ign('GEOGRAPHICALGRIDSYSTEMS.MAPS', 'image/jpeg', 'PM', 'normal', PRIVATE), { maxNativeZoom: 18 });
@@ -97,13 +98,20 @@ export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.M
     maxNativeZoom: 17,
     opacity: 0.35,
   });
-  const layersControl = L.control
-    .layers(
-      { 'Plan IGN': plan, 'Plan IGN HD': planHd, 'Carte IGN (topo)': scan, 'Photos aériennes': photos },
-      { 'Courbes de niveau': contours, 'Relief (estompage)': relief },
-      { position: 'topright' },
-    )
-    .addTo(map);
+  const bases: Record<string, Leaflet.TileLayer> = { 'Plan IGN': plan, 'Plan IGN HD': planHd, 'Carte IGN (topo)': scan, 'Photos aériennes': photos };
+  const overlays: Record<string, Leaflet.TileLayer> = { 'Courbes de niveau': contours, 'Relief (estompage)': relief };
+  // The last layer choice, on any map of the site (src/lib/mapPrefs.ts).
+  const prefs = loadPrefs(Object.keys(bases), Object.keys(overlays));
+  const base = bases[prefs?.base ?? 'Plan IGN'];
+  base.addTo(map);
+  for (const name of prefs?.overlays ?? []) overlays[name].addTo(map);
+  el.classList.toggle('is-topo', base === scan);
+  const layersControl = L.control.layers(bases, overlays, { position: 'topright' }).addTo(map);
+  // Saved on a change in the menu only: Leaflet also removes all layers when the map closes.
+  layersControl.getContainer()?.addEventListener('change', () => {
+    const name = (layers: Record<string, Leaflet.TileLayer>) => Object.keys(layers).filter((n) => map.hasLayer(layers[n]));
+    savePrefs({ base: name(bases)[0] ?? 'Plan IGN', overlays: name(overlays) });
+  });
   // Icon from src/icons/ in place of Leaflet's PNG picture (see App.css).
   const toggle = layersControl.getContainer()?.querySelector('.leaflet-control-layers-toggle');
   if (toggle) toggle.innerHTML = iconSvg('layers');
