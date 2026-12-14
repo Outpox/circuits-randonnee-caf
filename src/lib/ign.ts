@@ -1,6 +1,9 @@
 import type * as Leaflet from 'leaflet';
 import type { LonLat } from './types';
 
+/** Without a service worker: a tile with no answer after this time loads again. */
+const TILE_WATCHDOG_MS = 6000;
+
 const IGN_ATTRIBUTION = '© <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> – Géoplateforme';
 
 /** One IGN Géoplateforme WMTS layer (free, no key). `matrixSet` and `style` come from the GetCapabilities document. */
@@ -42,16 +45,41 @@ export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.M
   // crossOrigin: CORS requests let the service worker keep the tiles (IGN sends no cache headers).
   const tiles = (url: string, o: Leaflet.TileLayerOptions = {}) => {
     const layer = L.tileLayer(url, { maxZoom: 19, attribution: IGN_ATTRIBUTION, crossOrigin: true, ...o });
-    // The IGN server sometimes fails a tile: load it again after 0.5, 1 and 2 s
-    // (else it stays a grey square until the map moves).
+    // The IGN server sometimes fails a tile or never answers. Else the tile
+    // stays a grey square until the map moves.
+    // - With an active service worker, it already retries (public/sw.js): one more try here, after 1 s.
+    // - Without one (first visit, dev server): 3 tries, after 0.5, 1 and 2 s, and a
+    //   watchdog, because the browser itself waits minutes for an answer that never comes.
+    const swActive = () => Boolean(navigator.serviceWorker?.controller);
+    const watchdogs = new WeakMap<HTMLImageElement, ReturnType<typeof setTimeout>>();
+    const watch = (img: HTMLImageElement) => {
+      clearTimeout(watchdogs.get(img));
+      if (swActive()) return;
+      watchdogs.set(
+        img,
+        setTimeout(() => {
+          // An empty src stops the request and fires "error": the retry below takes over.
+          if (img.isConnected && !img.complete) img.src = '';
+        }, TILE_WATCHDOG_MS),
+      );
+    };
+    layer.on('tileloadstart', ({ tile }) => watch(tile as HTMLImageElement));
+    layer.on('tileload', ({ tile }) => clearTimeout(watchdogs.get(tile as HTMLImageElement)));
     layer.on('tileerror', ({ tile, coords }) => {
       const img = tile as HTMLImageElement;
+      clearTimeout(watchdogs.get(img));
       const tries = Number(img.dataset.retry ?? 0);
-      if (tries >= 3) return;
+      const sw = swActive();
+      if (tries >= (sw ? 1 : 3)) return;
       img.dataset.retry = String(tries + 1);
-      setTimeout(() => {
-        if (img.isConnected) img.src = layer.getTileUrl(coords); // not if Leaflet removed the tile meanwhile
-      }, 500 * 2 ** tries);
+      setTimeout(
+        () => {
+          if (!img.isConnected) return; // Leaflet removed the tile meanwhile
+          img.src = layer.getTileUrl(coords);
+          watch(img);
+        },
+        sw ? 1000 : 500 * 2 ** tries,
+      );
     });
     return layer;
   };

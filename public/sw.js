@@ -43,15 +43,23 @@ self.addEventListener('fetch', (event) => {
 
 /**
  * The IGN server sometimes fails a tile or never answers. Without a retry,
- * the map keeps a grey square. Each try stops after 8 s; at most 3 tries.
- * A 4xx answer (except 429) does not change on a retry: it comes back at once.
+ * the map keeps a grey square.
+ * - Up to 3 tries. The time limit grows with each try: a hung request
+ *   stops soon (normal answers take 0.2 to 2.5 s), and a slow server still
+ *   gets one long try. Worst case: 3.5 + 0.25 + 6 + 0.5 + 10 = 20.25 s.
+ * - A 4xx answer (except 429) does not change on a retry: it comes back at once.
+ * - Offline: no retry, the error comes back at once.
  */
+const TILE_LIMITS = [3500, 6000, 10000];
+const TILE_PAUSES = [0, 250, 500];
+
 async function fetchTile(req) {
   let last;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    if (attempt) await new Promise((r) => setTimeout(r, 400 * 2 ** attempt));
+  for (let i = 0; i < TILE_LIMITS.length; i++) {
+    if (i && self.navigator.onLine === false) break;
+    if (TILE_PAUSES[i]) await new Promise((r) => setTimeout(r, TILE_PAUSES[i]));
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const timer = setTimeout(() => ctrl.abort(), TILE_LIMITS[i]);
     try {
       const res = await fetch(req, { signal: ctrl.signal });
       if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 429)) return res;
