@@ -32,6 +32,10 @@ img { max-width: 100%; }
 button { font: inherit; color: inherit; }
 h1, h2 { line-height: 1.2; }
 
+/* Icons (src/icons/): 1em square, text colour, on the text baseline. */
+.icon { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -0.125em; }
+.icon svg { display: block; width: 100%; height: 100%; }
+
 .visually-hidden {
   position: absolute !important;
   width: 1px; height: 1px;
@@ -259,8 +263,8 @@ h1, h2 { line-height: 1.2; }
 .tile-stats { display: flex; flex-wrap: wrap; gap: 0 0.9rem; margin: 0 0 0.35rem; font-size: 0.9rem; }
 .tile-stats dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .tile-stats dd { margin: 0; font-weight: 600; }
-.tile-stats div:nth-child(2) dd::before { content: '↗ '; color: var(--muted); font-weight: 400; }
-.tile-stats div:nth-child(3) dd::before { content: '⏱ '; font-weight: 400; }
+.tile-stats dd { display: inline-flex; align-items: center; gap: 0.25rem; }
+.tile-stats .icon { color: var(--muted); }
 
 /* ---------- FFRandonnée badges ---------- */
 .ffr-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
@@ -333,7 +337,7 @@ h1, h2 { line-height: 1.2; }
   background: var(--card);
 }
 .sheet-head h2 { margin: 0; font-size: 1.15rem; }
-.sheet-close { width: 2.75rem; height: 2.75rem; border: 0; border-radius: 999px; background: var(--bg); font-size: 1.5rem; cursor: pointer; }
+.sheet-close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 999px; background: var(--bg); font-size: 1.4rem; cursor: pointer; }
 .filters-sheet .filter-actions {
   position: sticky;
   bottom: -1rem; /* cover the dialog bottom padding too */
@@ -347,6 +351,7 @@ h1, h2 { line-height: 1.2; }
 .page { max-width: 72rem; margin: 0 auto; padding: 1rem; }
 .lead { color: var(--muted); font-size: 1.05rem; max-width: 60ch; }
 .back { margin: 0 0 0.5rem; }
+.back a { display: inline-flex; align-items: center; gap: 0.35rem; }
 .route h1 { margin: 0.2em 0; }
 .route .facts,
 .route .downloads {
@@ -369,6 +374,8 @@ h1, h2 { line-height: 1.2; }
 .map-popup .leaflet-popup-content { margin: 0; width: auto !important; line-height: 1.35; font: inherit; }
 .map-card { display: flex; gap: 0.6rem; align-items: stretch; color: var(--ink) !important; text-decoration: none; min-width: 15rem; }
 .map-card img { width: 6rem; height: auto; aspect-ratio: 1; object-fit: cover; display: block; }
+/* Icons in the popup card (built with DOM calls, no .icon wrapper). */
+.map-card svg { display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em; }
 .map-card-body { display: flex; flex-direction: column; justify-content: center; gap: 0.15rem; padding: 0.5rem 0.75rem 0.5rem 0; font-size: 0.85rem; color: var(--muted); }
 .map-card-body strong { color: var(--ink); font-size: 1rem; }
 .map-card-facts { white-space: nowrap; color: var(--ink); font-weight: 600; }
@@ -449,7 +456,7 @@ h1, h2 { line-height: 1.2; }
   cursor: pointer;
   box-shadow: var(--shadow);
 }
-.carousel-btn svg, .back-fab svg, .viewer-close svg { display: block; }
+.carousel-btn .icon, .back-fab .icon, .viewer-close .icon { font-size: 1.5rem; }
 .carousel-prev { left: 0.75rem; }
 .carousel-next { right: 0.75rem; }
 @media (hover: hover) and (pointer: fine) {
@@ -568,13 +575,15 @@ h1, h2 { line-height: 1.2; }
 .is-topo path[stroke='#1f6f50'] { stroke: #1d4ed8; }
 .is-topo path[fill='#1f6f50'] { fill: #1d4ed8; }
 
-/* Map buttons: drawn icons, centred on whole pixels (the font "+" looked 1 px too wide). */
-.leaflet-control-zoom a { display: grid !important; place-items: center; }
-.leaflet-control-zoom svg { display: block; }
+/* Map buttons: icons from src/icons/, centred on whole pixels (the font "+" looked 1 px too wide). */
+.leaflet-control-zoom a,
+.map-fs-btn { display: grid !important; place-items: center; color: var(--ink) !important; }
+.leaflet-control-zoom svg,
+.map-fs-btn svg { display: block; width: 18px; height: 18px; }
+.leaflet-control-layers-toggle { display: grid; place-items: center; background-image: none !important; color: var(--ink); }
+.leaflet-control-layers-toggle svg { width: 22px; height: 22px; }
 
 /* Map full screen */
-.map-fs-btn { display: grid !important; place-items: center; color: var(--ink) !important; }
-.map-fs-btn svg { display: block; }
 .leaflet-container.is-fullscreen { border-radius: 0; }
 /* Without the Fullscreen API (iPhone): the map fills the window. */
 .leaflet-container.map-fs-fallback {

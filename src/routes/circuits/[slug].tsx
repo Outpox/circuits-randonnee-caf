@@ -3,7 +3,7 @@ import { useNavigate, type RouteDefinition, type RouteProps } from '@solidjs/rou
 import { httpStatus } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import Carousel from '../../components/Carousel';
-import Chevron from '../../components/Chevron';
+import Icon from '../../components/Icon';
 import DownloadLink from '../../components/DownloadLink';
 import Ffrando from '../../components/Ffrando';
 import RouteMap from '../../components/RouteMap';
@@ -35,11 +35,11 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
           {/* Desktop: a plain link at the top. Touch screens: a round button at the bottom right, under the thumb (CSS). */}
           <p class="back">
             <a href={paths()} onClick={back}>
-              ← Tous les circuits
+              <Icon name="arrow-left" /> Tous les circuits
             </a>
           </p>
           <a class="back-fab" href={paths()} onClick={back} aria-label="Tous les circuits" title="Tous les circuits">
-            <Chevron dir="left" />
+            <Icon name="chevron-left" />
           </a>
           <Show when={r().photos.length > 0}>
             <Carousel photos={r().photos} label={`Photos du ${r().title}`} />

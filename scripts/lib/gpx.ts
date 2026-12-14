@@ -1,5 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
-import type { LonLat } from '../../src/lib/types.ts';
+import type { LonLat, ProfilePoint } from '../../src/lib/types.ts';
 
 export interface TrackPoint {
   lat: number;
@@ -172,21 +172,26 @@ export function simplify(points: TrackPoint[], tolerance: number): LonLat[] {
   return out;
 }
 
-/** Elevation profile: `samples` points at equal distance, linear interpolation. */
-export function elevationProfile(points: TrackPoint[], samples = 200): [number, number][] {
+/**
+ * Elevation profile: `samples` points at equal distance, linear interpolation.
+ * Each point is [km from the start, elevation in m, lon, lat]: the position
+ * lets the route page show the point on the map.
+ */
+export function elevationProfile(points: TrackPoint[], samples = 200): ProfilePoint[] {
   const withEle = points.filter((p) => p.ele !== null);
   if (withEle.length < 2) return [];
   const dist = cumulativeDistances(withEle);
   const total = dist[dist.length - 1];
-  const out: [number, number][] = [];
+  const out: ProfilePoint[] = [];
   let j = 0;
   for (let k = 0; k < samples; k++) {
     const target = (total * k) / (samples - 1);
     while (j < dist.length - 2 && dist[j + 1] < target) j++;
     const span = dist[j + 1] - dist[j];
     const t = span === 0 ? 0 : (target - dist[j]) / span;
-    const ele = withEle[j].ele! + t * (withEle[j + 1].ele! - withEle[j].ele!);
-    out.push([round(target / 1000, 3), Math.round(ele)]);
+    const a = withEle[j], b = withEle[j + 1];
+    const lerp = (x: number, y: number) => x + t * (y - x);
+    out.push([round(target / 1000, 3), Math.round(lerp(a.ele!, b.ele!)), round(lerp(a.lon, b.lon), 5), round(lerp(a.lat, b.lat), 5)]);
   }
   return out;
 }

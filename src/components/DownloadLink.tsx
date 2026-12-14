@@ -2,6 +2,7 @@ import { createSignal, onSettled, Show } from 'solid-js';
 import { formatBytes } from '../lib/format';
 import type { Download } from '../lib/types';
 import { asset } from '../router';
+import Icon from './Icon';
 
 /**
  * A download button. Phones often show nothing when a download starts, so
@@ -23,7 +24,7 @@ function PdfLink(props: Props) {
     <a class={[props.class ?? 'btn', 'dl']} href={asset(props.download.href)} target="_blank" rel="noopener">
       <span class="dl-text">
         {props.download.label} <small>({formatBytes(props.download.bytes)})</small>{' '}
-        <span aria-hidden="true">↗</span>
+        <Icon name="external" />
         <span class="visually-hidden"> (nouvel onglet)</span>
       </span>
     </a>
@@ -54,7 +55,7 @@ function FileLink(props: Props) {
         {props.download.label} <small>({formatBytes(props.download.bytes)})</small>
       </span>
       <span class="dl-done" aria-hidden="true">
-        ✓ Téléchargement lancé
+        <Icon name="check" /> Téléchargement lancé
       </span>
       <span class="visually-hidden" aria-live="polite">
         {started() ? 'Téléchargement lancé' : ''}

@@ -2,6 +2,7 @@ import 'leaflet/dist/leaflet.css';
 import type * as Leaflet from 'leaflet';
 import { createEffect, createSignal, onSettled } from 'solid-js';
 import { formatKm, formatMeters } from '../lib/format';
+import { iconSvg } from '../lib/icons';
 import { addFullscreenControl, createIgnMap, GREEN, HIT, LINE, LINE_HI, ORANGE, toLatLng, VARIANT, VARIANT_HI } from '../lib/ign';
 import type { RouteSummary } from '../lib/types';
 import { asset, paths, srcset } from '../router';
@@ -57,10 +58,11 @@ function popupCard(r: RouteSummary, onOpen: (slug: string) => void): HTMLElement
   commune.textContent = r.commune;
   const facts = document.createElement('span');
   facts.className = 'map-card-facts';
-  facts.textContent = `${formatKm(r.distanceKm)} · ↗ ${formatMeters(r.gain)}`;
+  // Our own icon files and formatted numbers: no visitor text in this HTML.
+  facts.innerHTML = `${formatKm(r.distanceKm)} · ${iconSvg('ascent')} ${formatMeters(r.gain)}`;
   const go = document.createElement('span');
   go.className = 'map-card-go';
-  go.textContent = 'Voir le circuit →';
+  go.innerHTML = `Voir le circuit ${iconSvg('arrow-right')}`;
   body.append(title, commune, facts, go);
   a.append(body);
   return a;

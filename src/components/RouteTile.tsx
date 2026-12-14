@@ -2,6 +2,7 @@ import { Show } from 'solid-js';
 import { formatDuration, formatKm, formatMeters } from '../lib/format';
 import type { RouteSummary } from '../lib/types';
 import { asset, paths, srcset } from '../router';
+import Icon from './Icon';
 import Ffrando from './Ffrando';
 
 /**
@@ -50,8 +51,8 @@ export default function RouteTile(props: {
           <p class="tile-commune">{props.route.commune}</p>
           <dl class="tile-stats">
             <div><dt>Distance</dt><dd>{formatKm(props.route.distanceKm)}</dd></div>
-            <div><dt>D+</dt><dd>{formatMeters(props.route.gain)}</dd></div>
-            <div><dt>Durée</dt><dd>{formatDuration(props.route.duration)}</dd></div>
+            <div><dt>D+</dt><dd><Icon name="ascent" />{formatMeters(props.route.gain)}</dd></div>
+            <div><dt>Durée</dt><dd><Icon name="clock" />{formatDuration(props.route.duration)}</dd></div>
           </dl>
           <Ffrando rating={props.route.ffrando} compact />
           <Show when={props.route.variants.length > 0}>

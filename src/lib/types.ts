@@ -11,6 +11,8 @@ export interface FfrRating {
 
 /** [longitude, latitude], GeoJSON order. */
 export type LonLat = [number, number];
+/** One point of the elevation profile: [km from the start, elevation in m, lon, lat]. */
+export type ProfilePoint = [number, number, number, number];
 
 /**
  * One photo, made by the content build in several widths (WebP).
@@ -80,8 +82,8 @@ export interface RouteSummary {
 /** Everything a route page needs: loaded only when that page opens. */
 export interface RouteDetail extends RouteSummary {
   html: string;
-  /** [distance in km, elevation in m], sampled at equal distance. */
-  profile: [number, number][];
+  /** Sampled at equal distance along the track. */
+  profile: ProfilePoint[];
   /** Detailed line for the route map. */
   track: LonLat[];
   downloads: Download[];

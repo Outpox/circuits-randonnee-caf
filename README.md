@@ -23,6 +23,13 @@ For a GitHub Pages project site, build with the repository sub-path:
 BASE_PATH=/<repo>/ pnpm build
 ```
 
+## Icons
+
+One SVG file per icon in `src/icons/` (24 x 24 grid, `stroke="currentColor"`, so an
+icon takes the colour of the text around it). To add one: put `<name>.svg` there,
+add the name to `IconName` in `src/lib/icons.ts`, then use `<Icon name="<name>" />`
+(or `iconSvg('<name>')` in Leaflet code). A test checks that each file has a name.
+
 ## Deploy
 
 Each push to `main` publishes the site on GitHub Pages

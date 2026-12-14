@@ -1,7 +1,7 @@
 import { createEffect, createSignal, For, onSettled, Show } from 'solid-js';
 import type { Photo } from '../lib/types';
 import { asset, srcset } from '../router';
-import Chevron from './Chevron';
+import Icon from './Icon';
 
 const smooth = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
 
@@ -181,10 +181,10 @@ export default function Carousel(props: { photos: Photo[]; label: string }) {
 
       <Show when={n() > 1}>
         <button type="button" class="carousel-btn carousel-prev" aria-label="Photo précédente" onClick={() => strip.go(strip.index() - 1)}>
-          <Chevron dir="left" />
+          <Icon name="chevron-left" />
         </button>
         <button type="button" class="carousel-btn carousel-next" aria-label="Photo suivante" onClick={() => strip.go(strip.index() + 1)}>
-          <Chevron dir="right" />
+          <Icon name="chevron-right" />
         </button>
         <span class="carousel-count" aria-hidden="true">
           {strip.index() + 1} / {n()}
@@ -221,16 +221,14 @@ export default function Carousel(props: { photos: Photo[]; label: string }) {
           {view.index() + 1} / {n()}
         </span>
         <button type="button" class="viewer-close" aria-label="Fermer" onClick={() => viewer.close()}>
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-          </svg>
+          <Icon name="close" />
         </button>
         <Show when={n() > 1}>
           <button type="button" class="carousel-btn viewer-prev" aria-label="Photo précédente" onClick={() => view.go(view.index() - 1)}>
-            <Chevron dir="left" />
+            <Icon name="chevron-left" />
           </button>
           <button type="button" class="carousel-btn viewer-next" aria-label="Photo suivante" onClick={() => view.go(view.index() + 1)}>
-            <Chevron dir="right" />
+            <Icon name="chevron-right" />
           </button>
         </Show>
       </dialog>

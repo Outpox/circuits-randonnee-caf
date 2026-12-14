@@ -84,6 +84,13 @@ describe('elevationProfile', () => {
     expect(p.map((x) => x[1])).toEqual([100, 150, 200]);
     expect(p[2][0]).toBeCloseTo(1.112, 2);
   });
+
+  it('gives the position of each point, interpolated along the track', () => {
+    const p = elevationProfile([pt(48, 6, 100), pt(48.01, 6.02, 200)], 3);
+    expect(p[0].slice(2)).toEqual([6, 48]);
+    expect(p[1].slice(2)).toEqual([6.01, 48.005]);
+    expect(p[2].slice(2)).toEqual([6.02, 48.01]);
+  });
 });
 
 describe('stripTimes', () => {

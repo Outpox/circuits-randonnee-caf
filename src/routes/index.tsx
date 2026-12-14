@@ -3,6 +3,7 @@ import { useNavigate } from '@solidjs/router';
 import { createEffect, createMemo, createSignal, flush, For, onSettled, Show } from 'solid-js';
 import FilterPanel from '../components/FilterPanel';
 import OverviewMap from '../components/OverviewMap';
+import Icon from '../components/Icon';
 import RouteTile from '../components/RouteTile';
 import { activeCount, applyFilters, emptyFilters, fromQuery, optionCounts, toQuery, type FilterState } from '../lib/filters';
 import { routes, site } from '../lib/routes';
@@ -206,7 +207,7 @@ export default function Home() {
         <div class="sheet-head">
           <h2>Filtres</h2>
           <button type="button" class="sheet-close" aria-label="Fermer" onClick={() => sheet.close()}>
-            ×
+            <Icon name="close" />
           </button>
         </div>
         {panel(() => sheet.close())}

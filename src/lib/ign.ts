@@ -1,4 +1,5 @@
 import type * as Leaflet from 'leaflet';
+import { iconSvg } from './icons';
 import type { LonLat } from './types';
 
 /** Without a service worker: a tile with no answer after this time loads again. */
@@ -41,10 +42,8 @@ export const toLatLng = (line: LonLat[]) => line.map(([lon, lat]) => [lat, lon] 
 export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.MapOptions = {}): Leaflet.Map {
   // Mouse wheel and trackpad zoom at once (a smaller wheelPxPerZoomLevel than the default 60 would be too fast on a trackpad).
   const map = L.map(el, { zoomSnap: 0.5, wheelPxPerZoomLevel: 90, ...opts, zoomControl: false });
-  // Drawn icons in place of the font "+" and "−": a font glyph sits on half pixels and looks blurred.
-  const icon = (d: string) =>
-    `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-  L.control.zoom({ zoomInText: icon('M12 5v14M5 12h14'), zoomOutText: icon('M5 12h14'), zoomInTitle: 'Zoomer', zoomOutTitle: 'Dézoomer' }).addTo(map);
+  // Icons from src/icons/ in place of the font "+" and "−": a font glyph sits on half pixels and looks blurred.
+  L.control.zoom({ zoomInText: iconSvg('plus'), zoomOutText: iconSvg('minus'), zoomInTitle: 'Zoomer', zoomOutTitle: 'Dézoomer' }).addTo(map);
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   // crossOrigin: CORS requests let the service worker keep the tiles (IGN sends no cache headers).
   const tiles = (url: string, o: Leaflet.TileLayerOptions = {}) => {
@@ -98,13 +97,16 @@ export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.M
     maxNativeZoom: 17,
     opacity: 0.35,
   });
-  L.control
+  const layersControl = L.control
     .layers(
       { 'Plan IGN': plan, 'Plan IGN HD': planHd, 'Carte IGN (topo)': scan, 'Photos aériennes': photos },
       { 'Courbes de niveau': contours, 'Relief (estompage)': relief },
       { position: 'topright' },
     )
     .addTo(map);
+  // Icon from src/icons/ in place of Leaflet's PNG picture (see App.css).
+  const toggle = layersControl.getContainer()?.querySelector('.leaflet-control-layers-toggle');
+  if (toggle) toggle.innerHTML = iconSvg('layers');
   // On the topo map the forests are green: the traces turn blue there (CSS, class "is-topo").
   map.on('baselayerchange', (e) => el.classList.toggle('is-topo', e.layer === scan));
   // The tap zones go in their own pane above the traces: a trace brought to
@@ -112,11 +114,6 @@ export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.M
   map.createPane('hits').style.zIndex = '450';
   return map;
 }
-
-const ICON_ENTER =
-  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const ICON_EXIT =
-  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /** Event that the map fires when it enters or leaves full screen. */
 export type FullscreenEvent = Leaflet.LeafletEvent & { active: boolean };
@@ -142,7 +139,7 @@ export function addFullscreenControl(L: typeof Leaflet, map: Leaflet.Map, el: HT
   const update = () => {
     const on = isOn();
     el.classList.toggle('is-fullscreen', on);
-    button.innerHTML = on ? ICON_EXIT : ICON_ENTER;
+    button.innerHTML = iconSvg(on ? 'fullscreen-exit' : 'fullscreen');
     const label = on ? 'Quitter le plein écran' : 'Carte en plein écran';
     button.title = label;
     button.setAttribute('aria-label', label);
