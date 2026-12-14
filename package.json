@@ -2,6 +2,7 @@
   "name": "caf-nancy-sentiers",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.14.0",
   "scripts": {
     "content": "node scripts/build-content.ts",
     "dev": "node scripts/build-content.ts && vite",
