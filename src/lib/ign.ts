@@ -40,8 +40,21 @@ export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.M
   const map = L.map(el, { zoomSnap: 0.5, wheelPxPerZoomLevel: 90, ...opts });
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   // crossOrigin: CORS requests let the service worker keep the tiles (IGN sends no cache headers).
-  const tiles = (url: string, o: Leaflet.TileLayerOptions = {}) =>
-    L.tileLayer(url, { maxZoom: 19, attribution: IGN_ATTRIBUTION, crossOrigin: true, ...o });
+  const tiles = (url: string, o: Leaflet.TileLayerOptions = {}) => {
+    const layer = L.tileLayer(url, { maxZoom: 19, attribution: IGN_ATTRIBUTION, crossOrigin: true, ...o });
+    // The IGN server sometimes fails a tile: load it again after 0.5, 1 and 2 s
+    // (else it stays a grey square until the map moves).
+    layer.on('tileerror', ({ tile, coords }) => {
+      const img = tile as HTMLImageElement;
+      const tries = Number(img.dataset.retry ?? 0);
+      if (tries >= 3) return;
+      img.dataset.retry = String(tries + 1);
+      setTimeout(() => {
+        if (img.isConnected) img.src = layer.getTileUrl(coords); // not if Leaflet removed the tile meanwhile
+      }, 500 * 2 ** tries);
+    });
+    return layer;
+  };
   const plan = tiles(ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png')).addTo(map);
   // Higher zooms than the source has: Leaflet enlarges the last level (maxNativeZoom).
   const planHd = tiles(ign('IGNF_PLAN-IGN-HD', 'image/jpeg', 'PM_6_18', 'PLAN-IGN-HD'), { minZoom: 6, maxNativeZoom: 18 });

@@ -31,7 +31,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
 
   if (url.hostname === 'data.geopf.fr' && url.searchParams.get('REQUEST') === 'GetTile') {
-    event.respondWith(cacheFirst(event, TILES));
+    event.respondWith(cacheFirst(event, TILES, fetchTile));
   } else if (url.origin === self.location.origin && url.pathname.includes('/assets/')) {
     // Hashed file names: a file never changes under the same name.
     event.respondWith(cacheFirst(event, ASSETS));
@@ -41,11 +41,36 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
-async function cacheFirst(event, name) {
+/**
+ * The IGN server sometimes fails a tile or never answers. Without a retry,
+ * the map keeps a grey square. Each try stops after 8 s; at most 3 tries.
+ * A 4xx answer (except 429) does not change on a retry: it comes back at once.
+ */
+async function fetchTile(req) {
+  let last;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 400 * 2 ** attempt));
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const res = await fetch(req, { signal: ctrl.signal });
+      if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 429)) return res;
+      last = res;
+    } catch (err) {
+      last = err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  if (last instanceof Response) return last;
+  throw last;
+}
+
+async function cacheFirst(event, name, get = (req) => fetch(req)) {
   const cache = await caches.open(name);
   const hit = await cache.match(event.request);
   if (hit) return hit;
-  const res = await fetch(event.request);
+  const res = await get(event.request);
   if (res.ok) event.waitUntil(store(cache, name, event.request, res.clone()));
   return res;
 }
@@ -64,9 +89,15 @@ async function staleWhileRevalidate(event, name) {
   return fresh;
 }
 
-/** Puts a response in the cache, then removes the oldest entries above the limit. */
+/**
+ * Puts a response in the cache. Every 100 stores, removes the oldest entries
+ * above the limit: listing 3000 keys after each tile would slow the worker.
+ */
+const stores = {};
 async function store(cache, name, req, res) {
   await cache.put(req, res);
+  stores[name] = (stores[name] ?? 0) + 1;
+  if (stores[name] % 100 !== 1) return; // also trims on the first store after a start
   const keys = await cache.keys(); // oldest first
   const extra = keys.length - LIMITS[name];
   for (let i = 0; i < extra; i++) await cache.delete(keys[i]);
