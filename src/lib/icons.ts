@@ -3,6 +3,9 @@
  * in the text colour). Vite puts their text in the bundle, so an icon needs
  * no extra request and takes the colour of the text around it.
  *
+ * Exception: layers.svg has its own grey fills (it copies the look of the
+ * classic map layer button, always on a white button).
+ *
  * To add an icon: put `<name>.svg` in src/icons/ and add the name below.
  */
 const files = import.meta.glob<string>('../icons/*.svg', { query: '?raw', import: 'default', eager: true });

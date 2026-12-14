@@ -585,7 +585,7 @@ h1, h2 { line-height: 1.2; }
    the button with "display: none" while the layer list is open. */
 .leaflet-control-layers:not(.leaflet-control-layers-expanded) .leaflet-control-layers-toggle { display: grid; place-items: center; }
 .leaflet-control-layers-toggle { background-image: none !important; color: var(--ink); }
-.leaflet-control-layers-toggle svg { width: 22px; height: 22px; }
+.leaflet-control-layers-toggle svg { width: 28px; height: 28px; }
 
 /* Map full screen */
 .leaflet-container.is-fullscreen { border-radius: 0; }
