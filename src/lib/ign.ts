@@ -40,6 +40,8 @@ export const ARROW_OUTLINE = { color: GREEN, weight: 5, opacity: 1, lineCap: 'ro
 export const ARROW = { color: '#fff', weight: 2, opacity: 1, lineCap: 'round', lineJoin: 'round', pane: 'arrows', interactive: false } as const;
 /** Pixels between two arrows, at every zoom. */
 export const ARROW_SPACING = 80;
+/** Out-and-back sections: the other way within 15 px, from 15 px before to 15 px after the arrow. There, one double arrow, 2 × 11 px long, shows both ways. */
+export const ARROW_TWO_WAY = { near: 15, reach: 15, half: 11 };
 /** Name in the layers menu. */
 export const ARROWS_NAME = 'Sens de parcours';
 

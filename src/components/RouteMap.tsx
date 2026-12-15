@@ -2,7 +2,7 @@ import 'leaflet/dist/leaflet.css';
 import type * as Leaflet from 'leaflet';
 import { createEffect, createSignal, onSettled, Show } from 'solid-js';
 import { chevrons, type Pt } from '../lib/arrows';
-import { addFullscreenControl, addResetViewControl, ARROW, ARROW_OUTLINE, ARROW_SPACING, ARROWS_NAME, createIgnMap, GREEN, HIT, LINE, ORANGE, OTHER_PATH, toLatLng, type FullscreenEvent } from '../lib/ign';
+import { addFullscreenControl, addResetViewControl, ARROW, ARROW_OUTLINE, ARROW_SPACING, ARROW_TWO_WAY, ARROWS_NAME, createIgnMap, GREEN, HIT, LINE, ORANGE, OTHER_PATH, toLatLng, type FullscreenEvent } from '../lib/ign';
 import { findPath, type RoutePath } from '../lib/paths';
 import { nearestByPosition } from '../lib/profile';
 import type { RouteDetail } from '../lib/types';
@@ -153,7 +153,7 @@ export default function RouteMap(props: RouteMapProps) {
           const p = m.project([lat, lon], z);
           return [p.x, p.y];
         });
-        const ll = chevrons(px, ARROW_SPACING, 5, 6).map((c) => c.map(([x, y]) => m.unproject([x, y], z)));
+        const ll = chevrons(px, ARROW_SPACING, 5, 6, ARROW_TWO_WAY).map((c) => c.map(([x, y]) => m.unproject([x, y], z)));
         arrowOutline.setLatLngs(ll);
         arrowInner.setLatLngs(ll);
       };
