@@ -50,6 +50,7 @@ h1, h2 { line-height: 1.2; }
 .site-header { padding: 0.6rem 1rem; background: var(--card); border-bottom: 1px solid var(--line); }
 .brand { font-weight: 700; text-decoration: none; color: var(--ink); font-size: 0.95rem; }
 .site-footer { padding: 1.5rem 1rem 2rem; color: var(--muted); font-size: 0.85rem; }
+.results-footer { display: none; color: var(--muted); font-size: 0.85rem; margin: 1.5rem 0 0; }
 
 .btn,
 .btn-ghost {
@@ -799,6 +800,11 @@ html.has-map-fs { overflow: hidden; }
   .tiles { grid-template-columns: 1fr; }
   .tile a { grid-template-columns: 9rem 1fr; grid-template-rows: none; }
   .tile-cover { aspect-ratio: auto; }
+  /* The map sticks inside .layout: a footer after .layout would push it under the toolbar
+     at the bottom of the page. So the home footer moves to the end of the list column. */
+  body:has(.layout) .site-footer { display: none; }
+  .results-footer { display: block; }
+  .layout { padding-bottom: 1rem; }
 }
 
 @media (min-width: 90rem) {

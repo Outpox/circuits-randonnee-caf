@@ -8,6 +8,7 @@ import RouteTile from '../components/RouteTile';
 import { activeCount, applyFilters, emptyFilters, fromQuery, optionCounts, toQuery, type FilterState } from '../lib/filters';
 import { routes, site } from '../lib/routes';
 import { markLeftHome } from '../lib/nav';
+import { FOOTER_TEXT } from '../lib/copy';
 import { asset, srcset } from '../router';
 
 /** Width from which filters, list and map show side by side (keep in step with App.css). */
@@ -190,6 +191,7 @@ export default function Home() {
               </For>
             </ul>
           </Show>
+          <p class="results-footer">{FOOTER_TEXT}</p>
         </section>
 
         <section class="map-pane" aria-label="Carte">
