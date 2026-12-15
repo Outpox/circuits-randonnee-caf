@@ -12,6 +12,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { join, extname } from 'node:path';
 import { marked } from 'marked';
 import { ContentError, splitFrontMatter, validateFrontMatter } from './lib/content.ts';
+import { GAIN_THRESHOLD, officialFigures, scaleProfile } from './lib/figures.ts';
 import { computeStats, elevationProfile, parseGpx, round, simplify, stripTimes } from './lib/gpx.ts';
 import { processPhoto } from './lib/photos.ts';
 import type { Download, Photo, RouteDetail, RouteSummary, VariantDetail } from '../src/lib/types.ts';
@@ -50,7 +51,8 @@ async function buildRoute(slug: string): Promise<Built> {
   const fm = validateFrontMatter(data);
   const gpxXml = readFileSync(gpxPath, 'utf8');
   const { points } = parseGpx(gpxXml);
-  const stats = computeStats(points);
+  const stats = computeStats(points, GAIN_THRESHOLD);
+  const fig = officialFigures(stats, fm, fm.loop ?? stats.loop);
 
   // Public files
   const out = join(PUBLIC, slug);
@@ -109,7 +111,8 @@ async function buildRoute(slug: string): Promise<Built> {
     }
     const xml = readFileSync(file, 'utf8');
     const pts = parseGpx(xml).points;
-    const st = computeStats(pts);
+    const st = computeStats(pts, GAIN_THRESHOLD);
+    const vf = officialFigures(st, v, fm.loop ?? stats.loop);
     const name = `caf-nancy-${slug}-variante-${v.id}.gpx`;
     const pub = stripTimes(xml);
     writeFileSync(join(out, name), pub);
@@ -118,14 +121,14 @@ async function buildRoute(slug: string): Promise<Built> {
       title: v.title,
       summary: v.summary,
       line: simplify(pts, OVERVIEW_TOLERANCE),
-      distanceKm: round(st.distance / 1000, 1),
-      gain: st.gain,
-      loss: st.loss,
+      distanceKm: vf.distanceKm,
+      gain: vf.gain,
+      loss: vf.loss,
       minEle: st.minEle,
       maxEle: st.maxEle,
       duration: v.duration ?? null,
       track: simplify(pts, DETAIL_TOLERANCE),
-      profile: elevationProfile(pts),
+      profile: scaleProfile(elevationProfile(pts), vf.kmScale),
       download: { kind: 'gpx', label: `GPX ${v.title}`, href: `${base}/${name}`, bytes: Buffer.byteLength(pub) },
     };
   });
@@ -142,9 +145,9 @@ async function buildRoute(slug: string): Promise<Built> {
     commune: fm.commune,
     duration: fm.duration,
     loop: fm.loop ?? stats.loop,
-    distanceKm: round(stats.distance / 1000, 1),
-    gain: stats.gain,
-    loss: stats.loss,
+    distanceKm: fig.distanceKm,
+    gain: fig.gain,
+    loss: fig.loss,
     minEle: stats.minEle,
     maxEle: stats.maxEle,
     ffrando: fm.ffrando,
@@ -164,7 +167,7 @@ async function buildRoute(slug: string): Promise<Built> {
   const detail: RouteDetail = {
     ...summary,
     html: marked.parse(body, { async: false }),
-    profile: elevationProfile(points),
+    profile: scaleProfile(elevationProfile(points), fig.kmScale),
     track: simplify(points, DETAIL_TOLERANCE),
     downloads,
     photos,

@@ -4,6 +4,9 @@ order: 3
 summary: Les hauteurs de Chaligny et le Val Fleurion.
 commune: Chaligny
 duration: 3h30
+# Chiffres du topoguide (ils remplacent ceux calculés depuis le GPX).
+distance_km: 12.3
+gain: 277
 start:
   label: Parking de la mairie, Chaligny
 tags: [forêt, patrimoine, mines]
@@ -17,8 +20,10 @@ variants:
   - id: haut-de-la-taye
     title: Variante par le Haut de la Taye
     summary: Retour direct à Chaligny par le sentier du Haut de la Taye (étape 7, balisage « Chaligny »).
-    # Trace : variante-haut-de-la-taye.gpx. Distance et dénivelé viennent du GPX.
+    # Trace : variante-haut-de-la-taye.gpx. Chiffres du topoguide (étape 7).
     # Durée : à ajouter (duration: 3h00) si le topoguide la donne.
+    distance_km: 10.7
+    gain: 255
 ---
 
 ## Itinéraire

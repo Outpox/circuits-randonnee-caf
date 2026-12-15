@@ -15,7 +15,8 @@ export function niceStep(range: number, maxTicks: number, steps: number[]): numb
 }
 
 const Y_STEPS = [10, 20, 25, 50, 100, 200, 250, 500, 1000];
-const X_STEPS = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50];
+/** Equal parts of the distance axis. Even, so that a phone can show every second label. */
+export const X_PARTS = 6;
 /** A flat route must look flat: the elevation axis shows at least this range. */
 const MIN_Y_RANGE = 100;
 
@@ -35,12 +36,9 @@ export function profileScale(profile: ProfilePoint[]): ProfileScale {
   for (let y = yMin; y <= yMax; y += yStep) yTicks.push(y);
 
   const xMax = profile[profile.length - 1][0];
-  const xStep = niceStep(xMax, 6, X_STEPS);
+  // The start, the total, and equal steps between them (a phone shows every second one).
   const xTicks: number[] = [];
-  // Round ticks, then the total distance at the right end. A round tick too near
-  // the end (the last 25 %) is left out: on a phone its label would hit the total.
-  for (let k = 0; k * xStep <= xMax * 0.75; k++) xTicks.push(Math.round(k * xStep * 10) / 10);
-  xTicks.push(Math.round(xMax * 10) / 10);
+  for (let k = 0; k <= X_PARTS; k++) xTicks.push(Math.round(((xMax * k) / X_PARTS) * 10 + 1e-9) / 10); // 1e-9: 6.35 must round up, not to 6.3
   return { yMin, yMax, yTicks, xMax, xTicks };
 }
 

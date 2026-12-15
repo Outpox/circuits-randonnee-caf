@@ -652,6 +652,8 @@ html.has-map-fs { overflow: hidden; }
 .profile-x span { position: absolute; top: 0.3rem; translate: -50% 0; white-space: nowrap; }
 .profile-x span[data-align='start'] { translate: 0 0; }
 .profile-x span[data-align='end'] { translate: -100% 0; }
+/* Phone: every second label, so the labels never touch (still equal steps). */
+@media (max-width: 39.99rem) { .profile-x span[data-minor] { display: none; } }
 .profile-plot {
   position: relative;
   border-left: 1px solid var(--line);

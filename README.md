@@ -84,6 +84,9 @@ order: 1                       # optional, sort order on the home page
 summary: One or two sentences for the tile and the page header.
 commune: Houdemont
 duration: 3h30                 # also "2h", "45min", "1:15"
+distance_km: 12.9              # optional, from the club guide (else from the GPX)
+gain: 248                      # optional, guide D+ (else from the GPX)
+loss: 248                      # optional; on a loop, default is the guide D+
 start:
   label: Parking de la place du Souvenir Français, Houdemont
   # lat/lon: optional, default is the first GPX point
@@ -98,14 +101,17 @@ variants:                      # optional, alternative ways
     title: Variante par le Haut de la Taye
     summary: Retour direct à Chaligny par le sentier du Haut de la Taye.
     duration: 3h00             # optional, only if the guide gives it
-    distance_km: 10.7          # shown only while the GPX is missing
+    distance_km: 10.7          # optional, guide figures (as for the route)
     gain: 255
 ---
 Markdown text: route steps, points of interest, history.
 ```
 
 The build computes distance, elevation gain and loss, lowest and highest point,
-the elevation profile and the map lines from `trace.gpx`. The public GPX copy has
+the elevation profile and the map lines from `trace.gpx`. The guide figures in the
+front matter (`distance_km`, `gain`, `loss`) replace the computed ones, so the site
+and the PDF agree; the profile distances are scaled to end at the guide distance.
+Without them, gain and loss ignore changes under 5 m (GPS noise). The public GPX copy has
 its timestamps removed.
 
 Variants: a route can have any number. Each `variante-<id>.gpx` is a full route of

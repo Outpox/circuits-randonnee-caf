@@ -10,7 +10,7 @@ export interface ElevationProfileProps {
   onIndex: (index: number | null) => void;
 }
 
-/** Distance tick: French decimal comma; the unit only on the last tick, to keep the labels short. */
+/** Distance tick: French decimal comma; the unit only on the total, to keep the labels short. */
 const fmtKmTick = (km: number, last: boolean) => `${String(km).replace('.', ',')}${last ? ' km' : ''}`;
 
 /**
@@ -126,7 +126,8 @@ export default function ElevationProfile(props: ElevationProfileProps) {
             {(km, i) => (
               <span
                 style={{ left: `${(km / scale().xMax) * 100}%` }}
-                data-align={km === 0 ? 'start' : i() === scale().xTicks.length - 1 ? 'end' : 'middle'}
+                data-align={i() === 0 ? 'start' : i() === scale().xTicks.length - 1 ? 'end' : 'middle'}
+                data-minor={i() % 2 === 1 ? '' : undefined}
               >
                 {fmtKmTick(km, i() === scale().xTicks.length - 1)}
               </span>

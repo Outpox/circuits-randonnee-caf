@@ -3,7 +3,10 @@ title: Circuit B
 order: 2
 summary: Forêt et cité d'Affrique, boucle forestière et patrimoniale au départ de Chavigny.
 commune: Chavigny
-duration: 2h55
+duration: 2h30  # topoguide
+# Chiffres du topoguide (ils remplacent ceux calculés depuis le GPX).
+distance_km: 9.4
+gain: 226
 start:
   label: Parking du cimetière, rue de Châtel, Chavigny
 tags: [forêt, patrimoine]

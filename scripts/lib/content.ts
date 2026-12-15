@@ -6,6 +6,10 @@ export interface FrontMatter {
   summary: string;
   commune: string;
   duration: number;
+  /** Figures from the club guide: they replace the values computed from the GPX. */
+  distanceKm?: number;
+  gain?: number;
+  loss?: number;
   loop?: boolean;
   start?: { label: string; lat?: number; lon?: number };
   ffrando: FfrRating | null;
@@ -22,9 +26,10 @@ export interface VariantFrontMatter {
   id: string;
   title: string;
   summary: string;
-  /** Used only while the GPX is missing: the GPX values win once it exists. */
+  /** Figures from the club guide: they replace the values computed from the GPX. */
   distanceKm?: number;
   gain?: number;
+  loss?: number;
   /** Walking time in minutes, if the guide gives one (no estimate). */
   duration?: number;
 }
@@ -53,21 +58,27 @@ function variants(v: unknown): VariantFrontMatter[] {
     for (const k of ['title', 'summary']) {
       if (typeof d[k] !== 'string' || !(d[k] as string).trim()) throw new ContentError(`${where}.${k}: required text`);
     }
-    for (const k of ['distance_km', 'gain']) {
-      if (d[k] != null && (typeof d[k] !== 'number' || (d[k] as number) < 0)) throw new ContentError(`${where}.${k}: expected a positive number`);
-    }
+    figures(d, `${where}.`);
     return {
       id: d.id,
       title: (d.title as string).trim(),
       summary: (d.summary as string).trim(),
       distanceKm: d.distance_km as number | undefined,
       gain: d.gain as number | undefined,
+      loss: d.loss as number | undefined,
       duration: d.duration == null ? undefined : parseDuration(d.duration),
     };
   });
 }
 
 export class ContentError extends Error {}
+
+/** distance_km, gain and loss: optional positive numbers (the figures of the club guide). */
+function figures(d: Record<string, unknown>, where: string): void {
+  for (const k of ['distance_km', 'gain', 'loss']) {
+    if (d[k] != null && (typeof d[k] !== 'number' || (d[k] as number) <= 0)) throw new ContentError(`${where}${k}: expected a positive number`);
+  }
+}
 
 /** Splits `---\nyaml\n---\nbody` into its two parts. */
 export function splitFrontMatter(source: string): { data: unknown; body: string } {
@@ -128,6 +139,7 @@ export function validateFrontMatter(data: unknown): FrontMatter {
   }
 
   if (d.loop != null && typeof d.loop !== 'boolean') throw new ContentError('loop: expected true or false');
+  figures(d, '');
   if (d.order != null && typeof d.order !== 'number') throw new ContentError('order: expected a number');
 
   return {
@@ -135,6 +147,9 @@ export function validateFrontMatter(data: unknown): FrontMatter {
     summary: requiredString(d, 'summary'),
     commune: requiredString(d, 'commune'),
     duration: parseDuration(d.duration),
+    distanceKm: d.distance_km as number | undefined,
+    gain: d.gain as number | undefined,
+    loss: d.loss as number | undefined,
     loop: d.loop as boolean | undefined,
     start,
     ffrando,

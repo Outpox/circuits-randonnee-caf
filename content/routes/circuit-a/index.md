@@ -4,6 +4,9 @@ order: 1
 summary: Une promenade en forêt aux portes de Nancy pour découvrir les vestiges d'une cité vieille de 2500 ans et contempler un panorama qui s'étend jusqu'au Donon.
 commune: Houdemont
 duration: 3h30
+# Chiffres du topoguide (ils remplacent ceux calculés depuis le GPX).
+distance_km: 12.9
+gain: 248
 start:
   label: Parking de la place du Souvenir Français, Houdemont
 tags: [forêt, patrimoine, panorama]
