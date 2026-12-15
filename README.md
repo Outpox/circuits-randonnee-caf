@@ -17,6 +17,23 @@ pnpm typecheck
 pnpm lint
 ```
 
+## Club files from Drive
+
+The club keeps the source files (GPX, PDF guides, photos) in a shared Google Drive
+folder. `pnpm fetch-drive` copies it to `research/drive/Site internet/` with
+[rclone](https://rclone.org). This copy is not versioned (`/research` is gitignored).
+Only new or changed files are downloaded, and local files are never deleted.
+
+One-time setup (read-only access, starting at the shared folder):
+
+```sh
+brew install rclone
+rclone config create caf-drive drive scope=drive.readonly root_folder_id=1x1AhzfViobkF6ngA93A_vqWvAxyHnCZD
+```
+
+The second command opens the Google sign-in page. The token stays in
+`~/.config/rclone/rclone.conf`, outside the project.
+
 For a GitHub Pages project site, build with the repository sub-path:
 
 ```sh

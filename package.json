@@ -10,7 +10,8 @@
     "preview": "sirv dist/client --port 4173 --etag --maxage 600",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint src scripts"
+    "lint": "oxlint src scripts",
+    "fetch-drive": "bash scripts/fetch-drive.sh"
   },
   "engines": {
     "node": ">=24"
