@@ -121,6 +121,12 @@ warning. Without guide figures, gain and loss ignore changes under 2 m with IGN
 elevations, under 5 m with GPX elevations. The public GPX copy has
 its timestamps removed.
 
+Steps: the waypoints of `trace.gpx` named with a number (1, 2, 3...) are the steps of
+the guide. The map shows them as numbered circles (layer "Étapes"), and each item of
+the first numbered list under the "Itinéraire" heading gets the same number: a tap on
+one shows the other. The build warns if the waypoints and the list do not have the
+same number of steps.
+
 Variants: a route can have any number. Each `variante-<id>.gpx` is a full route of
 its own, from the start to the end (not only the part that differs). With the file,
 the route page shows a "Parcours" choice above the map: the selected path is solid

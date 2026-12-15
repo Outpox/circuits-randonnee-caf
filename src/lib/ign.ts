@@ -42,8 +42,9 @@ export const ARROW = { color: '#fff', weight: 2, opacity: 1, lineCap: 'round', l
 export const ARROW_SPACING = 80;
 /** Out-and-back sections: the other way within 15 px, from 15 px before to 15 px after the arrow. There, one double arrow, 2 × 11 px long, shows both ways. */
 export const ARROW_TWO_WAY = { near: 15, reach: 15, half: 11 };
-/** Name in the layers menu. */
+/** Names in the layers menu. */
 export const ARROWS_NAME = 'Sens de parcours';
+export const STEPS_NAME = 'Étapes';
 
 export const HIT = { color: '#000', weight: 24, opacity: 0, lineCap: 'round', lineJoin: 'round' } as const;
 

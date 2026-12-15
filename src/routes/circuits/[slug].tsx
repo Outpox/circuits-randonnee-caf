@@ -46,6 +46,23 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
     const id = new URLSearchParams(location.search).get('variante');
     if (id) setSelectedId(findPath(routeList(), id).id);
   });
+  // Steps of the itinerary <-> numbered circles on the map.
+  const [focus, setFocus] = createSignal<{ n: number; seq: number } | null>(null);
+  let focusSeq = 0;
+  const onProseClick = (e: MouseEvent) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button.step-num');
+    if (!btn) return;
+    setFocus({ n: Number(btn.dataset.step), seq: ++focusSeq });
+    document.querySelector('.route-map-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  const showStep = (n: number) => {
+    const li = document.getElementById(`etape-${n}`);
+    if (!li) return;
+    li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    li.classList.remove('is-flash');
+    void li.offsetWidth; // restart the animation
+    li.classList.add('is-flash');
+  };
   const showMap = () => {
     document.querySelector('.path-choice, .route-map-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -97,7 +114,16 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
           <Show when={routeList().length > 1}>
             <PathChoice paths={routeList()} selected={selected().id} onSelect={select} />
           </Show>
-          <RouteMap route={r()} paths={routeList()} selected={selected().id} onSelect={select} cursor={cursor()} onCursor={setCursor} />
+          <RouteMap
+            route={r()}
+            paths={routeList()}
+            selected={selected().id}
+            onSelect={select}
+            cursor={cursor()}
+            onCursor={setCursor}
+            focus={focus()}
+            onStep={showStep}
+          />
           <Show when={selected().profile.length > 1}>
             <ElevationProfile profile={selected().profile} index={cursor()} onIndex={setCursor} />
           </Show>
@@ -157,7 +183,7 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
 
           {/* Our own Markdown from content/, rendered at build time: no visitor input. */}
           {/* oxlint-disable-next-line solid/no-innerhtml */}
-          <article class="prose" innerHTML={r().html} />
+          <article class="prose" innerHTML={r().html} onClick={onProseClick} />
 
         </main>
       )}

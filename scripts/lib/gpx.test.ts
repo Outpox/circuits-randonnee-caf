@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { computeStats, elevationProfile, haversine, parseGpx, simplify, stripTimes, type TrackPoint } from './gpx.ts';
+import { computeStats, elevationProfile, haversine, parseGpx, simplify, stepsFrom, stripTimes, type TrackPoint } from './gpx.ts';
 
 const gpx = (pts: string) => `<?xml version="1.0"?>
 <gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1">
@@ -112,5 +112,16 @@ describe('real CAF traces', () => {
     expect(s.gain).toBeGreaterThanOrEqual(gain - 5);
     expect(s.gain).toBeLessThanOrEqual(gain + 5);
     expect(s.loop).toBe(true);
+  });
+});
+
+describe('waypoints and steps', () => {
+  it('reads the waypoints and keeps the numbered ones as steps, in order', () => {
+    const xml = `<gpx><wpt lat="48.2" lon="6.2"><name><![CDATA[2]]></name></wpt><wpt lat="48.1" lon="6.1"><name>1</name></wpt>
+      <wpt lat="48.3" lon="6.3"><name>Parking</name></wpt><wpt lat="48.4" lon="6.4"/>
+      <trk><trkseg><trkpt lat="1" lon="1"/><trkpt lat="2" lon="2"/></trkseg></trk></gpx>`;
+    const r = parseGpx(xml);
+    expect(r.waypoints).toHaveLength(4);
+    expect(stepsFrom(r.waypoints)).toEqual([{ n: 1, lat: 48.1, lon: 6.1 }, { n: 2, lat: 48.2, lon: 6.2 }]);
   });
 });

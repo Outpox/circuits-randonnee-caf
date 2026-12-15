@@ -92,8 +92,17 @@ export interface RouteSummary {
 }
 
 /** Everything a route page needs: loaded only when that page opens. */
+/** A step of the guide's itinerary, from a numbered waypoint of trace.gpx. */
+export interface Step {
+  n: number;
+  lat: number;
+  lon: number;
+}
+
 export interface RouteDetail extends RouteSummary {
   html: string;
+  /** Steps with a place on the map, in number order. The "Itinéraire" list in `html` has a button for each. */
+  steps: Step[];
   /** Sampled at equal distance along the track. */
   profile: ProfilePoint[];
   /** Detailed line for the route map. */

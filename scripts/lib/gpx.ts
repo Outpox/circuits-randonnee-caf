@@ -7,13 +7,21 @@ export interface TrackPoint {
   ele: number | null;
 }
 
+/** A waypoint (<wpt>). In the club's files: the guide's step number as name. */
+export interface Waypoint {
+  name: string | null;
+  lat: number;
+  lon: number;
+}
+
 export interface ParsedGpx {
   name: string | null;
   desc: string | null;
   points: TrackPoint[];
+  waypoints: Waypoint[];
 }
 
-const ARRAY_TAGS = new Set(['trk', 'trkseg', 'trkpt', 'rte', 'rtept']);
+const ARRAY_TAGS = new Set(['trk', 'trkseg', 'trkpt', 'rte', 'rtept', 'wpt']);
 
 const parser = new XMLParser({
   ignoreAttributes: false,
@@ -62,7 +70,19 @@ export function parseGpx(xml: string): ParsedGpx {
     name: text(gpx.metadata?.name) ?? text(gpx.trk?.[0]?.name),
     desc: text(gpx.metadata?.desc) ?? text(gpx.trk?.[0]?.desc),
     points,
+    waypoints: (gpx.wpt ?? []).map((w: Record<string, unknown>) => {
+      const { lat, lon } = toPoint(w);
+      return { name: text(w.name), lat, lon };
+    }),
   };
+}
+
+/** The steps of the guide: the waypoints named with a number, in number order. */
+export function stepsFrom(waypoints: Waypoint[]): { n: number; lat: number; lon: number }[] {
+  return waypoints
+    .filter((w) => w.name !== null && /^\d+$/.test(w.name))
+    .map((w) => ({ n: Number(w.name), lat: round(w.lat, 5), lon: round(w.lon, 5) }))
+    .sort((a, b) => a.n - b.n);
 }
 
 const EARTH_RADIUS_M = 6371008.8;

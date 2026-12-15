@@ -813,3 +813,36 @@ html.has-map-fs { overflow: hidden; }
   .tile a { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .tile-cover { aspect-ratio: 16 / 9; }
 }
+
+/* Steps of the itinerary: numbered circles, the same in the text and on the map. */
+.prose ol.steps { list-style: none; padding-left: 0; }
+.prose ol.steps > li { position: relative; padding-left: 2.25rem; border-radius: 8px; }
+.prose ol.steps > li > p:first-of-type { margin-top: 0; }
+.step-num {
+  position: absolute; left: 0; top: 0;
+  display: grid; place-items: center;
+  width: 1.6rem; height: 1.6rem; padding: 0;
+  border: 2px solid var(--accent); border-radius: 50%;
+  background: var(--card); color: var(--accent);
+  font: 700 0.8rem/1 inherit;
+}
+button.step-num { cursor: pointer; }
+button.step-num:hover, button.step-num:focus-visible { background: var(--accent); color: var(--accent-ink); }
+span.step-num { border-color: var(--line); color: var(--muted); }
+@keyframes step-flash { from { background: var(--accent-soft); } to { background: transparent; } }
+.prose ol.steps > li.is-flash { animation: step-flash 2s ease-out; }
+
+/* .leaflet-marker-icon in the selector: leaflet.css loads after this file and sets "display: block". */
+.leaflet-marker-icon.step-marker {
+  display: grid; place-items: center;
+  box-sizing: border-box;
+  border: 2px solid var(--accent); border-radius: 50%;
+  background: #fff; color: var(--accent);
+  font: 700 12px/1 system-ui, sans-serif;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+.step-marker.is-start { background: var(--accent); color: #fff; border-color: #fff; }
+.is-topo .step-marker { border-color: #1d4ed8; color: #1d4ed8; }
+.is-topo .step-marker.is-start { background: #1d4ed8; color: #fff; border-color: #fff; }
+@keyframes step-pulse { 0% { box-shadow: 0 0 0 0 rgb(217 72 15 / 70%); } 100% { box-shadow: 0 0 0 14px rgb(217 72 15 / 0%); } }
+.step-marker.is-focus { animation: step-pulse 1s ease-out 2; }

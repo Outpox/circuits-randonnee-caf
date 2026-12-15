@@ -14,7 +14,8 @@ import { marked } from 'marked';
 import { ContentError, splitFrontMatter, validateFrontMatter } from './lib/content.ts';
 import { GAIN_THRESHOLD, officialFigures, scaleProfile } from './lib/figures.ts';
 import { ElevationCache, IGN_GAIN_THRESHOLD } from './lib/elevation.ts';
-import { computeStats, elevationProfile, parseGpx, round, simplify, stripTimes, type TrackPoint, type TrackStats } from './lib/gpx.ts';
+import { computeStats, elevationProfile, parseGpx, round, simplify, stepsFrom, stripTimes, type TrackPoint, type TrackStats } from './lib/gpx.ts';
+import { numberSteps } from './lib/steps.ts';
 import { processPhoto } from './lib/photos.ts';
 import { SHOW_FFRANDO } from '../src/lib/features.ts';
 import type { Download, Photo, ProfilePoint, RouteDetail, RouteSummary, VariantDetail } from '../src/lib/types.ts';
@@ -73,7 +74,9 @@ async function buildRoute(slug: string): Promise<Built> {
   const { data, body } = splitFrontMatter(readFileSync(mdPath, 'utf8'));
   const fm = validateFrontMatter(data);
   const gpxXml = readFileSync(gpxPath, 'utf8');
-  const { points } = parseGpx(gpxXml);
+  const { points, waypoints } = parseGpx(gpxXml);
+  // The guide's steps: waypoints named 1, 2, 3... in trace.gpx.
+  const steps = stepsFrom(waypoints);
   const warnings: string[] = [];
   const { stats, profile } = await terrain(points, 'trace.gpx', warnings);
   const fig = officialFigures(stats, fm, fm.loop ?? stats.loop);
@@ -189,9 +192,14 @@ async function buildRoute(slug: string): Promise<Built> {
     variants: variants.map((v) => ({ id: v.id, title: v.title, line: v.line })),
   };
 
+  const numbered = numberSteps(marked.parse(body, { async: false }), new Set(steps.map((s) => s.n)));
+  if (steps.length && numbered.count !== steps.length) {
+    warnings.push(`trace.gpx has ${steps.length} step waypoints, the "Itinéraire" list has ${numbered.count} steps`);
+  }
   const detail: RouteDetail = {
     ...summary,
-    html: marked.parse(body, { async: false }),
+    html: numbered.html,
+    steps,
     profile: scaleProfile(profile, fig.kmScale),
     track: simplify(points, DETAIL_TOLERANCE),
     downloads,

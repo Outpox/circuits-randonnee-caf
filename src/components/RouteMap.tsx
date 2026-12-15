@@ -2,7 +2,7 @@ import 'leaflet/dist/leaflet.css';
 import type * as Leaflet from 'leaflet';
 import { createEffect, createSignal, onSettled, Show } from 'solid-js';
 import { chevrons, type Pt } from '../lib/arrows';
-import { addFullscreenControl, addResetViewControl, ARROW, ARROW_OUTLINE, ARROW_SPACING, ARROW_TWO_WAY, ARROWS_NAME, createIgnMap, GREEN, HIT, LINE, ORANGE, OTHER_PATH, toLatLng, type FullscreenEvent } from '../lib/ign';
+import { addFullscreenControl, addResetViewControl, ARROW, ARROW_OUTLINE, ARROW_SPACING, ARROW_TWO_WAY, ARROWS_NAME, createIgnMap, STEPS_NAME, GREEN, HIT, LINE, ORANGE, OTHER_PATH, toLatLng, type FullscreenEvent } from '../lib/ign';
 import { findPath, type RoutePath } from '../lib/paths';
 import { nearestByPosition } from '../lib/profile';
 import type { RouteDetail } from '../lib/types';
@@ -23,6 +23,10 @@ import type { RouteDetail } from '../lib/types';
  * Link with the elevation profile of the selected path: an orange point shows
  * the profile point `cursor`; the mouse along the path (or a tap on it) gives
  * the nearest profile point to `onCursor`.
+ *
+ * Steps of the guide: numbered circles (layer "Étapes" in the layers menu).
+ * A tap on a circle calls `onStep`; `focus` centres the map on a step. Step 1
+ * at the start sits on the start point and hides it while the layer is on.
  */
 export interface RouteMapProps {
   route: RouteDetail;
@@ -33,7 +37,13 @@ export interface RouteMapProps {
   /** Index of the profile point to show (in the selected path's profile), or null. */
   cursor: number | null;
   onCursor: (index: number | null) => void;
+  /** A step to show: the map centres on it. `seq` changes on each request, so the same step can be asked again. */
+  focus: { n: number; seq: number } | null;
+  onStep: (n: number) => void;
 }
+
+/** Step 1 closer than this to the start point sits on it. */
+const START_MERGE_M = 150;
 
 interface Drawn {
   map: Leaflet.Map;
@@ -42,6 +52,8 @@ interface Drawn {
   layers: Map<string, { line: Leaflet.Polyline; hit: Leaflet.Polyline; title: string }>;
   /** Redraws the direction arrows along the selected path. */
   arrows: () => void;
+  steps: Map<number, Leaflet.Marker>;
+  stepLayer: Leaflet.LayerGroup;
 }
 
 export default function RouteMap(props: RouteMapProps) {
@@ -81,6 +93,22 @@ export default function RouteMap(props: RouteMapProps) {
     },
   );
 
+  // A number in the itinerary: centre the map on that step and mark it for a moment.
+  createEffect(
+    () => ({ d: drawn(), f: props.focus }),
+    ({ d, f }) => {
+      if (!d || !f) return;
+      const m = d.steps.get(f.n);
+      if (!m) return;
+      d.stepLayer.addTo(d.map); // also when the layer was off: the visitor asked for this step
+      d.map.setView(m.getLatLng(), Math.max(d.map.getZoom(), 15));
+      const el = m.getElement();
+      el?.classList.remove('is-focus');
+      void el?.offsetWidth; // restart the animation
+      el?.classList.add('is-focus');
+    },
+  );
+
   onSettled(() => {
     let map: Leaflet.Map | undefined;
     let disposed = false;
@@ -99,7 +127,28 @@ export default function RouteMap(props: RouteMapProps) {
       const arrowOutline = L.polyline([], ARROW_OUTLINE);
       const arrowInner = L.polyline([], ARROW);
       const arrowLayer = L.layerGroup([arrowOutline, arrowInner]);
-      map = createIgnMap(L, el, { dragging: !touch }, { [ARROWS_NAME]: arrowLayer });
+      // Steps of the guide, as numbered circles.
+      const steps: Drawn['steps'] = new Map();
+      const stepLayer = L.layerGroup();
+      let fullscreen = false;
+      for (const s of r.steps) {
+        const atStart = s.n === 1 && L.latLng(s.lat, s.lon).distanceTo([r.start.lat, r.start.lon]) < START_MERGE_M;
+        const m = L.marker(atStart ? [r.start.lat, r.start.lon] : [s.lat, s.lon], {
+          icon: L.divIcon({ className: atStart ? 'step-marker is-start' : 'step-marker', html: String(s.n), iconSize: [24, 24] }),
+          title: atStart ? `Étape 1, départ : ${r.start.label}` : `Étape ${s.n}`,
+          alt: `Étape ${s.n}`,
+          riseOnHover: true,
+          zIndexOffset: atStart ? 100 : 0,
+        });
+        // In full screen, the page text is hidden: the map stays as it is.
+        // oxlint-disable-next-line solid/reactivity
+        m.on('click', () => !fullscreen && props.onStep(s.n));
+        steps.set(s.n, m.addTo(stepLayer));
+      }
+      const extra: Record<string, Leaflet.Layer> = { [ARROWS_NAME]: arrowLayer };
+      if (steps.size) extra[STEPS_NAME] = stepLayer;
+      map = createIgnMap(L, el, { dragging: !touch }, extra);
+      map.on('fullscreenchange', (e) => (fullscreen = (e as FullscreenEvent).active));
       addFullscreenControl(L, map, el, { fallback: true });
       // Full screen: no page to scroll, so one finger moves the map at once.
       map.on('fullscreenchange', (e) => {
@@ -158,7 +207,7 @@ export default function RouteMap(props: RouteMapProps) {
         arrowInner.setLatLngs(ll);
       };
       map.on('zoomend', arrows);
-      setDrawn({ map, dot, start, layers, arrows });
+      setDrawn({ map, dot, start, layers, arrows, steps, stepLayer });
     });
 
     return () => {
