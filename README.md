@@ -111,7 +111,14 @@ The build computes distance, elevation gain and loss, lowest and highest point,
 the elevation profile and the map lines from `trace.gpx`. The guide figures in the
 front matter (`distance_km`, `gain`, `loss`) replace the computed ones, so the site
 and the PDF agree; the profile distances are scaled to end at the guide distance.
-Without them, gain and loss ignore changes under 5 m (GPS noise). The public GPX copy has
+
+Elevations come from the IGN terrain model (RGE ALTI), not from the GPX: the build
+samples each trace every 20 m and asks the IGN elevation service. The answers stay
+in `content/elevation-cache.json` (commit it): a build calls IGN only for a new or
+changed trace, and a build without network uses the cache. If the service fails for
+a trace that has no cache entry, the build uses the GPX elevations and shows a
+warning. Without guide figures, gain and loss ignore changes under 2 m with IGN
+elevations, under 5 m with GPX elevations. The public GPX copy has
 its timestamps removed.
 
 Variants: a route can have any number. Each `variante-<id>.gpx` is a full route of

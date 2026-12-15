@@ -13,9 +13,10 @@ import { join, extname } from 'node:path';
 import { marked } from 'marked';
 import { ContentError, splitFrontMatter, validateFrontMatter } from './lib/content.ts';
 import { GAIN_THRESHOLD, officialFigures, scaleProfile } from './lib/figures.ts';
-import { computeStats, elevationProfile, parseGpx, round, simplify, stripTimes } from './lib/gpx.ts';
+import { ElevationCache, IGN_GAIN_THRESHOLD } from './lib/elevation.ts';
+import { computeStats, elevationProfile, parseGpx, round, simplify, stripTimes, type TrackPoint, type TrackStats } from './lib/gpx.ts';
 import { processPhoto } from './lib/photos.ts';
-import type { Download, Photo, RouteDetail, RouteSummary, VariantDetail } from '../src/lib/types.ts';
+import type { Download, Photo, ProfilePoint, RouteDetail, RouteSummary, VariantDetail } from '../src/lib/types.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CONTENT = join(ROOT, 'content/routes');
@@ -30,6 +31,27 @@ const DETAIL_TOLERANCE = 3;
 const PHOTO_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** IGN elevations of each trace, kept in the repository (see scripts/lib/elevation.ts). */
+const elevation = new ElevationCache(join(ROOT, 'content/elevation-cache.json'));
+
+/**
+ * Stats and elevation profile of a trace. Distance, bounding box and loop come
+ * from the GPX; elevations from the IGN terrain model, or from the GPX if the
+ * IGN service fails (with a warning).
+ */
+async function terrain(points: TrackPoint[], what: string, warnings: string[]): Promise<{ stats: TrackStats; profile: ProfilePoint[] }> {
+  const gpx = computeStats(points, GAIN_THRESHOLD);
+  const r = await elevation.elevate(points);
+  if ('error' in r) {
+    warnings.push(`${what}: ${r.error}; the GPX elevations are used`);
+    return { stats: gpx, profile: elevationProfile(points) };
+  }
+  const ign = computeStats(r.points, IGN_GAIN_THRESHOLD);
+  // The 20 m chords cut the corners: the resampled line is about 1 % shorter. Stretch to the GPX distance.
+  const profile = scaleProfile(elevationProfile(r.points), gpx.distance / ign.distance);
+  return { stats: { ...gpx, gain: ign.gain, loss: ign.loss, minEle: ign.minEle, maxEle: ign.maxEle }, profile };
+}
 
 interface Built {
   summary: RouteSummary;
@@ -51,7 +73,8 @@ async function buildRoute(slug: string): Promise<Built> {
   const fm = validateFrontMatter(data);
   const gpxXml = readFileSync(gpxPath, 'utf8');
   const { points } = parseGpx(gpxXml);
-  const stats = computeStats(points, GAIN_THRESHOLD);
+  const warnings: string[] = [];
+  const { stats, profile } = await terrain(points, 'trace.gpx', warnings);
   const fig = officialFigures(stats, fm, fm.loop ?? stats.loop);
 
   // Public files
@@ -88,12 +111,12 @@ async function buildRoute(slug: string): Promise<Built> {
   }
 
   // Variants: variante-<id>.gpx next to trace.gpx. Without the file, the page shows the text and "GPX à venir".
-  const warnings: string[] = [];
-  const variants: VariantDetail[] = fm.variants.map((v) => {
+  const variants: VariantDetail[] = [];
+  for (const v of fm.variants) {
     const file = join(dir, `variante-${v.id}.gpx`);
     if (!existsSync(file)) {
       warnings.push(`variant "${v.id}": variante-${v.id}.gpx is missing (page shows "GPX à venir")`);
-      return {
+      variants.push({
         id: v.id,
         title: v.title,
         summary: v.summary,
@@ -107,16 +130,17 @@ async function buildRoute(slug: string): Promise<Built> {
         track: null,
         profile: null,
         download: null,
-      };
+      });
+      continue;
     }
     const xml = readFileSync(file, 'utf8');
     const pts = parseGpx(xml).points;
-    const st = computeStats(pts, GAIN_THRESHOLD);
+    const { stats: st, profile: vp } = await terrain(pts, `variante-${v.id}.gpx`, warnings);
     const vf = officialFigures(st, v, fm.loop ?? stats.loop);
     const name = `caf-nancy-${slug}-variante-${v.id}.gpx`;
     const pub = stripTimes(xml);
     writeFileSync(join(out, name), pub);
-    return {
+    variants.push({
       id: v.id,
       title: v.title,
       summary: v.summary,
@@ -128,10 +152,10 @@ async function buildRoute(slug: string): Promise<Built> {
       maxEle: st.maxEle,
       duration: v.duration ?? null,
       track: simplify(pts, DETAIL_TOLERANCE),
-      profile: scaleProfile(elevationProfile(pts), vf.kmScale),
+      profile: scaleProfile(vp, vf.kmScale),
       download: { kind: 'gpx', label: `GPX ${v.title}`, href: `${base}/${name}`, bytes: Buffer.byteLength(pub) },
-    };
-  });
+    });
+  }
   for (const f of readdirSync(dir)) {
     const m = /^variante-(.+)\.gpx$/.exec(f);
     if (m && !fm.variants.some((v) => v.id === m[1])) warnings.push(`${f} has no entry in "variants:" and is not used`);
@@ -167,7 +191,7 @@ async function buildRoute(slug: string): Promise<Built> {
   const detail: RouteDetail = {
     ...summary,
     html: marked.parse(body, { async: false }),
-    profile: scaleProfile(elevationProfile(points), fig.kmScale),
+    profile: scaleProfile(profile, fig.kmScale),
     track: simplify(points, DETAIL_TOLERANCE),
     downloads,
     photos,
@@ -214,6 +238,7 @@ async function main() {
     process.exit(1);
   }
 
+  elevation.save();
   built.sort((a, b) => a.order - b.order || a.summary.title.localeCompare(b.summary.title, 'fr'));
   writeFileSync(join(GEN, 'routes.json'), JSON.stringify(built.map((b) => b.summary)));
   for (const b of built) writeFileSync(join(GEN, 'routes', `${b.summary.slug}.json`), JSON.stringify(b.detail));
