@@ -51,7 +51,16 @@ function createLoopRow(count: () => number, looped: () => boolean) {
     if (!row) return;
     const n = count();
     const target = looped() ? Math.max(-1, Math.min(n, i)) : ((i % n) + n) % n;
-    row.scrollTo({ left: (target + offset()) * width(), behavior });
+    const left = (target + offset()) * width();
+    // Already there (a mouse drag that ended on the photo): no scroll, so no
+    // "scrollend" either. Jump off a copy now, or the row stays on it at its
+    // end and cannot go further.
+    if (Math.abs(row.scrollLeft - left) < 1) {
+      setPos(target + offset());
+      wrap();
+      return;
+    }
+    row.scrollTo({ left, behavior });
     if (behavior === 'instant') setPos(target + offset()); // no wait for the scroll event: the counter is right at once
   };
   /**
@@ -75,7 +84,8 @@ function createLoopRow(count: () => number, looped: () => boolean) {
       row.classList.add('is-dragging');
       row.setPointerCapture(e.pointerId);
     }
-    row.scrollLeft = drag.left - dx;
+    // At most one photo: the release then goes to the next or the previous one.
+    row.scrollLeft = drag.left - Math.max(-width(), Math.min(width(), dx));
   };
   const onPointerUp = (e: PointerEvent) => {
     if (!row || !drag) return;
@@ -83,7 +93,10 @@ function createLoopRow(count: () => number, looped: () => boolean) {
     drag = null;
     if (!d.moved) return;
     // The release must not open the photo under the mouse.
-    row.addEventListener('click', (c) => c.stopPropagation(), { capture: true, once: true });
+    // If no click comes (release outside the row), the next real click must still work.
+    const eat = (c: Event) => c.stopPropagation();
+    row.addEventListener('click', eat, { capture: true, once: true });
+    setTimeout(() => row?.removeEventListener('click', eat, { capture: true }), 400);
     const dx = e.clientX - d.x;
     const step = Math.abs(dx) > width() * 0.15 ? -Math.sign(dx) : 0;
     go(Math.round(d.left / width()) - offset() + step);
