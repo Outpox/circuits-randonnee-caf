@@ -245,10 +245,7 @@ h1, h2 { line-height: 1.2; }
   .tile a:hover { border-color: var(--hi); }
 }
 .tile a:active { transform: scale(0.985); }
-.tile-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; }
-.tile-row + .ffr-wrap { margin-top: 0.35rem; }
-.tile-row .tile-stats { margin: 0; }
-.tile-variants { margin: 0 0 0 auto; font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+.tile-variants { font-size: 0.8rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
 .tile-cover {
   position: relative;
   overflow: hidden;

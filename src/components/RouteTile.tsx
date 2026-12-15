@@ -48,21 +48,19 @@ export default function RouteTile(props: {
           </Show>
         </div>
         <div class="tile-body">
-          <h2>{props.route.title}</h2>
-          <p class="tile-commune">{props.route.commune}</p>
-          {/* The variant count shares the stats row: it must not make the tile taller. */}
-          <div class="tile-row">
-            <dl class="tile-stats">
-              <div><dt>Distance</dt><dd>{formatKm(props.route.distanceKm)}</dd></div>
-              <div><dt>D+</dt><dd><Icon name="ascent" />{formatMeters(props.route.gain)}</dd></div>
-              <div><dt>Durée</dt><dd><Icon name="clock" />{formatDuration(props.route.duration)}</dd></div>
-            </dl>
+          <h2>
+            {props.route.title}
+            {/* After the title: a line of its own would make the tile taller. */}
             <Show when={props.route.variants.length > 0}>
-              <p class="tile-variants">
-                + {props.route.variants.length} variante{props.route.variants.length > 1 ? 's' : ''}
-              </p>
+              <span class="tile-variants"> · {props.route.variants.length + 1} parcours</span>
             </Show>
-          </div>
+          </h2>
+          <p class="tile-commune">{props.route.commune}</p>
+          <dl class="tile-stats">
+            <div><dt>Distance</dt><dd>{formatKm(props.route.distanceKm)}</dd></div>
+            <div><dt>D+</dt><dd><Icon name="ascent" />{formatMeters(props.route.gain)}</dd></div>
+            <div><dt>Durée</dt><dd><Icon name="clock" />{formatDuration(props.route.duration)}</dd></div>
+          </dl>
           <Show when={SHOW_FFRANDO}>
             <Ffrando rating={props.route.ffrando} compact />
           </Show>
