@@ -1,6 +1,6 @@
 import type * as Leaflet from 'leaflet';
 import { iconSvg } from './icons';
-import { loadPrefs, savePrefs } from './mapPrefs';
+import { loadOff, loadPrefs, saveOff, savePrefs } from './mapPrefs';
 import type { LonLat } from './types';
 
 /** Without a service worker: a tile with no answer after this time loads again. */
@@ -35,6 +35,14 @@ export const VARIANT_HI = { color: ORANGE, weight: 3.5, opacity: 1, dashArray: '
 /** Route page: a path that is not selected (the main route or a variant). Grey: it stays visible on all base maps, also the topo one. */
 export const OTHER_PATH = { color: '#5b6670', weight: 4, opacity: 0.9, dashArray: '6 8', lineCap: 'butt' as const };
 /** Invisible wide line over a trace: a finger does not have to hit the thin visible line. */
+/** Direction arrows: white chevrons on a green outline, in the "arrows" pane. Same green as LINE, so the topo map turns them blue too. */
+export const ARROW_OUTLINE = { color: GREEN, weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round', pane: 'arrows', interactive: false } as const;
+export const ARROW = { color: '#fff', weight: 2, opacity: 1, lineCap: 'round', lineJoin: 'round', pane: 'arrows', interactive: false } as const;
+/** Pixels between two arrows, at every zoom. */
+export const ARROW_SPACING = 80;
+/** Name in the layers menu. */
+export const ARROWS_NAME = 'Sens de parcours';
+
 export const HIT = { color: '#000', weight: 24, opacity: 0, lineCap: 'round', lineJoin: 'round' } as const;
 
 /** GeoJSON order [lon, lat] to Leaflet order [lat, lon]. */
@@ -43,9 +51,16 @@ export const toLatLng = (line: LonLat[]) => line.map(([lon, lat]) => [lat, lon] 
 /**
  * A Leaflet map on IGN tiles, with the layer menu (4 base maps, 2 overlays).
  */
-export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.MapOptions = {}): Leaflet.Map {
+/**
+ * `extra`: overlays of this map only (not tiles), on by default, listed in the
+ * layers menu after the tile overlays. The visitor's choice is kept (loadOff).
+ */
+export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.MapOptions = {}, extra: Record<string, Leaflet.Layer> = {}): Leaflet.Map {
   // Mouse wheel and trackpad zoom at once (a smaller wheelPxPerZoomLevel than the default 60 would be too fast on a trackpad).
   const map = L.map(el, { zoomSnap: 0.5, wheelPxPerZoomLevel: 90, ...opts, zoomControl: false });
+  // Direction arrows above the traces (overlay pane: 400), under the tap zones (see below).
+  map.createPane('arrows').style.zIndex = '420';
+  map.createPane('hits').style.zIndex = '450';
   // Icons from src/icons/ in place of the font "+" and "−": a font glyph sits on half pixels and looks blurred.
   L.control.zoom({ zoomInText: iconSvg('plus'), zoomOutText: iconSvg('minus'), zoomInTitle: 'Zoomer', zoomOutTitle: 'Dézoomer' }).addTo(map);
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
@@ -109,20 +124,22 @@ export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.M
   base.addTo(map);
   for (const name of prefs?.overlays ?? []) overlays[name].addTo(map);
   el.classList.toggle('is-topo', base === scan);
-  const layersControl = L.control.layers(bases, overlays, { position: 'topright' }).addTo(map);
+  const off = loadOff();
+  for (const [name, layer] of Object.entries(extra)) if (!off.includes(name)) layer.addTo(map);
+  const layersControl = L.control.layers(bases, { ...overlays, ...extra }, { position: 'topright' }).addTo(map);
   // Saved on a change in the menu only: Leaflet also removes all layers when the map closes.
   layersControl.getContainer()?.addEventListener('change', () => {
     const name = (layers: Record<string, Leaflet.TileLayer>) => Object.keys(layers).filter((n) => map.hasLayer(layers[n]));
     savePrefs({ base: name(bases)[0] ?? 'Plan IGN', overlays: name(overlays) });
+    saveOff(Object.keys(extra), Object.keys(extra).filter((n) => !map.hasLayer(extra[n])));
   });
   // Icon from src/icons/ in place of Leaflet's PNG picture (see App.css).
   const toggle = layersControl.getContainer()?.querySelector('.leaflet-control-layers-toggle');
   if (toggle) toggle.innerHTML = iconSvg('layers');
   // On the topo map the forests are green: the traces turn blue there (CSS, class "is-topo").
   map.on('baselayerchange', (e) => el.classList.toggle('is-topo', e.layer === scan));
-  // The tap zones go in their own pane above the traces: a trace brought to
+  // The tap zones ("hits" pane, created above) are over the traces: a trace brought to
   // the front (highlight) can never cover the tap zone of another trace.
-  map.createPane('hits').style.zIndex = '450';
   return map;
 }
 

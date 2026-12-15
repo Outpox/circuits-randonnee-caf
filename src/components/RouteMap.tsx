@@ -1,7 +1,8 @@
 import 'leaflet/dist/leaflet.css';
 import type * as Leaflet from 'leaflet';
 import { createEffect, createSignal, onSettled, Show } from 'solid-js';
-import { addFullscreenControl, addResetViewControl, createIgnMap, GREEN, HIT, LINE, ORANGE, OTHER_PATH, toLatLng, type FullscreenEvent } from '../lib/ign';
+import { chevrons, type Pt } from '../lib/arrows';
+import { addFullscreenControl, addResetViewControl, ARROW, ARROW_OUTLINE, ARROW_SPACING, ARROWS_NAME, createIgnMap, GREEN, HIT, LINE, ORANGE, OTHER_PATH, toLatLng, type FullscreenEvent } from '../lib/ign';
 import { findPath, type RoutePath } from '../lib/paths';
 import { nearestByPosition } from '../lib/profile';
 import type { RouteDetail } from '../lib/types';
@@ -39,6 +40,8 @@ interface Drawn {
   dot: Leaflet.CircleMarker;
   start: Leaflet.CircleMarker;
   layers: Map<string, { line: Leaflet.Polyline; hit: Leaflet.Polyline; title: string }>;
+  /** Redraws the direction arrows along the selected path. */
+  arrows: () => void;
 }
 
 export default function RouteMap(props: RouteMapProps) {
@@ -74,6 +77,7 @@ export default function RouteMap(props: RouteMapProps) {
       d.layers.get(id)?.hit.addTo(d.map);
       d.layers.get(id)?.line.bringToFront();
       d.start.bringToFront();
+      d.arrows();
     },
   );
 
@@ -91,7 +95,11 @@ export default function RouteMap(props: RouteMapProps) {
     import('leaflet').then((L) => {
       if (disposed) return;
       const r = props.route;
-      map = createIgnMap(L, el, { dragging: !touch });
+      // Direction arrows: an overlay in the layers menu, on by default.
+      const arrowOutline = L.polyline([], ARROW_OUTLINE);
+      const arrowInner = L.polyline([], ARROW);
+      const arrowLayer = L.layerGroup([arrowOutline, arrowInner]);
+      map = createIgnMap(L, el, { dragging: !touch }, { [ARROWS_NAME]: arrowLayer });
       addFullscreenControl(L, map, el, { fallback: true });
       // Full screen: no page to scroll, so one finger moves the map at once.
       map.on('fullscreenchange', (e) => {
@@ -137,7 +145,20 @@ export default function RouteMap(props: RouteMapProps) {
       addResetViewControl(L, map, fit);
 
       const dot = L.circleMarker([0, 0], { radius: 7, color: '#fff', weight: 3, fillColor: ORANGE, fillOpacity: 1, interactive: false });
-      setDrawn({ map, dot, start, layers });
+      // The arrows are placed in screen pixels, so they are redrawn at each zoom.
+      const arrows = () => {
+        const m = map!;
+        const z = m.getZoom();
+        const px = selectedPath().track.map(([lon, lat]): Pt => {
+          const p = m.project([lat, lon], z);
+          return [p.x, p.y];
+        });
+        const ll = chevrons(px, ARROW_SPACING, 5, 6).map((c) => c.map(([x, y]) => m.unproject([x, y], z)));
+        arrowOutline.setLatLngs(ll);
+        arrowInner.setLatLngs(ll);
+      };
+      map.on('zoomend', arrows);
+      setDrawn({ map, dot, start, layers, arrows });
     });
 
     return () => {

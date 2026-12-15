@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parsePrefs } from './mapPrefs';
+import { parseOff, parsePrefs } from './mapPrefs';
 
 const bases = ['Plan IGN', 'Carte IGN (topo)'];
 const overlays = ['Courbes de niveau', 'Relief (estompage)'];
@@ -19,5 +19,14 @@ describe('parsePrefs', () => {
     expect(parsePrefs(null, bases, overlays)).toBeNull();
     expect(parsePrefs('{oops', bases, overlays)).toBeNull();
     expect(parsePrefs(JSON.stringify({ base: 'Old map', overlays: [] }), bases, overlays)).toBeNull();
+  });
+});
+
+describe('parseOff', () => {
+  it('reads the list of overlays turned off, and ignores bad values', () => {
+    expect(parseOff(JSON.stringify(['Sens de parcours', 3]))).toEqual(['Sens de parcours']);
+    expect(parseOff(null)).toEqual([]);
+    expect(parseOff('{oops')).toEqual([]);
+    expect(parseOff('{"a":1}')).toEqual([]);
   });
 });

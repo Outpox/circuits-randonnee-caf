@@ -37,3 +37,37 @@ export function savePrefs(p: MapPrefs): void {
     // storage full or blocked: the choice is only for this map
   }
 }
+
+/**
+ * Overlays that are on by default (such as the direction arrows) exist only on
+ * some maps, so the list above cannot hold them. This second list keeps the
+ * ones the visitor turned off.
+ */
+export const MAP_OFF_KEY = 'caf-map-off';
+
+export function parseOff(raw: string | null): string[] {
+  try {
+    const v = raw ? JSON.parse(raw) : [];
+    return Array.isArray(v) ? v.filter((n): n is string => typeof n === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function loadOff(): string[] {
+  try {
+    return parseOff(localStorage.getItem(MAP_OFF_KEY));
+  } catch {
+    return [];
+  }
+}
+
+/** Sets the state of the overlays of this map, and keeps the stored state of the others. */
+export function saveOff(names: string[], off: string[]): void {
+  try {
+    const kept = loadOff().filter((n) => !names.includes(n));
+    localStorage.setItem(MAP_OFF_KEY, JSON.stringify([...kept, ...off]));
+  } catch {
+    // storage full or blocked
+  }
+}
