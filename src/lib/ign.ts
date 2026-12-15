@@ -1,6 +1,6 @@
 import type * as Leaflet from 'leaflet';
 import { iconSvg } from './icons';
-import { loadOff, loadPrefs, saveOff, savePrefs } from './mapPrefs';
+import { loadExtra, loadPrefs, saveExtra, savePrefs } from './mapPrefs';
 import type { LonLat } from './types';
 
 /** Without a service worker: a tile with no answer after this time loads again. */
@@ -55,10 +55,11 @@ export const toLatLng = (line: LonLat[]) => line.map(([lon, lat]) => [lat, lon] 
  * A Leaflet map on IGN tiles, with the layer menu (4 base maps, 2 overlays).
  */
 /**
- * `extra`: overlays of this map only (not tiles), on by default, listed in the
- * layers menu after the tile overlays. The visitor's choice is kept (loadOff).
+ * `extra`: overlays of this map only (not tiles), listed in the layers menu
+ * after the tile overlays, each on or off by default (`on`). The visitor's
+ * choice is kept (loadExtra).
  */
-export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.MapOptions = {}, extra: Record<string, Leaflet.Layer> = {}): Leaflet.Map {
+export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.MapOptions = {}, extra: Record<string, { layer: Leaflet.Layer; on: boolean }> = {}): Leaflet.Map {
   // Mouse wheel and trackpad zoom at once (a smaller wheelPxPerZoomLevel than the default 60 would be too fast on a trackpad).
   const map = L.map(el, { zoomSnap: 0.5, wheelPxPerZoomLevel: 90, ...opts, zoomControl: false });
   // Direction arrows above the traces (overlay pane: 400), under the tap zones (see below).
@@ -127,14 +128,15 @@ export function createIgnMap(L: typeof Leaflet, el: HTMLElement, opts: Leaflet.M
   base.addTo(map);
   for (const name of prefs?.overlays ?? []) overlays[name].addTo(map);
   el.classList.toggle('is-topo', base === scan);
-  const off = loadOff();
-  for (const [name, layer] of Object.entries(extra)) if (!off.includes(name)) layer.addTo(map);
-  const layersControl = L.control.layers(bases, { ...overlays, ...extra }, { position: 'topright' }).addTo(map);
+  const chosen = loadExtra();
+  const extraLayers = Object.fromEntries(Object.entries(extra).map(([name, x]) => [name, x.layer]));
+  for (const [name, x] of Object.entries(extra)) if (chosen[name] ?? x.on) x.layer.addTo(map);
+  const layersControl = L.control.layers(bases, { ...overlays, ...extraLayers }, { position: 'topright' }).addTo(map);
   // Saved on a change in the menu only: Leaflet also removes all layers when the map closes.
   layersControl.getContainer()?.addEventListener('change', () => {
     const name = (layers: Record<string, Leaflet.TileLayer>) => Object.keys(layers).filter((n) => map.hasLayer(layers[n]));
     savePrefs({ base: name(bases)[0] ?? 'Plan IGN', overlays: name(overlays) });
-    saveOff(Object.keys(extra), Object.keys(extra).filter((n) => !map.hasLayer(extra[n])));
+    saveExtra(Object.fromEntries(Object.entries(extraLayers).map(([n, layer]) => [n, map.hasLayer(layer)])));
   });
   // Icon from src/icons/ in place of Leaflet's PNG picture (see App.css).
   const toggle = layersControl.getContainer()?.querySelector('.leaflet-control-layers-toggle');

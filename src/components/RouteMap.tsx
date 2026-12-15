@@ -145,8 +145,9 @@ export default function RouteMap(props: RouteMapProps) {
         m.on('click', () => !fullscreen && props.onStep(s.n));
         steps.set(s.n, m.addTo(stepLayer));
       }
-      const extra: Record<string, Leaflet.Layer> = { [ARROWS_NAME]: arrowLayer };
-      if (steps.size) extra[STEPS_NAME] = stepLayer;
+      // The steps already show the direction: the arrows are off by default.
+      const extra: Record<string, { layer: Leaflet.Layer; on: boolean }> = { [ARROWS_NAME]: { layer: arrowLayer, on: !steps.size } };
+      if (steps.size) extra[STEPS_NAME] = { layer: stepLayer, on: true };
       map = createIgnMap(L, el, { dragging: !touch }, extra);
       map.on('fullscreenchange', (e) => (fullscreen = (e as FullscreenEvent).active));
       addFullscreenControl(L, map, el, { fallback: true });

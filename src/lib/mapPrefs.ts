@@ -39,34 +39,34 @@ export function savePrefs(p: MapPrefs): void {
 }
 
 /**
- * Overlays that are on by default (such as the direction arrows) exist only on
- * some maps, so the list above cannot hold them. This second list keeps the
- * ones the visitor turned off.
+ * Overlays of some maps only (direction arrows, steps): the list above cannot
+ * hold them. Each has a default (on or off); this keeps the visitor's own
+ * choice for each, by name: true = on, false = off.
  */
-export const MAP_OFF_KEY = 'caf-map-off';
+export const MAP_EXTRA_KEY = 'caf-map-extra';
 
-export function parseOff(raw: string | null): string[] {
+export function parseExtra(raw: string | null): Record<string, boolean> {
   try {
-    const v = raw ? JSON.parse(raw) : [];
-    return Array.isArray(v) ? v.filter((n): n is string => typeof n === 'string') : [];
+    const v = raw ? JSON.parse(raw) : {};
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    return Object.fromEntries(Object.entries(v).filter((e): e is [string, boolean] => typeof e[1] === 'boolean'));
   } catch {
-    return [];
+    return {};
   }
 }
 
-export function loadOff(): string[] {
+export function loadExtra(): Record<string, boolean> {
   try {
-    return parseOff(localStorage.getItem(MAP_OFF_KEY));
+    return parseExtra(localStorage.getItem(MAP_EXTRA_KEY));
   } catch {
-    return [];
+    return {};
   }
 }
 
-/** Sets the state of the overlays of this map, and keeps the stored state of the others. */
-export function saveOff(names: string[], off: string[]): void {
+/** Keeps the state of the overlays of this map, and the stored state of the others. */
+export function saveExtra(state: Record<string, boolean>): void {
   try {
-    const kept = loadOff().filter((n) => !names.includes(n));
-    localStorage.setItem(MAP_OFF_KEY, JSON.stringify([...kept, ...off]));
+    localStorage.setItem(MAP_EXTRA_KEY, JSON.stringify({ ...loadExtra(), ...state }));
   } catch {
     // storage full or blocked
   }
