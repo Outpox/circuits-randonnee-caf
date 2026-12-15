@@ -4,7 +4,7 @@ import type { Level, RouteSummary } from './types';
 /**
  * Filters are "facets": each facet has options that the visitor toggles.
  * Inside one facet the selected options combine with OR, and between
- * facets with AND. The text search and the loop switch add to that.
+ * facets with AND. The text search and the loop and variant switches add to that.
  */
 export interface FacetOption {
   id: string;
@@ -51,12 +51,14 @@ export const FACETS: Facet[] = facetsFor(SHOW_FFRANDO);
 export interface FilterState {
   q: string;
   loop: boolean;
+  /** Only routes with at least one variant. */
+  variants: boolean;
   commune: string[];
   /** Selected option ids per facet key. */
   facets: Record<string, string[]>;
 }
 
-export const emptyFilters = (): FilterState => ({ q: '', loop: false, commune: [], facets: {} });
+export const emptyFilters = (): FilterState => ({ q: '', loop: false, variants: false, commune: [], facets: {} });
 
 /** Lower case, no accents, single spaces: "Cité d'Affrique" -> "cite d'affrique". */
 export function normalize(s: string): string {
@@ -137,6 +139,7 @@ export function textMatches(routes: RouteSummary[], q: string): Set<string> | nu
 function matches(r: RouteSummary, f: FilterState, text: Set<string> | null, skip?: string): boolean {
   if (text && !text.has(r.slug)) return false;
   if (f.loop && !r.loop) return false;
+  if (f.variants && !r.variants.length) return false;
   if (skip !== 'commune' && f.commune.length && !f.commune.includes(r.commune)) return false;
   for (const facet of FACETS) {
     if (facet.key === skip) continue;
@@ -171,7 +174,7 @@ export function optionCounts(routes: RouteSummary[], f: FilterState): Record<str
 
 /** Number of active filters, for the "Filtres (n)" button. The text search is not counted. */
 export function activeCount(f: FilterState): number {
-  return (f.loop ? 1 : 0) + f.commune.length + Object.values(f.facets).reduce((n, v) => n + v.length, 0);
+  return (f.loop ? 1 : 0) + (f.variants ? 1 : 0) + f.commune.length + Object.values(f.facets).reduce((n, v) => n + v.length, 0);
 }
 
 export function toggle(list: string[] | undefined, id: string): string[] {
@@ -186,6 +189,7 @@ export function toQuery(f: FilterState): string {
   const p = new URLSearchParams();
   if (f.q.trim()) p.set('q', f.q.trim());
   if (f.loop) p.set('boucle', '1');
+  if (f.variants) p.set('variantes', '1');
   if (f.commune.length) p.set('commune', f.commune.join(','));
   for (const facet of FACETS) {
     const v = f.facets[facet.key];
@@ -200,6 +204,7 @@ export function fromQuery(search: string): FilterState {
   const f = emptyFilters();
   f.q = p.get('q') ?? '';
   f.loop = p.get('boucle') === '1';
+  f.variants = p.get('variantes') === '1';
   f.commune = list('commune');
   for (const key of FACET_KEYS) {
     const valid = new Set(FACETS.find((x) => x.key === key)!.options.map((o) => o.id));

@@ -34,6 +34,14 @@ export default function FilterPanel(props: FilterPanelProps) {
           >
             Boucle uniquement
           </button>
+          <button
+            type="button"
+            class="chip"
+            aria-pressed={pressed(props.state.variants)}
+            onClick={() => props.onChange({ ...props.state, variants: !props.state.variants })}
+          >
+            Avec variantes
+          </button>
         </div>
       </fieldset>
 

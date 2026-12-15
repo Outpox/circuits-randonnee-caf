@@ -75,7 +75,7 @@ Outputs:
    heritage notes, variants.
 3. Info (not built yet): waymarks, contact, credits (IGN attribution), FFRando scale.
 
-Filters (client side, state in URL query): distance range, D+ range, duration, loop,
+Filters (client side, state in URL query): distance range, D+ range, duration, loop, with variants,
 commune, text search. Effort / technicité / risque come back with the ratings. Tags: not yet.
 
 ## Map
