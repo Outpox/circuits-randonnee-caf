@@ -37,8 +37,10 @@ export function profileScale(profile: ProfilePoint[]): ProfileScale {
   const xMax = profile[profile.length - 1][0];
   const xStep = niceStep(xMax, 6, X_STEPS);
   const xTicks: number[] = [];
-  // No tick in the last 8 %: its label would hit the one before it.
-  for (let k = 0; k * xStep <= xMax * 0.92; k++) xTicks.push(Math.round(k * xStep * 10) / 10);
+  // Round ticks, then the total distance at the right end. A round tick too near
+  // the end (the last 25 %) is left out: on a phone its label would hit the total.
+  for (let k = 0; k * xStep <= xMax * 0.75; k++) xTicks.push(Math.round(k * xStep * 10) / 10);
+  xTicks.push(Math.round(xMax * 10) / 10);
   return { yMin, yMax, yTicks, xMax, xTicks };
 }
 

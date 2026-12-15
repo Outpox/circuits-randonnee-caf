@@ -11,8 +11,13 @@ describe('profileScale', () => {
     const s = profileScale(make(12.7, [267, 300, 422, 350, 267]));
     expect(s.yTicks).toEqual([250, 300, 350, 400, 450]);
     expect([s.yMin, s.yMax]).toEqual([250, 450]);
-    expect(s.xTicks).toEqual([0, 2.5, 5, 7.5, 10]); // 12.5 is in the last 8 %: no label there
+    expect(s.xTicks).toEqual([0, 2.5, 5, 7.5, 12.7]); // ends with the total; 10 is too near it
     expect(s.xMax).toBe(12.7);
+  });
+
+  it('ends the distance axis with the total, and drops a round tick too near it', () => {
+    expect(profileScale(make(10.7, [200, 300])).xTicks).toEqual([0, 2, 4, 6, 8, 10.7]);
+    expect(profileScale(make(10, [200, 300])).xTicks).toEqual([0, 2, 4, 6, 10]);
   });
 
   it('shows at least 100 m of elevation, so a flat route looks flat', () => {

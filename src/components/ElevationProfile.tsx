@@ -124,7 +124,10 @@ export default function ElevationProfile(props: ElevationProfileProps) {
         <div class="profile-x" aria-hidden="true">
           <For each={scale().xTicks}>
             {(km, i) => (
-              <span style={{ left: `${(km / scale().xMax) * 100}%` }} data-align={km === 0 ? 'start' : 'middle'}>
+              <span
+                style={{ left: `${(km / scale().xMax) * 100}%` }}
+                data-align={km === 0 ? 'start' : i() === scale().xTicks.length - 1 ? 'end' : 'middle'}
+              >
                 {fmtKmTick(km, i() === scale().xTicks.length - 1)}
               </span>
             )}
