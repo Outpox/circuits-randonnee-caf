@@ -406,6 +406,11 @@ h1, h2 { line-height: 1.2; }
   overscroll-behavior-x: contain;
 }
 .carousel-track::-webkit-scrollbar { display: none; }
+/* No touch screen: a trackpad or wheel scroll of the page must not change the photo.
+   The arrows, the dots and a mouse drag still move the row (from code). */
+@media not (any-pointer: coarse) {
+  .carousel-track { overflow-x: hidden; }
+}
 .carousel-slide {
   position: relative;
   flex: 0 0 100%;
