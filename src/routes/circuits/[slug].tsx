@@ -54,7 +54,7 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     if (cameFromHome()) history.back();
-    else navigate('/');
+    else navigate(paths()); // with the base: navigate never adds it to a path that starts with "/"
   };
 
   return (

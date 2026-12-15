@@ -9,7 +9,7 @@ import { activeCount, applyFilters, emptyFilters, fromQuery, optionCounts, toQue
 import { routes, site } from '../lib/routes';
 import { markLeftHome } from '../lib/nav';
 import { FOOTER_TEXT } from '../lib/copy';
-import { asset, srcset } from '../router';
+import { asset, paths, srcset } from '../router';
 
 /** Width from which filters, list and map show side by side (keep in step with App.css). */
 const WIDE = '(min-width: 64rem)';
@@ -78,7 +78,8 @@ export default function Home() {
   );
 
   const reset = () => setFilters({ ...emptyFilters(), q: filters().q });
-  const open = (slug: string) => navigate(`/circuits/${slug}`);
+  // paths() adds the base ("/circuits-randonnee-caf" on GitHub Pages): navigate never adds it to a path that starts with "/".
+  const open = (slug: string) => navigate(paths.circuits(slug)());
 
   const scrollToMap = () => {
     const top = layout.getBoundingClientRect().top + window.scrollY - toolbar.offsetHeight;
