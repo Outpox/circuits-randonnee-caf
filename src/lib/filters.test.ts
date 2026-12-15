@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { activeCount, allowedErrors, applyFilters, editDistance, emptyFilters, FACETS, fromQuery, normalize, optionCounts, toggle, toQuery } from './filters';
+import { vi } from 'vitest';
+import { activeCount, allowedErrors, applyFilters, editDistance, emptyFilters, FACETS, facetsFor, fromQuery, normalize, optionCounts, toggle, toQuery } from './filters';
 import type { RouteSummary } from './types';
+
+// These tests cover the rating facets too: show them, whatever the site setting.
+vi.mock('./features', () => ({ SHOW_FFRANDO: true }));
 
 const route = (over: Partial<RouteSummary>): RouteSummary => ({
   slug: 'x', title: 'X', summary: '', commune: 'Nancy', duration: 120, loop: true,
@@ -50,6 +54,13 @@ describe('applyFilters', () => {
   it('filters loops and communes', () => {
     expect(slugs(applyFilters(ALL, { ...emptyFilters(), loop: true }))).toEqual(['a', 'b']);
     expect(slugs(applyFilters(ALL, { ...emptyFilters(), commune: ['Chaligny', 'Chavigny'] }))).toEqual(['b', 'c']);
+  });
+});
+
+describe('facetsFor', () => {
+  it('leaves out the three rating facets when the ratings are hidden', () => {
+    expect(facetsFor(false).map((f) => f.key)).toEqual(['km', 'dplus', 'duree']);
+    expect(facetsFor(true).map((f) => f.key)).toEqual(['km', 'dplus', 'duree', 'effort', 'tech', 'risque']);
   });
 });
 

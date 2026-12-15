@@ -7,6 +7,7 @@ import Icon from '../../components/Icon';
 import DownloadLink from '../../components/DownloadLink';
 import ElevationProfile from '../../components/ElevationProfile';
 import Ffrando from '../../components/Ffrando';
+import { SHOW_FFRANDO } from '../../lib/features';
 import PathChoice from '../../components/PathChoice';
 import RouteMap from '../../components/RouteMap';
 import { formatDuration, formatKm, formatMeters } from '../../lib/format';
@@ -87,7 +88,9 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
               <div><dt>Altitude</dt><dd>{selected().minEle}–{selected().maxEle} m</dd></div>
               <div><dt>Boucle</dt><dd>{r().loop ? 'Oui' : 'Non'}</dd></div>
             </dl>
-            <Ffrando rating={r().ffrando} />
+            <Show when={SHOW_FFRANDO}>
+              <Ffrando rating={r().ffrando} />
+            </Show>
             <p class="start"><strong>Départ :</strong> {r().start.label}</p>
           </section>
 

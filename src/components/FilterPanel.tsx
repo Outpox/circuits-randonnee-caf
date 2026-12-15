@@ -1,4 +1,5 @@
 import { For, Show } from 'solid-js';
+import { SHOW_FFRANDO } from '../lib/features';
 import { FACETS, toggle, type FilterState } from '../lib/filters';
 import { LEVEL_COLORS } from '../lib/format';
 
@@ -82,7 +83,9 @@ export default function FilterPanel(props: FilterPanelProps) {
         </fieldset>
       </Show>
 
-      <p class="filter-note">Cotation FFRandonnée de 1 (facile) à 5 (très difficile).</p>
+      <Show when={SHOW_FFRANDO}>
+        <p class="filter-note">Cotation FFRandonnée de 1 (facile) à 5 (très difficile).</p>
+      </Show>
 
       <div class="filter-actions">
         <button type="button" class="btn-ghost" onClick={() => props.onReset()}>

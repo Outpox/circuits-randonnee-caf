@@ -16,6 +16,7 @@ import { GAIN_THRESHOLD, officialFigures, scaleProfile } from './lib/figures.ts'
 import { ElevationCache, IGN_GAIN_THRESHOLD } from './lib/elevation.ts';
 import { computeStats, elevationProfile, parseGpx, round, simplify, stripTimes, type TrackPoint, type TrackStats } from './lib/gpx.ts';
 import { processPhoto } from './lib/photos.ts';
+import { SHOW_FFRANDO } from '../src/lib/features.ts';
 import type { Download, Photo, ProfilePoint, RouteDetail, RouteSummary, VariantDetail } from '../src/lib/types.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -224,7 +225,8 @@ async function main() {
       const r = await buildRoute(slug);
       built.push(r);
       for (const w of r.warnings) warnings.push(`${slug}: ${w}`);
-      if (!r.summary.ffrando) warnings.push(`${slug}: no FFRando rating (ffrando: effort/technicite/risque)`);
+      if (!SHOW_FFRANDO) { /* ratings hidden: no warning */ }
+      else if (!r.summary.ffrando) warnings.push(`${slug}: no FFRando rating (ffrando: effort/technicite/risque)`);
       else if (r.summary.ffrando.placeholder) warnings.push(`${slug}: FFRando rating is a placeholder (remove "placeholder: true" once real)`);
       if (!r.summary.cover) warnings.push(`${slug}: no photo (add photos/cover.jpg)`);
     } catch (e) {

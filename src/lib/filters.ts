@@ -1,3 +1,4 @@
+import { SHOW_FFRANDO } from './features';
 import type { Level, RouteSummary } from './types';
 
 /**
@@ -31,14 +32,21 @@ const ranges = (unit: string, edges: number[], get: (r: RouteSummary) => number,
 const levels = (get: (r: RouteSummary) => Level | undefined): FacetOption[] =>
   ([1, 2, 3, 4, 5] as Level[]).map((l) => ({ id: String(l), label: String(l), level: l, test: (r) => get(r) === l }));
 
-export const FACETS: Facet[] = [
+/** The facets; the three rating facets only with `ratings` (see SHOW_FFRANDO). */
+export const facetsFor = (ratings: boolean): Facet[] => [
   { key: 'km', label: 'Distance', options: ranges('km', [0, 8, 12, 16, Infinity], (r) => r.distanceKm) },
   { key: 'dplus', label: 'Dénivelé positif', options: ranges('m', [0, 200, 400, 700, Infinity], (r) => r.gain) },
   { key: 'duree', label: 'Durée', options: ranges('h', [0, 120, 180, 240, Infinity], (r) => r.duration, (m) => String(m / 60)) },
-  { key: 'effort', label: 'Effort', options: levels((r) => r.ffrando?.effort) },
-  { key: 'tech', label: 'Technicité', options: levels((r) => r.ffrando?.technicite) },
-  { key: 'risque', label: 'Risque', options: levels((r) => r.ffrando?.risque) },
+  ...(ratings
+    ? [
+        { key: 'effort', label: 'Effort', options: levels((r) => r.ffrando?.effort) },
+        { key: 'tech', label: 'Technicité', options: levels((r) => r.ffrando?.technicite) },
+        { key: 'risque', label: 'Risque', options: levels((r) => r.ffrando?.risque) },
+      ]
+    : []),
 ];
+
+export const FACETS: Facet[] = facetsFor(SHOW_FFRANDO);
 
 export interface FilterState {
   q: string;

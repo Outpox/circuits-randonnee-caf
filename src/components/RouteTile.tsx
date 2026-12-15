@@ -4,6 +4,7 @@ import type { RouteSummary } from '../lib/types';
 import { asset, paths, srcset } from '../router';
 import Icon from './Icon';
 import Ffrando from './Ffrando';
+import { SHOW_FFRANDO } from '../lib/features';
 
 /**
  * Hover links the card and its trace on the map. Only a real mouse counts:
@@ -54,7 +55,9 @@ export default function RouteTile(props: {
             <div><dt>D+</dt><dd><Icon name="ascent" />{formatMeters(props.route.gain)}</dd></div>
             <div><dt>Durée</dt><dd><Icon name="clock" />{formatDuration(props.route.duration)}</dd></div>
           </dl>
-          <Ffrando rating={props.route.ffrando} compact />
+          <Show when={SHOW_FFRANDO}>
+            <Ffrando rating={props.route.ffrando} compact />
+          </Show>
           <Show when={props.route.variants.length > 0}>
             <p class="tile-variants">
               + {props.route.variants.length} variante{props.route.variants.length > 1 ? 's' : ''}

@@ -139,6 +139,10 @@ trace; `technicite` and `risque` follow the FFRandonnée guide. Add
 `placeholder: true` to the `ffrando` block while the values are not final: the site
 then shows them with the note "provisoire".
 
+The ratings are hidden for now (`SHOW_FFRANDO = false` in `src/lib/features.ts`): the
+site shows no badges and no rating filters, and the build gives no rating warnings.
+The `ffrando` values stay in the front matter. Set it to `true` to show them again.
+
 `pnpm content` checks every route and stops on an error (for example a missing
 field or a bad duration). It prints a warning for a route without a rating, with a placeholder rating, or
 without a photo.
