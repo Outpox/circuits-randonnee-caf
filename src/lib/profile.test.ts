@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nearestByKm, nearestByPosition, niceStep, profilePaths, profileScale, toPercent } from './profile';
+import { nearestByKm, nearestByPosition, niceStep, profilePaths, profileScale, stepsOnProfile, toPercent } from './profile';
 import type { ProfilePoint } from './types';
 
 /** A profile of n points at equal distance up to `km`, with the given elevations repeated. */
@@ -61,5 +61,33 @@ describe('nearest point', () => {
 
   it('by map position', () => {
     expect(nearestByPosition(p, 6.0071, 48.0069)).toBe(7);
+  });
+});
+
+describe('stepsOnProfile', () => {
+  // A loop along a line of longitude: out north, back south to the start. About 111 m per 0.001°.
+  const lat = [0, 0.001, 0.002, 0.003, 0.004, 0.003, 0.002, 0.001, 0];
+  const loop: ProfilePoint[] = lat.map((y, i) => [i / 10, 200, 6, 48 + y]);
+  const step = (n: number, y: number) => ({ n, lat: 48 + y, lon: 6 });
+
+  it('takes the first pass of each step, in order', () => {
+    // Step 1 is the start and also the end; step 2 is passed going out and coming back.
+    expect(stepsOnProfile(loop, [step(1, 0), step(2, 0.002), step(3, 0.004)])).toEqual([
+      { n: 1, i: 0 },
+      { n: 2, i: 2 },
+      { n: 3, i: 4 },
+    ]);
+  });
+
+  it('takes the way back for a step after the far point', () => {
+    expect(stepsOnProfile(loop, [step(1, 0), step(2, 0.004), step(3, 0.001)])).toEqual([
+      { n: 1, i: 0 },
+      { n: 2, i: 4 },
+      { n: 3, i: 7 },
+    ]);
+  });
+
+  it('leaves out a step that the path never passes', () => {
+    expect(stepsOnProfile(loop, [step(1, 0), { n: 2, lat: 48.002, lon: 6.01 }, step(3, 0.004)]).map((s) => s.n)).toEqual([1, 3]);
   });
 });

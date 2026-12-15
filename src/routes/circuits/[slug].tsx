@@ -13,6 +13,7 @@ import RouteMap from '../../components/RouteMap';
 import { formatDuration, formatKm, formatMeters } from '../../lib/format';
 import { cameFromHome } from '../../lib/nav';
 import { findPath, MAIN_PATH, routePaths } from '../../lib/paths';
+import { stepsOnProfile } from '../../lib/profile';
 import { getRouteDetail } from '../../lib/routes';
 import { paths } from '../../router';
 
@@ -125,7 +126,12 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
             onStep={showStep}
           />
           <Show when={selected().profile.length > 1}>
-            <ElevationProfile profile={selected().profile} index={cursor()} onIndex={setCursor} />
+            <ElevationProfile
+              profile={selected().profile}
+              index={cursor()}
+              onIndex={setCursor}
+              steps={stepsOnProfile(selected().profile, r().steps)}
+            />
           </Show>
 
           <section class="downloads" aria-label="Téléchargements">

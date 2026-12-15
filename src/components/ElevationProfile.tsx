@@ -8,6 +8,8 @@ export interface ElevationProfileProps {
   /** Index of the point to show (also on the map), or null. */
   index: number | null;
   onIndex: (index: number | null) => void;
+  /** Guide steps on this profile: step number and profile index (see stepsOnProfile). */
+  steps?: { n: number; i: number }[];
 }
 
 /** Distance tick: French decimal comma; the unit only on the total, to keep the labels short. */
@@ -102,6 +104,17 @@ export default function ElevationProfile(props: ElevationProfileProps) {
             <path class="profile-area" d={paths().area} />
             <path class="profile-line" d={paths().line} />
           </svg>
+
+          <For each={props.steps ?? []}>
+            {(s) => {
+              const pos = () => toPercent(props.profile[s.i], scale());
+              return (
+                <span class="profile-step" style={{ left: `${pos().x}%`, top: `${pos().y}%` }} aria-hidden="true">
+                  {s.n}
+                </span>
+              );
+            }}
+          </For>
 
           <Show when={point()}>
             {(p) => {

@@ -84,7 +84,7 @@ Leaflet. IGN Géoplateforme tiles: Plan IGN v2 + orthophotos (no key), relief ov
 SCAN 25 style map ("Carte IGN (topo)"): IGN's shared key `ign_scan_ws`, accepted for the association. A club key can replace it later.
 The layer choice is kept across maps (localStorage). Each map has full-screen, locate and reset-view buttons.
 The route map shows the walking direction with arrows along the selected path (the order of the GPX points, checked against the guide steps). The layers menu has a "Sens de parcours" switch, on by default; the choice is kept. On out-and-back sections, one double arrow shows both ways.
-The guide's steps (numbered waypoints of the GPX) show as numbered circles (layer "Étapes"), linked both ways with the numbered steps of the itinerary text.
+The guide's steps (numbered waypoints of the GPX) show as numbered circles (layer "Étapes"), linked both ways with the numbered steps of the itinerary text, and on the elevation profile (where the selected path passes within 150 m of them).
 
 ## Phases
 

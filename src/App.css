@@ -680,6 +680,18 @@ html.has-map-fs { overflow: hidden; }
   box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
   pointer-events: none;
 }
+/* Guide steps on the curve: the same numbered circles as on the map, smaller. */
+.profile-step {
+  position: absolute;
+  display: grid; place-items: center;
+  width: 1.15rem; height: 1.15rem;
+  translate: -50% -50%;
+  border: 2px solid var(--accent); border-radius: 50%;
+  background: #fff; color: var(--accent);
+  font-size: 0.65rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+  pointer-events: none;
+}
 .profile-tip {
   position: absolute;
   top: -0.35rem;
@@ -824,7 +836,8 @@ html.has-map-fs { overflow: hidden; }
   width: 1.6rem; height: 1.6rem; padding: 0;
   border: 2px solid var(--accent); border-radius: 50%;
   background: var(--card); color: var(--accent);
-  font: 700 0.8rem/1 inherit;
+  font-family: inherit; font-size: 0.8rem; font-weight: 700; line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 button.step-num { cursor: pointer; }
 button.step-num:hover, button.step-num:focus-visible { background: var(--accent); color: var(--accent-ink); }

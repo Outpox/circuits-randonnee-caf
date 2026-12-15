@@ -82,3 +82,30 @@ export function nearestByPosition(profile: ProfilePoint[], lon: number, lat: num
   });
   return best;
 }
+
+/**
+ * Where the guide's steps fall on a profile: for each step, in number order,
+ * the first pass of the path within `maxM` metres, from the previous step on.
+ * The first pass, not the nearest point: on a loop the start is also the end,
+ * and a path can use the same way twice. A step that the path never passes
+ * (a step of another variant) is left out.
+ */
+export function stepsOnProfile(profile: ProfilePoint[], steps: { n: number; lat: number; lon: number }[], maxM = 150): { n: number; i: number }[] {
+  const out: { n: number; i: number }[] = [];
+  let from = 0;
+  for (const s of steps) {
+    const k = Math.cos((s.lat * Math.PI) / 180);
+    const dist = (p: ProfilePoint) => Math.hypot((p[2] - s.lon) * k, p[3] - s.lat) * 111_320;
+    let best = -1;
+    for (let i = from; i < profile.length; i++) {
+      const d = dist(profile[i]);
+      if (d <= maxM) {
+        if (best < 0 || d < dist(profile[best])) best = i;
+      } else if (best >= 0) break; // end of the first pass
+    }
+    if (best < 0) continue;
+    out.push({ n: s.n, i: best });
+    from = best;
+  }
+  return out;
+}
