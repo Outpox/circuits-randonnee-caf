@@ -1,15 +1,17 @@
 import { Title } from '@solidjs/meta';
 import { useNavigate, type RouteDefinition, type RouteProps } from '@solidjs/router';
 import { httpStatus } from '@solidjs/web';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, onSettled, Show } from 'solid-js';
 import Carousel from '../../components/Carousel';
 import Icon from '../../components/Icon';
 import DownloadLink from '../../components/DownloadLink';
 import ElevationProfile from '../../components/ElevationProfile';
 import Ffrando from '../../components/Ffrando';
+import PathChoice from '../../components/PathChoice';
 import RouteMap from '../../components/RouteMap';
 import { formatDuration, formatKm, formatMeters } from '../../lib/format';
 import { cameFromHome } from '../../lib/nav';
+import { findPath, MAIN_PATH, routePaths } from '../../lib/paths';
 import { getRouteDetail } from '../../lib/routes';
 import { paths } from '../../router';
 
@@ -20,8 +22,32 @@ export const route = {
 export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
   const route = createMemo(() => getRouteDetail(props.params.slug));
   const navigate = useNavigate();
-  // Point shared by the map and the elevation profile (index in route.profile).
+  // Main route and variants; one is shown at a time (map, profile, figures).
+  const routeList = createMemo(() => {
+    const r = route();
+    return r ? routePaths(r) : [];
+  });
+  const [selectedId, setSelectedId] = createSignal(MAIN_PATH);
+  const selected = createMemo(() => findPath(routeList(), selectedId()));
+  // Point shared by the map and the elevation profile (index in the selected path's profile).
   const [cursor, setCursor] = createSignal<number | null>(null);
+  const select = (id: string) => {
+    setSelectedId(id);
+    setCursor(null);
+    // The link keeps the choice: ?variante=<id> (nothing for the main route).
+    const url = new URL(location.href);
+    if (id) url.searchParams.set('variante', id);
+    else url.searchParams.delete('variante');
+    history.replaceState(history.state, '', url);
+  };
+  // The prerendered page shows the main route; a link with ?variante=<id> switches after hydration.
+  onSettled(() => {
+    const id = new URLSearchParams(location.search).get('variante');
+    if (id) setSelectedId(findPath(routeList(), id).id);
+  });
+  const showMap = () => {
+    document.querySelector('.path-choice, .route-map-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   // Back in history keeps the home page as the visitor left it; after a direct visit, open the home page.
   const back = (e: MouseEvent) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -52,20 +78,25 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
 
           <section class="facts" aria-label="Chiffres clés">
             <dl class="stats stats-large">
-              <div><dt>Distance</dt><dd>{formatKm(r().distanceKm)}</dd></div>
-              <div><dt>Durée</dt><dd>{formatDuration(r().duration)}</dd></div>
-              <div><dt>Dénivelé positif</dt><dd>{formatMeters(r().gain)}</dd></div>
-              <div><dt>Dénivelé négatif</dt><dd>{formatMeters(r().loss)}</dd></div>
-              <div><dt>Altitude</dt><dd>{r().minEle}–{r().maxEle} m</dd></div>
+              <div><dt>Distance</dt><dd>{formatKm(selected().distanceKm)}</dd></div>
+              <Show when={selected().duration}>
+                {(d) => <div><dt>Durée</dt><dd>{formatDuration(d())}</dd></div>}
+              </Show>
+              <div><dt>Dénivelé positif</dt><dd>{formatMeters(selected().gain)}</dd></div>
+              <div><dt>Dénivelé négatif</dt><dd>{formatMeters(selected().loss)}</dd></div>
+              <div><dt>Altitude</dt><dd>{selected().minEle}–{selected().maxEle} m</dd></div>
               <div><dt>Boucle</dt><dd>{r().loop ? 'Oui' : 'Non'}</dd></div>
             </dl>
             <Ffrando rating={r().ffrando} />
             <p class="start"><strong>Départ :</strong> {r().start.label}</p>
           </section>
 
-          <RouteMap route={r()} cursor={cursor()} onCursor={setCursor} />
-          <Show when={r().profile.length > 1}>
-            <ElevationProfile profile={r().profile} index={cursor()} onIndex={setCursor} />
+          <Show when={routeList().length > 1}>
+            <PathChoice paths={routeList()} selected={selected().id} onSelect={select} />
+          </Show>
+          <RouteMap route={r()} paths={routeList()} selected={selected().id} onSelect={select} cursor={cursor()} onCursor={setCursor} />
+          <Show when={selected().profile.length > 1}>
+            <ElevationProfile profile={selected().profile} index={cursor()} onIndex={setCursor} />
           </Show>
 
           <section class="downloads" aria-label="Téléchargements">
@@ -98,7 +129,21 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
                         </p>
                       </Show>
                       <Show when={v.download} fallback={<p class="variant-missing">Trace GPX à venir</p>}>
-                        {(d) => <DownloadLink download={d()} class="btn-ghost" />}
+                        {(d) => (
+                          <div class="variant-actions">
+                            <button
+                              type="button"
+                              class="btn-ghost"
+                              onClick={() => {
+                                select(v.id);
+                                showMap();
+                              }}
+                            >
+                              Voir sur la carte
+                            </button>
+                            <DownloadLink download={d()} class="btn-ghost" />
+                          </div>
+                        )}
                       </Show>
                     </li>
                   )}

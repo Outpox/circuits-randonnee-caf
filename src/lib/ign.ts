@@ -31,6 +31,8 @@ export const LINE = { color: GREEN, weight: 5, opacity: 0.9 };
 export const LINE_HI = { color: ORANGE, weight: 7, opacity: 1 };
 export const VARIANT = { color: GREEN, weight: 4, opacity: 0.85, dashArray: '8 8' };
 export const VARIANT_HI = { color: ORANGE, weight: 5, opacity: 1, dashArray: '8 8' };
+/** Route page: a path that is not selected (the main route or a variant). Grey: it stays visible on all base maps, also the topo one. */
+export const OTHER_PATH = { color: '#5b6670', weight: 4, opacity: 0.9, dashArray: '6 8', lineCap: 'butt' as const };
 /** Invisible wide line over a trace: a finger does not have to hit the thin visible line. */
 export const HIT = { color: '#000', weight: 24, opacity: 0, lineCap: 'round', lineJoin: 'round' } as const;
 

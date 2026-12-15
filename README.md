@@ -97,6 +97,7 @@ variants:                      # optional, alternative ways
   - id: haut-de-la-taye        # trace file: variante-haut-de-la-taye.gpx
     title: Variante par le Haut de la Taye
     summary: Retour direct à Chaligny par le sentier du Haut de la Taye.
+    duration: 3h00             # optional, only if the guide gives it
     distance_km: 10.7          # shown only while the GPX is missing
     gain: 255
 ---
@@ -107,9 +108,14 @@ The build computes distance, elevation gain and loss, lowest and highest point,
 the elevation profile and the map lines from `trace.gpx`. The public GPX copy has
 its timestamps removed.
 
-Variants: with `variante-<id>.gpx`, the figures come from the GPX, the page offers
-the GPX, and the overview map shows a dashed line. Without the file, the page shows
-the text, the figures from the front matter and "Trace GPX à venir".
+Variants: a route can have any number. Each `variante-<id>.gpx` is a full route of
+its own, from the start to the end (not only the part that differs). With the file,
+the route page shows a "Parcours" choice above the map: the selected path is solid
+green on the map, the others dashed grey (a click on one selects it), and the
+figures and the elevation profile follow the choice. The link keeps it
+(`?variante=<id>`). The overview map shows the variants as dashed lines. Without the
+file, the page shows the text, the figures from the front matter and
+"Trace GPX à venir".
 
 Photos: the build makes WebP copies 480, 960 and 1600 px wide (never wider than
 the original), and the page lets the browser pick one. The copies are kept in

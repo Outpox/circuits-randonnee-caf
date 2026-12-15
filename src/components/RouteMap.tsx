@@ -1,7 +1,8 @@
 import 'leaflet/dist/leaflet.css';
 import type * as Leaflet from 'leaflet';
 import { createEffect, createSignal, onSettled, Show } from 'solid-js';
-import { addFullscreenControl, addResetViewControl, createIgnMap, GREEN, HIT, LINE, ORANGE, toLatLng, VARIANT, type FullscreenEvent } from '../lib/ign';
+import { addFullscreenControl, addResetViewControl, createIgnMap, GREEN, HIT, LINE, ORANGE, OTHER_PATH, toLatLng, type FullscreenEvent } from '../lib/ign';
+import { findPath, type RoutePath } from '../lib/paths';
 import { nearestByPosition } from '../lib/profile';
 import type { RouteDetail } from '../lib/types';
 
@@ -14,29 +15,65 @@ import type { RouteDetail } from '../lib/types';
  * the map, and a tap outside the map stops that again. Pinch zoom (two
  * fingers) works at all times.
  *
- * Link with the elevation profile: an orange point shows the profile point
- * `cursor`; the mouse along the trace (or a tap on it) gives the nearest
- * profile point to `onCursor`.
+ * Paths (src/lib/paths.ts): the selected one is drawn solid green, the
+ * others dashed grey under it (where they share the way, only the green line
+ * shows). The mouse on a grey path shows its name; a click selects it.
+ *
+ * Link with the elevation profile of the selected path: an orange point shows
+ * the profile point `cursor`; the mouse along the path (or a tap on it) gives
+ * the nearest profile point to `onCursor`.
  */
 export interface RouteMapProps {
   route: RouteDetail;
-  /** Index of the profile point to show, or null. */
+  paths: RoutePath[];
+  /** Id of the selected path ("" for the main route). */
+  selected: string;
+  onSelect: (id: string) => void;
+  /** Index of the profile point to show (in the selected path's profile), or null. */
   cursor: number | null;
   onCursor: (index: number | null) => void;
+}
+
+interface Drawn {
+  map: Leaflet.Map;
+  dot: Leaflet.CircleMarker;
+  start: Leaflet.CircleMarker;
+  layers: Map<string, { line: Leaflet.Polyline; hit: Leaflet.Polyline; title: string }>;
 }
 
 export default function RouteMap(props: RouteMapProps) {
   let el!: HTMLDivElement;
   const [locked, setLocked] = createSignal(false);
-  const [marker, setMarker] = createSignal<{ map: Leaflet.Map; dot: Leaflet.CircleMarker } | null>(null);
+  const [drawn, setDrawn] = createSignal<Drawn | null>(null);
+  const selectedPath = () => findPath(props.paths, props.selected);
 
   // The orange point follows the profile.
   createEffect(
-    () => ({ m: marker(), p: props.cursor == null ? null : props.route.profile[props.cursor] }),
-    ({ m, p }) => {
-      if (!m) return;
-      if (p) m.dot.setLatLng([p[3], p[2]]).addTo(m.map);
-      else m.dot.remove();
+    () => ({ d: drawn(), p: props.cursor == null ? null : selectedPath().profile[props.cursor] }),
+    ({ d, p }) => {
+      if (!d) return;
+      if (p) d.dot.setLatLng([p[3], p[2]]).addTo(d.map);
+      else d.dot.remove();
+    },
+  );
+
+  // Selected path: green on top. The others: grey and dashed, with their name on hover.
+  createEffect(
+    () => ({ d: drawn(), id: selectedPath().id }),
+    ({ d, id }) => {
+      if (!d) return;
+      for (const [pid, { line, hit, title }] of d.layers) {
+        const on = pid === id;
+        line.setStyle(on ? { ...LINE, weight: 5, dashArray: undefined, lineCap: 'round' } : OTHER_PATH);
+        hit.remove();
+        hit.unbindTooltip();
+        if (!on) hit.bindTooltip(`${title} (cliquer pour l'afficher)`, { sticky: true });
+      }
+      // The hit line of the selected path goes on top: where paths share the way, the mouse follows the selected one.
+      for (const [pid, { hit }] of d.layers) if (pid !== id) hit.addTo(d.map);
+      d.layers.get(id)?.hit.addTo(d.map);
+      d.layers.get(id)?.line.bringToFront();
+      d.start.bringToFront();
     },
   );
 
@@ -74,34 +111,33 @@ export default function RouteMap(props: RouteMapProps) {
       }
 
       const bounds = L.latLngBounds([]);
-      for (const v of r.variants) {
-        if (!v.line) continue;
-        const line = L.polyline(toLatLng(v.line), { ...VARIANT }).addTo(map);
-        line.bindTooltip(v.title, { sticky: true });
+      const layers: Drawn['layers'] = new Map();
+      for (const p of props.paths) {
+        const line = L.polyline(toLatLng(p.track), { ...OTHER_PATH, interactive: false }).addTo(map);
+        const hit = L.polyline(toLatLng(p.track), { ...HIT, pane: 'hits' });
         bounds.extend(line.getBounds());
+        // Leaflet events, not Solid ones: props are read at the moment of the event, which is what we want.
+        // oxlint-disable-next-line solid/reactivity
+        const isSelected = () => p.id === selectedPath().id;
+        // oxlint-disable-next-line solid/reactivity
+        const toProfile = (e: Leaflet.LeafletMouseEvent) => props.onCursor(nearestByPosition(p.profile, e.latlng.lng, e.latlng.lat));
+        // oxlint-disable-next-line solid/reactivity
+        hit.on('mousemove', (e) => isSelected() && toProfile(e));
+        // oxlint-disable-next-line solid/reactivity
+        hit.on('click', (e) => (isSelected() ? toProfile(e) : props.onSelect(p.id)));
+        // oxlint-disable-next-line solid/reactivity
+        hit.on('mouseout', () => isSelected() && props.onCursor(null));
+        layers.set(p.id, { line, hit, title: p.title });
       }
-      const track = L.polyline(toLatLng(r.track), { ...LINE, weight: 5 }).addTo(map);
-      bounds.extend(track.getBounds());
-      L.circleMarker([r.start.lat, r.start.lon], { radius: 9, color: '#fff', weight: 3, fillColor: GREEN, fillOpacity: 1 })
+      const start = L.circleMarker([r.start.lat, r.start.lon], { radius: 9, color: '#fff', weight: 3, fillColor: GREEN, fillOpacity: 1 })
         .bindTooltip(`Départ : ${r.start.label}`)
         .addTo(map);
       const fit = () => map!.fitBounds(bounds, { padding: [20, 20], maxZoom: 16 });
       fit();
       addResetViewControl(L, map, fit);
 
-      // Trace -> profile: a wide invisible line over the trace catches the mouse and the taps.
-      if (r.profile.length > 1) {
-        const hit = L.polyline(toLatLng(r.track), { ...HIT, pane: 'hits' }).addTo(map);
-        // Leaflet event, not a Solid one: props are read at the moment of the event, which is what we want.
-        // oxlint-disable-next-line solid/reactivity
-        const toProfile = (e: Leaflet.LeafletMouseEvent) => props.onCursor(nearestByPosition(r.profile, e.latlng.lng, e.latlng.lat));
-        hit.on('mousemove', toProfile);
-        hit.on('click', toProfile);
-        // oxlint-disable-next-line solid/reactivity
-        hit.on('mouseout', () => props.onCursor(null));
-      }
       const dot = L.circleMarker([0, 0], { radius: 7, color: '#fff', weight: 3, fillColor: ORANGE, fillOpacity: 1, interactive: false });
-      setMarker({ map, dot });
+      setDrawn({ map, dot, start, layers });
     });
 
     return () => {

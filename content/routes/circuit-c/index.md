@@ -17,8 +17,8 @@ variants:
   - id: haut-de-la-taye
     title: Variante par le Haut de la Taye
     summary: Retour direct à Chaligny par le sentier du Haut de la Taye (étape 7, balisage « Chaligny »).
-    distance_km: 10.7  # en attendant le GPX
-    gain: 255
+    # Trace : variante-haut-de-la-taye.gpx. Distance et dénivelé viennent du GPX.
+    # Durée : à ajouter (duration: 3h00) si le topoguide la donne.
 ---
 
 ## Itinéraire

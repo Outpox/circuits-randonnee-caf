@@ -25,6 +25,8 @@ export interface VariantFrontMatter {
   /** Used only while the GPX is missing: the GPX values win once it exists. */
   distanceKm?: number;
   gain?: number;
+  /** Walking time in minutes, if the guide gives one (no estimate). */
+  duration?: number;
 }
 
 function captions(v: unknown): Record<string, string> {
@@ -60,6 +62,7 @@ function variants(v: unknown): VariantFrontMatter[] {
       summary: (d.summary as string).trim(),
       distanceKm: d.distance_km as number | undefined,
       gain: d.gain as number | undefined,
+      duration: d.duration == null ? undefined : parseDuration(d.duration),
     };
   });
 }

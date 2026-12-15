@@ -91,7 +91,21 @@ async function buildRoute(slug: string): Promise<Built> {
     const file = join(dir, `variante-${v.id}.gpx`);
     if (!existsSync(file)) {
       warnings.push(`variant "${v.id}": variante-${v.id}.gpx is missing (page shows "GPX à venir")`);
-      return { id: v.id, title: v.title, summary: v.summary, line: null, distanceKm: v.distanceKm ?? null, gain: v.gain ?? null, download: null };
+      return {
+        id: v.id,
+        title: v.title,
+        summary: v.summary,
+        line: null,
+        distanceKm: v.distanceKm ?? null,
+        gain: v.gain ?? null,
+        loss: null,
+        minEle: null,
+        maxEle: null,
+        duration: v.duration ?? null,
+        track: null,
+        profile: null,
+        download: null,
+      };
     }
     const xml = readFileSync(file, 'utf8');
     const pts = parseGpx(xml).points;
@@ -106,6 +120,12 @@ async function buildRoute(slug: string): Promise<Built> {
       line: simplify(pts, OVERVIEW_TOLERANCE),
       distanceKm: round(st.distance / 1000, 1),
       gain: st.gain,
+      loss: st.loss,
+      minEle: st.minEle,
+      maxEle: st.maxEle,
+      duration: v.duration ?? null,
+      track: simplify(pts, DETAIL_TOLERANCE),
+      profile: elevationProfile(pts),
       download: { kind: 'gpx', label: `GPX ${v.title}`, href: `${base}/${name}`, bytes: Buffer.byteLength(pub) },
     };
   });

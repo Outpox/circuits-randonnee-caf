@@ -37,11 +37,23 @@ export interface VariantSummary {
   line: LonLat[] | null;
 }
 
+/**
+ * A variant is a full route of its own (its GPX goes from the start to the
+ * end), which shares part of its way with the main route.
+ */
 export interface VariantDetail extends VariantSummary {
   summary: string;
   distanceKm: number | null;
   gain: number | null;
-  /** Null while the GPX is missing. */
+  /** The fields below are null while the GPX is missing. */
+  loss: number | null;
+  minEle: number | null;
+  maxEle: number | null;
+  /** Walking time in minutes, from the guide; null when it gives none. */
+  duration: number | null;
+  /** Detailed line for the route map. */
+  track: LonLat[] | null;
+  profile: ProfilePoint[] | null;
   download: Download | null;
 }
 
