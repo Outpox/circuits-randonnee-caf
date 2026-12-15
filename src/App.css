@@ -728,7 +728,7 @@ html.has-map-fs { overflow: hidden; }
 
 /* ---------- Route page: variants ---------- */
 .variants ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
-.variant { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.9rem 1rem; border-left: 4px dashed var(--accent); }
+.variant { background: var(--card); border-radius: 0 var(--radius) var(--radius) 0; /* square left corners: the dashed border stays straight */ box-shadow: var(--shadow); padding: 0.9rem 1rem; border-left: 4px dashed var(--accent); }
 .variant h3 { margin: 0 0 0.25rem; font-size: 1rem; }
 .variant p { margin: 0 0 0.4rem; }
 .variant-stats { font-weight: 600; }
