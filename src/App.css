@@ -334,8 +334,12 @@ h1, h2 { line-height: 1.2; }
   border-radius: 18px 18px 0 0;
   background: var(--card);
   overflow-y: auto;
+  overscroll-behavior: contain; /* the scroll stays in the sheet at its ends */
 }
 .filters-sheet::backdrop { background: rgb(0 0 0 / 45%); }
+/* An open dialog (filters, photo viewer): the page behind does not scroll.
+   The gutter keeps the page from moving where scrollbars take space. */
+html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .filters-sheet[open] { animation: sheet-up 0.2s ease-out; }
 @keyframes sheet-up { from { transform: translateY(30%); opacity: 0.5; } }
 .sheet-head {
