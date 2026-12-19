@@ -10,6 +10,8 @@ gain: 235
 start:
   label: Place Charles de Gaulle, Maron
 tags: [patrimoine, mines, rivière]
+# Balisage (liste du club, colonne « Balisage »).
+waymark: croix verte
 # Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
 ffrando: { effort: 3, technicite: 1, risque: 1, placeholder: true }  # FICTIF : à remplacer
 captions:

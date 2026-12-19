@@ -1,4 +1,5 @@
 import type { Download, LonLat, ProfilePoint, RouteDetail } from './types';
+import type { Waymark } from './waymark';
 
 /**
  * One way to walk a route: the main route, or one of its variants. A route
@@ -19,6 +20,8 @@ export interface RoutePath {
   track: LonLat[];
   profile: ProfilePoint[];
   download: Download | null;
+  /** Painted signs of this path; null when unknown. */
+  waymark: Waymark | null;
 }
 
 export const MAIN_PATH = '';
@@ -37,6 +40,7 @@ export function routePaths(r: RouteDetail): RoutePath[] {
     track: r.track,
     profile: r.profile,
     download: r.downloads.find((d) => d.kind === 'gpx') ?? null,
+    waymark: r.waymark,
   };
   const variants: RoutePath[] = [];
   for (const v of r.variants) {
@@ -53,6 +57,7 @@ export function routePaths(r: RouteDetail): RoutePath[] {
       track: v.track,
       profile: v.profile,
       download: v.download,
+      waymark: v.waymark,
     });
   }
   return [main, ...variants];

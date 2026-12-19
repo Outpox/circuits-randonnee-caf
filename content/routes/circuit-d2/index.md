@@ -10,6 +10,8 @@ gain: 220
 start:
   label: Place Charles de Gaulle, Maron
 tags: [forêt, patrimoine, panorama]
+# Balisage (liste du club, colonne « Balisage »).
+waymark: anneau vert
 # Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
 ffrando: { effort: 2, technicite: 2, risque: 2, placeholder: true }  # FICTIF : à remplacer
 captions:

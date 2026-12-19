@@ -10,6 +10,8 @@ gain: 170
 start:
   label: Fonds de Monvaux, sur la RD 909, Maron
 tags: [forêt, patrimoine]
+# Balisage (liste du club, colonne « Balisage »).
+waymark: anneau rouge
 # Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
 ffrando: { effort: 2, technicite: 2, risque: 1, placeholder: true }  # FICTIF : à remplacer
 captions:
@@ -19,6 +21,7 @@ captions:
 variants:
   - id: gros-charme
     title: Variante directe vers le Gros Charme
+    waymark: anneau rouge
     summary: Au carrefour de la parcelle 375 (étape 3), partir à droite pour rejoindre directement le carrefour du Gros Charme, sans monter le sentier de la Forge.
     # Trace : variante-gros-charme.gpx. Chiffres du topoguide (étape 3).
     distance_km: 9.3

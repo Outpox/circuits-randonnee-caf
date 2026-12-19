@@ -1,6 +1,7 @@
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import { formatKm, formatMeters } from '../lib/format';
 import type { RoutePath } from '../lib/paths';
+import WaymarkIcon from './WaymarkIcon';
 
 /**
  * Choice between the main route and its variants (radio buttons). The map,
@@ -28,6 +29,7 @@ export default function PathChoice(props: { paths: RoutePath[]; selected: string
                   {formatKm(p.distanceKm)} · D+ {formatMeters(p.gain)}
                 </span>
               </span>
+              <Show when={p.waymark}>{(w) => <WaymarkIcon waymark={w()} class="path-waymark" />}</Show>
             </label>
           )}
         </For>

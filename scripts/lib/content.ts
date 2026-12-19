@@ -1,5 +1,6 @@
 import { parse as parseYaml } from 'yaml';
 import type { FfrRating, Level } from '../../src/lib/types.ts';
+import { parseWaymark, type Waymark } from '../../src/lib/waymark.ts';
 
 export interface FrontMatter {
   title: string;
@@ -17,6 +18,8 @@ export interface FrontMatter {
   months: number[];
   order?: number;
   variants: VariantFrontMatter[];
+  /** Waymark of the main route, for example "anneau bleu" (club list, column "Balisage"). */
+  waymark: Waymark | null;
   /** Photo file name -> caption, for example "lavoir-chaligny.jpg": "Le lavoir de Chaligny". */
   captions: Record<string, string>;
 }
@@ -32,6 +35,8 @@ export interface VariantFrontMatter {
   loss?: number;
   /** Walking time in minutes, if the guide gives one (no estimate). */
   duration?: number;
+  /** Waymark of the variant (club list, column "Variante"). */
+  waymark: Waymark | null;
 }
 
 function captions(v: unknown): Record<string, string> {
@@ -67,11 +72,22 @@ function variants(v: unknown): VariantFrontMatter[] {
       gain: d.gain as number | undefined,
       loss: d.loss as number | undefined,
       duration: d.duration == null ? undefined : parseDuration(d.duration),
+      waymark: waymark(d.waymark, `${where}.`),
     };
   });
 }
 
 export class ContentError extends Error {}
+
+function waymark(v: unknown, where: string): Waymark | null {
+  if (v == null) return null;
+  if (typeof v !== 'string') throw new ContentError(`${where}waymark: expected text like "anneau bleu"`);
+  try {
+    return parseWaymark(v);
+  } catch (e) {
+    throw new ContentError(where + (e as Error).message);
+  }
+}
 
 /** distance_km, gain and loss: optional positive numbers (the figures of the club guide). */
 function figures(d: Record<string, unknown>, where: string): void {
@@ -157,6 +173,7 @@ export function validateFrontMatter(data: unknown): FrontMatter {
     months: (months as number[]).slice().sort((a, b) => a - b),
     order: d.order as number | undefined,
     variants: variants(d.variants),
+    waymark: waymark(d.waymark, ''),
     captions: captions(d.captions),
   };
 }

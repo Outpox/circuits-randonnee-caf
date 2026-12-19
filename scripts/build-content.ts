@@ -135,6 +135,7 @@ async function buildRoute(slug: string): Promise<Built> {
         track: null,
         profile: null,
         download: null,
+        waymark: v.waymark,
       });
       continue;
     }
@@ -159,6 +160,7 @@ async function buildRoute(slug: string): Promise<Built> {
       track: simplify(pts, DETAIL_TOLERANCE),
       profile: scaleProfile(vp, vf.kmScale),
       download: { kind: 'gpx', label: `GPX ${v.title}`, href: `${base}/${name}`, bytes: Buffer.byteLength(pub) },
+      waymark: v.waymark,
     });
   }
   for (const f of readdirSync(dir)) {
@@ -206,8 +208,10 @@ async function buildRoute(slug: string): Promise<Built> {
     downloads,
     photos,
     variants,
+    waymark: fm.waymark,
   };
 
+  if (!fm.waymark) warnings.push('no waymark (add "waymark: anneau bleu" to index.md)');
   return { summary, detail, order: fm.order ?? Infinity, warnings };
 }
 

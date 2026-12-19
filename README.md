@@ -91,6 +91,9 @@ start:
   label: Parking de la place du Souvenir Français, Houdemont
   # lat/lon: optional, default is the first GPX point
 tags: [forêt, patrimoine]
+waymark: anneau bleu           # optional, painted signs to follow (club list, column "Balisage")
+                               # shapes: anneau, disque, croix, chevalet (X), rectangle;
+                               # colours: bleu, jaune, vert, rouge; two signs: "chevalet vert et disque vert"
 months: [4, 5, 6, 7, 8, 9, 10] # optional, recommended months
 loop: true                     # optional, default is computed from the GPX
 ffrando: { effort: 2, technicite: 1, risque: 1 }   # FFRandonnée rating, 1 to 5
@@ -103,6 +106,7 @@ variants:                      # optional, alternative ways
     duration: 3h00             # optional, only if the guide gives it
     distance_km: 10.7          # optional, guide figures (as for the route)
     gain: 255
+    waymark: anneau jaune      # optional, the variant's signs (club list, column "Variante")
 ---
 Markdown text: route steps, points of interest, history.
 ```

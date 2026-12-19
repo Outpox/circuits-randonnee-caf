@@ -49,6 +49,7 @@ distance_km: 12.3          # guide figures
 gain: 277
 start: { label: "Parking de la mairie, Chaligny" }   # lat/lon default from GPX
 tags: [forêt, patrimoine, mines]
+waymark: anneau jaune          # painted signs (club list); variants have their own
 ffrando: { effort: 3, technicite: 2, risque: 1, placeholder: true }
 captions: { cover.jpg: Vue depuis les hauteurs de Chaligny }
 variants:

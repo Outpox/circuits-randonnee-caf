@@ -1,3 +1,5 @@
+import type { Waymark } from './waymark';
+
 /** FFRandonnée rating: each criterion goes from 1 (easy) to 5 (very hard). */
 export type Level = 1 | 2 | 3 | 4 | 5;
 
@@ -55,6 +57,8 @@ export interface VariantDetail extends VariantSummary {
   track: LonLat[] | null;
   profile: ProfilePoint[] | null;
   download: Download | null;
+  /** Painted signs to follow; null when the club list gives none. */
+  waymark: Waymark | null;
 }
 
 export interface Download {
@@ -111,4 +115,6 @@ export interface RouteDetail extends RouteSummary {
   /** All photos, the cover first, then the others in file-name order. */
   photos: Photo[];
   variants: VariantDetail[];
+  /** Painted signs of the main route; null when the club list gives none. */
+  waymark: Waymark | null;
 }

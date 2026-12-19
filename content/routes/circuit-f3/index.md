@@ -10,6 +10,8 @@ gain: 351
 start:
   label: Cimetière de Chavigny
 tags: [forêt, patrimoine, mines, panorama]
+# Balisage (liste du club, colonne « Balisage »).
+waymark: disque vert
 # Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
 ffrando: { effort: 3, technicite: 2, risque: 1, placeholder: true }  # FICTIF : à remplacer
 captions:

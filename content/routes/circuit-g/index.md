@@ -10,6 +10,8 @@ gain: 373
 start:
   label: Mairie de Frouard
 tags: [forêt, patrimoine, panorama]
+# Balisage (liste du club, colonne « Balisage »).
+waymark: disque bleu
 # Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
 ffrando: { effort: 3, technicite: 2, risque: 1, placeholder: true }  # FICTIF : à remplacer
 captions:
@@ -19,16 +21,19 @@ captions:
 variants:
   - id: sans-valtriche
     title: Variante 1, sans le vallon de la Valtriche
+    waymark: chevalet bleu
     summary: À l'étape 3, suivre tout droit (balisage chevalet bleu) jusqu'au « Bouquet d'Arbres », puis reprendre le circuit complet par la source de Bonnefontaine.
     # Trace : variante-sans-valtriche.gpx. Distance du topoguide (étape 3), D+ calculé depuis le GPX.
     distance_km: 14.9
   - id: sans-valtriche-ni-bonnefontaine
     title: Variante 2, sans le vallon de la Valtriche ni Bonnefontaine
+    waymark: chevalet bleu
     summary: À l'étape 3, suivre tout droit (balisage chevalet bleu) jusqu'au « Bouquet d'Arbres ». À l'étape 7, prendre la route forestière de gauche (chevalet bleu) pour rejoindre directement Frouard par le Noirval.
     # Trace : variante-sans-valtriche-ni-bonnefontaine.gpx. Distance du topoguide (étape 3), D+ calculé depuis le GPX.
     distance_km: 11.5
   - id: sans-bonnefontaine
     title: Variante 3, sans Bonnefontaine
+    waymark: chevalet bleu
     summary: Suivre le circuit complet par le vallon de la Valtriche. À l'étape 7, prendre la route forestière de gauche (chevalet bleu) pour rejoindre directement Frouard par le Noirval.
     # Trace : variante-sans-bonnefontaine.gpx. Distance du topoguide (étape 3), D+ calculé depuis le GPX.
     distance_km: 13.7

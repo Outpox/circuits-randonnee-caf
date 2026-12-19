@@ -16,6 +16,7 @@ const variant = (id: string, withGpx: boolean): VariantDetail => ({
   track: withGpx ? [[6, 48], [6.1, 48.1]] : null,
   profile: withGpx ? [[0, 250, 6, 48], [8.5, 260, 6.1, 48.1]] : null,
   download: null,
+  waymark: { marks: [{ shape: 'chevalet', color: 'bleu' }], label: 'chevalet bleu' },
 });
 
 const route = {
@@ -32,9 +33,14 @@ const route = {
     { kind: 'gpx', label: 'Trace GPX', href: 't.gpx', bytes: 1 },
   ],
   variants: [variant('a', true), variant('b', false), variant('c', true)],
+  waymark: { marks: [{ shape: 'disque', color: 'bleu' }], label: 'disque bleu' },
 } as unknown as RouteDetail;
 
 describe('routePaths', () => {
+  it('gives each path its own waymark', () => {
+    expect(routePaths(route).map((p) => p.waymark?.label)).toEqual(['disque bleu', 'chevalet bleu', 'chevalet bleu']);
+  });
+
   it('puts the main route first, with its GPX download', () => {
     const [main] = routePaths(route);
     expect(main.id).toBe(MAIN_PATH);

@@ -10,6 +10,8 @@ gain: 226
 start:
   label: Parking du cimetière, rue de Châtel, Chavigny
 tags: [forêt, patrimoine]
+# Balisage (liste du club, colonne « Balisage »).
+waymark: anneau bleu
 # Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
 ffrando: { effort: 1, technicite: 1, risque: 1, placeholder: true }  # FICTIF : à remplacer
 captions:

@@ -10,6 +10,8 @@ gain: 277
 start:
   label: Parking de la mairie, Chaligny
 tags: [forêt, patrimoine, mines]
+# Balisage (liste du club, colonne « Balisage »).
+waymark: anneau jaune
 # Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
 ffrando: { effort: 3, technicite: 2, risque: 1, placeholder: true }  # FICTIF : à remplacer
 captions:
@@ -19,6 +21,7 @@ captions:
 variants:
   - id: haut-de-la-taye
     title: Variante par le Haut de la Taye
+    waymark: anneau jaune
     summary: Retour direct à Chaligny par le sentier du Haut de la Taye (étape 7, balisage « Chaligny »).
     # Trace : variante-haut-de-la-taye.gpx. Chiffres du topoguide (étape 7).
     # Durée : à ajouter (duration: 3h00) si le topoguide la donne.

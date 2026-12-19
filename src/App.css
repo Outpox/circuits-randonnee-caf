@@ -768,6 +768,11 @@ html.has-map-fs { overflow: hidden; }
 .path-text { display: grid; line-height: 1.25; }
 .path-title { font-weight: 600; }
 .path-stats { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.path-waymark { margin-left: auto; flex: none; font-size: 1.2rem; }
+/* Waymark icons (WaymarkIcon.tsx): on the text baseline when they sit in a line of text. */
+.waymark { display: inline-block; vertical-align: middle; }
+.waymark-line { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0; }
+.waymark-line .waymark { font-size: 1.15rem; }
 .variant-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 /* ---------- Route page: variants ---------- */

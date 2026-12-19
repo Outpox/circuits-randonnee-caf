@@ -8,6 +8,7 @@ import DownloadLink from '../../components/DownloadLink';
 import ElevationProfile from '../../components/ElevationProfile';
 import Ffrando from '../../components/Ffrando';
 import { SHOW_FFRANDO } from '../../lib/features';
+import WaymarkIcon from '../../components/WaymarkIcon';
 import PathChoice from '../../components/PathChoice';
 import RouteMap from '../../components/RouteMap';
 import { formatDuration, formatKm, formatMeters } from '../../lib/format';
@@ -110,6 +111,13 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
               <Ffrando rating={r().ffrando} />
             </Show>
             <p class="start"><strong>Départ :</strong> {r().start.label}</p>
+            <Show when={r().waymark}>
+              {(w) => (
+                <p class="waymark-line">
+                  <strong>Balisage :</strong> <WaymarkIcon waymark={w()} decorative /> {w().label}
+                </p>
+              )}
+            </Show>
           </section>
 
           <Show when={routeList().length > 1}>
