@@ -6,8 +6,7 @@ import Carousel from '../../components/Carousel';
 import Icon from '../../components/Icon';
 import DownloadLink from '../../components/DownloadLink';
 import ElevationProfile from '../../components/ElevationProfile';
-import Ffrando from '../../components/Ffrando';
-import { SHOW_FFRANDO } from '../../lib/features';
+import DifficultyBadge from '../../components/DifficultyBadge';
 import WaymarkIcon from '../../components/WaymarkIcon';
 import PathChoice from '../../components/PathChoice';
 import RouteMap from '../../components/RouteMap';
@@ -98,6 +97,9 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
 
           <section class="facts" aria-label="Chiffres clés">
             <dl class="stats stats-large">
+              <Show when={r().difficulty}>
+                {(d) => <div><dt>Difficulté</dt><dd><DifficultyBadge level={d()} /></dd></div>}
+              </Show>
               <div><dt>Distance</dt><dd>{formatKm(selected().distanceKm)}</dd></div>
               <Show when={selected().duration}>
                 {(d) => <div><dt>Durée</dt><dd>{formatDuration(d())}</dd></div>}
@@ -107,9 +109,6 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
               <div><dt>Altitude</dt><dd>{selected().minEle}–{selected().maxEle} m</dd></div>
               <div><dt>Boucle</dt><dd>{r().loop ? 'Oui' : 'Non'}</dd></div>
             </dl>
-            <Show when={SHOW_FFRANDO}>
-              <Ffrando rating={r().ffrando} />
-            </Show>
             <p class="start"><strong>Départ :</strong> {r().start.label}</p>
             <Show when={r().waymark}>
               {(w) => (

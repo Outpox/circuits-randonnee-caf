@@ -12,8 +12,8 @@ start:
 tags: [forêt, patrimoine, panorama]
 # Balisage (liste du club, colonne « Balisage »).
 waymark: anneau vert
-# Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
-ffrando: { effort: 2, technicite: 2, risque: 2, placeholder: true }  # FICTIF : à remplacer
+# Difficulté (liste du club, colonne « Difficulté ») : facile, modérée ou difficile.
+difficulty: facile
 captions:
   cover.jpg: La vallée de la Moselle depuis les falaises de Maron
   chemin-foret.jpg: Chemin en forêt communale de Maron

@@ -96,7 +96,7 @@ waymark: anneau bleu           # optional, painted signs to follow (club list, c
                                # colours: bleu, jaune, vert, rouge; two signs: "chevalet vert et disque vert"
 months: [4, 5, 6, 7, 8, 9, 10] # optional, recommended months
 loop: true                     # optional, default is computed from the GPX
-ffrando: { effort: 2, technicite: 1, risque: 1 }   # FFRandonnée rating, 1 to 5
+difficulty: modérée           # optional: facile, modérée or difficile (club list, column "Difficulté")
 captions:                      # optional, photo file name -> caption (also the alt text)
   cover.jpg: Sentier en forêt de Haye
 variants:                      # optional, alternative ways
@@ -144,14 +144,10 @@ Photos: the build makes WebP copies 480, 960 and 1600 px wide (never wider than
 the original), and the page lets the browser pick one. The copies are kept in
 `node_modules/.cache/photos`, so only new or changed photos are encoded again.
 
-FFRandonnée rating: `effort` comes from [IBP Index](https://www.ibpindex.com) for the
-trace; `technicite` and `risque` follow the FFRandonnée guide. Add
-`placeholder: true` to the `ffrando` block while the values are not final: the site
-then shows them with the note "provisoire".
-
-The ratings are hidden for now (`SHOW_FFRANDO = false` in `src/lib/features.ts`): the
-site shows no badges and no rating filters, and the build gives no rating warnings.
-The `ffrando` values stay in the front matter. Set it to `true` to show them again.
+Difficulty: one level from the club list (Facile, Modérée or Difficile). The site
+shows it in the facts box, on each route tile and as the first filter. The build
+warns when a route has none. The old FFRandonnée rating (`ffrando:`) is gone: the
+build stops if a route still has it.
 
 `pnpm content` checks every route and stops on an error (for example a missing
 field or a bad duration). It prints a warning for a route without a rating, with a placeholder rating, or

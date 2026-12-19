@@ -279,18 +279,31 @@ h1, h2 { line-height: 1.2; }
 .tile-stats .icon { color: var(--muted); }
 
 /* ---------- FFRandonnée badges ---------- */
-.ffr-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
-.ffr { list-style: none; padding: 0; margin: 0.4rem 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
-.ffr-compact { margin: 0; }
-.ffr-badge { font-size: 0.8rem; padding: 0.1rem 0.5rem; border-radius: 999px; color: #fff; }
-.ffr-compact .ffr-badge { font-size: 0.72rem; padding: 0.05rem 0.4rem; }
-.ffr-blue { background: #1e63b6; }
-.ffr-green { background: #2e8b3d; }
-.ffr-orange { background: #c76b00; }
-.ffr-red { background: #c62828; }
-.ffr-black { background: #1a1a1a; }
-.ffr-missing,
-.ffr-placeholder { font-size: 0.75rem; color: var(--muted); font-style: italic; }
+/* Difficulty badge (DifficultyBadge.tsx): colour, 1 to 3 bars and the word. */
+.difficulty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.55rem 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--diff) 12%, #fff);
+  color: var(--diff);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.difficulty-facile { --diff: #2b7a3a; }
+.difficulty-moderee { --diff: #b35c00; }
+.difficulty-difficile { --diff: #c0262d; }
+.difficulty-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 0.75rem; }
+.difficulty-bars > span { width: 3px; border-radius: 1px; background: color-mix(in srgb, var(--diff) 30%, #fff); }
+.difficulty-bars > span:nth-child(1) { height: 45%; }
+.difficulty-bars > span:nth-child(2) { height: 72%; }
+.difficulty-bars > span:nth-child(3) { height: 100%; }
+.difficulty-bars > span.is-on { background: var(--diff); }
+.tile-difficulty { margin-top: 0.1rem; }
+.stats dd .difficulty { font-size: 0.95rem; vertical-align: middle; }
 
 /* ---------- Filters ---------- */
 .filter-panel { display: grid; gap: 0.9rem; }
@@ -311,15 +324,9 @@ h1, h2 { line-height: 1.2; }
 .chip[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .chip:disabled { opacity: 0.4; cursor: default; }
 .chip-count { font-size: 0.75rem; opacity: 0.7; }
-.chip-level { min-width: 3rem; justify-content: center; color: #fff; border-color: transparent; }
-.chip-level[aria-pressed='false'] { opacity: 0.55; }
-.chip-level[aria-pressed='true'] { outline: 3px solid var(--ink); outline-offset: 1px; opacity: 1; }
-.chip-level:disabled { opacity: 0.18; }
-.chip-level.ffr-blue { background: #1e63b6; }
-.chip-level.ffr-green { background: #2e8b3d; }
-.chip-level.ffr-orange { background: #c76b00; }
-.chip-level.ffr-red { background: #c62828; }
-.chip-level.ffr-black { background: #1a1a1a; }
+/* Difficulty chips: the colour of the level; full colour when picked. */
+.chip-difficulty { color: var(--diff); border-color: color-mix(in srgb, var(--diff) 45%, #fff); }
+.chip-difficulty[aria-pressed='true'] { background: var(--diff); border-color: var(--diff); color: #fff; }
 .filter-note { margin: 0; font-size: 0.8rem; color: var(--muted); }
 .filter-actions { display: flex; gap: 0.5rem; justify-content: space-between; flex-wrap: wrap; }
 
@@ -843,7 +850,6 @@ html.has-map-fs { overflow: hidden; }
   }
   .filters-side { max-height: calc(100dvh - var(--toolbar-h) - 2rem); overflow-y: auto; padding-right: 0.25rem; }
   .filters-side .chips { gap: 0.3rem; }
-  .filters-side .chip-level { min-width: 0; padding: 0.3rem 0.6rem; gap: 0.25rem; }
   .overview-map { height: calc(100dvh - var(--toolbar-h) - 2rem); }
   .tiles { grid-template-columns: 1fr; }
   .tile a { grid-template-columns: 9rem 1fr; grid-template-rows: none; }

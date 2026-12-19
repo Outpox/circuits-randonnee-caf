@@ -1,15 +1,5 @@
+import type { Difficulty } from './difficulty';
 import type { Waymark } from './waymark';
-
-/** FFRandonnée rating: each criterion goes from 1 (easy) to 5 (very hard). */
-export type Level = 1 | 2 | 3 | 4 | 5;
-
-export interface FfrRating {
-  effort: Level;
-  technicite: Level;
-  risque: Level;
-  /** True while the values are dummy values that wait for the real rating. */
-  placeholder?: boolean;
-}
 
 /** [longitude, latitude], GeoJSON order. */
 export type LonLat = [number, number];
@@ -82,7 +72,8 @@ export interface RouteSummary {
   loss: number;
   minEle: number;
   maxEle: number;
-  ffrando: FfrRating | null;
+  /** From the club list; null when it gives none. */
+  difficulty: Difficulty | null;
   tags: string[];
   /** Recommended months, 1 to 12. Empty means all year. */
   months: number[];

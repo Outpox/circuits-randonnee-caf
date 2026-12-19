@@ -12,8 +12,8 @@ start:
 tags: [forêt, patrimoine]
 # Balisage (liste du club, colonne « Balisage »).
 waymark: anneau bleu
-# Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
-ffrando: { effort: 1, technicite: 1, risque: 1, placeholder: true }  # FICTIF : à remplacer
+# Difficulté (liste du club, colonne « Difficulté ») : facile, modérée ou difficile.
+difficulty: facile
 captions:
   cover.jpg: Panneau d'accueil de la Cité d'Affrique
   remparts-cite-affrique.jpg: Les remparts de la Cité d'Affrique

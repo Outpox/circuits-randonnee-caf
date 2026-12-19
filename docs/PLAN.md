@@ -14,10 +14,8 @@ Status: phases 1, 2, 3, 5 and 6 done; 8 routes (2026-12-15). See "Next" below.
   front matter replace the computed values, so the site and the PDF agree.
 - Elevations: IGN terrain model (RGE ALTI), sampled every 20 m, cached in
   `content/elevation-cache.json`. The GPX elevations are only a fallback.
-- Difficulty: FFRandonnée scale. Three criteria, each 1 to 5: effort, technicité, risque (blue, green, orange, red, black).
-  Effort comes from IBP Index (formula not public): enter it by hand per route.
-  Hidden for now (`SHOW_FFRANDO = false` in `src/lib/features.ts`, decided 2026-12-15): the
-  club has no real ratings yet. The values in the front matter are placeholders.
+- Difficulty: one level from the club list: Facile, Modérée or Difficile (green, orange, red,
+  with 1 to 3 bars). It replaced the FFRandonnée rating (3 criteria), which the club did not have.
 - Variants: a route can have any number. Each variant GPX is a full route from start to
   end. The route page offers a "Parcours" choice; the map, figures and profile follow it.
 - Photo and GPX rights: cleared.
@@ -50,7 +48,7 @@ gain: 277
 start: { label: "Parking de la mairie, Chaligny" }   # lat/lon default from GPX
 tags: [forêt, patrimoine, mines]
 waymark: anneau jaune          # painted signs (club list); variants have their own
-ffrando: { effort: 3, technicite: 2, risque: 1, placeholder: true }
+difficulty: modérée            # facile, modérée or difficile (club list)
 captions: { cover.jpg: Vue depuis les hauteurs de Chaligny }
 variants:
   - { id: haut-de-la-taye, title: Variante par le Haut de la Taye, summary: ..., distance_km: 10.7, gain: 255 }
@@ -74,7 +72,7 @@ Outputs:
 2. Route: path choice (main route and variants), map with trace, elevation profile
    (hover syncs a marker on map), key figures, downloads (GPX, PDF), steps, start,
    heritage notes, variants.
-3. Info (not built yet): waymarks, contact, credits (IGN attribution), FFRando scale.
+3. Info (not built yet): waymarks, contact, credits (IGN attribution).
 
 Filters (client side, state in URL query): distance range, D+ range, duration, loop, with variants,
 commune, text search. Effort / technicité / risque come back with the ratings. Tags: not yet.
@@ -102,11 +100,9 @@ The guide's steps (numbered waypoints of the GPX) show as numbered circles (laye
 
 ## Next
 
-- Info page (waymarks, contact, credits, FFRando scale).
+- Info page (waymarks, contact, credits).
 - Practical info and safety per route (parking, transport, water, hunting season): needs club input.
 - Tag filter.
-- Real FFRando ratings, then `SHOW_FFRANDO = true`. Meanwhile the guides give a
-  "Difficulté" (Facile, Modérée, Difficile) that could be shown.
 - Caption check: F1 chapel photo (Sainte-Anne or Notre-Dame de la Paix?).
 - Club IGN key, custom domain.
 - Accessibility review of the photo viewer pinch zoom.

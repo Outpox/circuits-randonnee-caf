@@ -12,8 +12,8 @@ start:
 tags: [forêt, patrimoine]
 # Balisage (liste du club, colonne « Balisage »).
 waymark: anneau rouge
-# Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
-ffrando: { effort: 2, technicite: 2, risque: 1, placeholder: true }  # FICTIF : à remplacer
+# Difficulté (liste du club, colonne « Difficulté ») : facile, modérée ou difficile.
+difficulty: modérée
 captions:
   cover.jpg: Chemin en forêt de Haye
   route-forestiere.jpg: Une route forestière en forêt de Haye

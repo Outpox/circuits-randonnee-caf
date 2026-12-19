@@ -3,8 +3,7 @@ import { formatDuration, formatKm, formatMeters } from '../lib/format';
 import type { RouteSummary } from '../lib/types';
 import { asset, paths, srcset } from '../router';
 import Icon from './Icon';
-import Ffrando from './Ffrando';
-import { SHOW_FFRANDO } from '../lib/features';
+import DifficultyBadge from './DifficultyBadge';
 
 /**
  * Hover links the card and its trace on the map. Only a real mouse counts:
@@ -61,9 +60,7 @@ export default function RouteTile(props: {
             <div><dt>D+</dt><dd><Icon name="ascent" />{formatMeters(props.route.gain)}</dd></div>
             <div><dt>Durée</dt><dd><Icon name="clock" />{formatDuration(props.route.duration)}</dd></div>
           </dl>
-          <Show when={SHOW_FFRANDO}>
-            <Ffrando rating={props.route.ffrando} compact />
-          </Show>
+          <Show when={props.route.difficulty}>{(d) => <DifficultyBadge level={d()} class="tile-difficulty" />}</Show>
         </div>
       </a>
     </li>

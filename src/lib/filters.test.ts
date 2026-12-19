@@ -1,22 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { vi } from 'vitest';
-import { activeCount, allowedErrors, applyFilters, editDistance, emptyFilters, FACETS, facetsFor, fromQuery, normalize, optionCounts, toggle, toQuery } from './filters';
+import { activeCount, allowedErrors, applyFilters, editDistance, emptyFilters, FACETS, fromQuery, normalize, optionCounts, toggle, toQuery } from './filters';
 import type { RouteSummary } from './types';
-
-// These tests cover the rating facets too: show them, whatever the site setting.
-vi.mock('./features', () => ({ SHOW_FFRANDO: true }));
 
 const route = (over: Partial<RouteSummary>): RouteSummary => ({
   slug: 'x', title: 'X', summary: '', commune: 'Nancy', duration: 120, loop: true,
   distanceKm: 10, gain: 300, loss: 300, minEle: 200, maxEle: 400,
-  ffrando: { effort: 2, technicite: 1, risque: 1 }, tags: [], months: [],
+  difficulty: 'moderee', tags: [], months: [],
   start: { lat: 48, lon: 6, label: '' }, bbox: [6, 48, 6.1, 48.1], line: [], cover: null, variants: [],
   ...over,
 });
 
 const A = route({ slug: 'a', title: "Cité d'Affrique", commune: 'Houdemont', distanceKm: 12.7, gain: 260, duration: 210, tags: ['forêt'] });
-const B = route({ slug: 'b', title: 'Circuit B', commune: 'Chavigny', distanceKm: 9.4, gain: 206, duration: 175, ffrando: { effort: 1, technicite: 1, risque: 1 } });
-const C = route({ slug: 'c', title: 'Circuit C', commune: 'Chaligny', distanceKm: 18, gain: 800, duration: 300, loop: false, ffrando: null, variants: [{ id: 'v', title: 'V', line: null }] });
+const B = route({ slug: 'b', title: 'Circuit B', commune: 'Chavigny', distanceKm: 9.4, gain: 206, duration: 175, difficulty: 'facile' });
+const C = route({ slug: 'c', title: 'Circuit C', commune: 'Chaligny', distanceKm: 18, gain: 800, duration: 300, loop: false, difficulty: null, variants: [{ id: 'v', title: 'V', line: null }] });
 const ALL = [A, B, C];
 const slugs = (rs: RouteSummary[]) => rs.map((r) => r.slug);
 
@@ -43,12 +39,12 @@ describe('applyFilters', () => {
   });
 
   it('combines facets with AND', () => {
-    const f = { ...emptyFilters(), facets: { km: ['1', '2'], effort: ['2'] } };
+    const f = { ...emptyFilters(), facets: { km: ['1', '2'], difficulte: ['moderee'] } };
     expect(slugs(applyFilters(ALL, f))).toEqual(['a']);
   });
 
-  it('excludes routes without rating from rating filters', () => {
-    expect(slugs(applyFilters(ALL, { ...emptyFilters(), facets: { risque: ['1'] } }))).toEqual(['a', 'b']);
+  it('excludes routes without difficulty from the difficulty filter', () => {
+    expect(slugs(applyFilters(ALL, { ...emptyFilters(), facets: { difficulte: ['facile', 'moderee', 'difficile'] } }))).toEqual(['a', 'b']);
   });
 
   it('keeps only routes with a variant', () => {
@@ -61,10 +57,10 @@ describe('applyFilters', () => {
   });
 });
 
-describe('facetsFor', () => {
-  it('leaves out the three rating facets when the ratings are hidden', () => {
-    expect(facetsFor(false).map((f) => f.key)).toEqual(['km', 'dplus', 'duree']);
-    expect(facetsFor(true).map((f) => f.key)).toEqual(['km', 'dplus', 'duree', 'effort', 'tech', 'risque']);
+describe('FACETS', () => {
+  it('starts with the difficulty, in the order of the levels', () => {
+    expect(FACETS.map((f) => f.key)).toEqual(['difficulte', 'km', 'dplus', 'duree']);
+    expect(FACETS[0].options.map((o) => o.label)).toEqual(['Facile', 'Modérée', 'Difficile']);
   });
 });
 
@@ -82,28 +78,27 @@ describe('ranges', () => {
 
 describe('optionCounts', () => {
   it('counts each option with the other facets applied, not its own', () => {
-    const f = { ...emptyFilters(), facets: { km: ['1'], effort: ['1'] } };
+    const f = { ...emptyFilters(), facets: { km: ['1'], difficulte: ['facile'] } };
     const c = optionCounts(ALL, f);
-    // km counts ignore the km selection but keep effort=1 (only B)
+    // km counts ignore the km selection but keep difficulte=facile (only B)
     expect(c.km).toEqual({ '0': 0, '1': 1, '2': 0, '3': 0 });
-    // effort counts ignore the effort selection but keep km=8-12 (only B)
-    expect(c.effort['1']).toBe(1);
-    expect(c.effort['2']).toBe(0);
+    // difficulty counts ignore the difficulty selection but keep km=8-12 (only B)
+    expect(c.difficulte).toEqual({ facile: 1, moderee: 0, difficile: 0 });
     expect(c.commune).toEqual({ Chavigny: 1 });
   });
 });
 
 describe('query string', () => {
   it('round-trips a state', () => {
-    const f = { q: 'forêt', loop: true, variants: true, commune: ['Houdemont'], facets: { km: ['2', '1'], effort: ['3'] } };
+    const f = { q: 'forêt', loop: true, variants: true, commune: ['Houdemont'], facets: { km: ['2', '1'], difficulte: ['difficile'] } };
     const q = toQuery(f);
-    expect(q).toBe('q=for%C3%AAt&boucle=1&variantes=1&commune=Houdemont&km=1%2C2&effort=3');
-    expect(fromQuery(q)).toEqual({ ...f, facets: { km: ['1', '2'], effort: ['3'] } });
+    expect(q).toBe('q=for%C3%AAt&boucle=1&variantes=1&commune=Houdemont&difficulte=difficile&km=1%2C2');
+    expect(fromQuery(q)).toEqual({ ...f, facets: { km: ['1', '2'], difficulte: ['difficile'] } });
   });
 
   it('gives an empty string for no filters and ignores unknown values', () => {
     expect(toQuery(emptyFilters())).toBe('');
-    expect(fromQuery('?km=9,1&zzz=1&effort=')).toEqual({ ...emptyFilters(), facets: { km: ['1'] } });
+    expect(fromQuery('?km=9,1&zzz=1&difficulte=tres-dure')).toEqual({ ...emptyFilters(), facets: { km: ['1'] } });
   });
 });
 

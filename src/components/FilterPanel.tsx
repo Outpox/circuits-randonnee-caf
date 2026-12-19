@@ -1,7 +1,5 @@
 import { For, Show } from 'solid-js';
-import { SHOW_FFRANDO } from '../lib/features';
 import { FACETS, toggle, type FilterState } from '../lib/filters';
-import { LEVEL_COLORS } from '../lib/format';
 
 export interface FilterPanelProps {
   state: FilterState;
@@ -54,7 +52,7 @@ export default function FilterPanel(props: FilterPanelProps) {
                 {(o) => (
                   <button
                     type="button"
-                    class={['chip', o.level && `chip-level ffr-${LEVEL_COLORS[o.level]}`]}
+                    class={['chip', o.difficulty && `chip-difficulty difficulty-${o.difficulty}`]}
                     aria-pressed={pressed(!!props.state.facets[facet.key]?.includes(o.id))}
                     disabled={!props.state.facets[facet.key]?.includes(o.id) && !props.counts[facet.key]?.[o.id]}
                     onClick={() => setFacet(facet.key, o.id)}
@@ -89,10 +87,6 @@ export default function FilterPanel(props: FilterPanelProps) {
             </For>
           </div>
         </fieldset>
-      </Show>
-
-      <Show when={SHOW_FFRANDO}>
-        <p class="filter-note">Cotation FFRandonnée de 1 (facile) à 5 (très difficile).</p>
       </Show>
 
       <div class="filter-actions">

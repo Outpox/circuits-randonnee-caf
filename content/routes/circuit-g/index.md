@@ -12,8 +12,8 @@ start:
 tags: [forêt, patrimoine, panorama]
 # Balisage (liste du club, colonne « Balisage »).
 waymark: disque bleu
-# Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
-ffrando: { effort: 3, technicite: 2, risque: 1, placeholder: true }  # FICTIF : à remplacer
+# Difficulté (liste du club, colonne « Difficulté ») : facile, modérée ou difficile.
+difficulty: modérée
 captions:
   cover.jpg: Vue sur la vallée depuis les hauteurs de Frouard
   vue-vallee.jpg: La vallée de la Moselle entre les arbres

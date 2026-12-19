@@ -34,17 +34,16 @@ describe('splitFrontMatter', () => {
 describe('validateFrontMatter', () => {
   const base = { title: 'A', summary: 'S', commune: 'C', duration: '1h' };
 
-  it('accepts a minimal route without FFRando rating', () => {
+  it('accepts a minimal route without difficulty', () => {
     const fm = validateFrontMatter(base);
-    expect(fm.ffrando).toBeNull();
+    expect(fm.difficulty).toBeNull();
     expect(fm.tags).toEqual([]);
   });
 
-  it('checks the FFRando levels', () => {
-    expect(validateFrontMatter({ ...base, ffrando: { effort: 2, technicite: 1, risque: 1 } }).ffrando).toEqual({
-      effort: 2, technicite: 1, risque: 1,
-    });
-    expect(() => validateFrontMatter({ ...base, ffrando: { effort: 6, technicite: 1, risque: 1 } })).toThrow('ffrando.effort');
+  it('reads the difficulty and refuses another word or the old rating', () => {
+    expect(validateFrontMatter({ ...base, difficulty: 'Modérée' }).difficulty).toBe('moderee');
+    expect(() => validateFrontMatter({ ...base, difficulty: 'dure' })).toThrow('difficulty');
+    expect(() => validateFrontMatter({ ...base, ffrando: { effort: 2, technicite: 1, risque: 1 } })).toThrow('ffrando');
   });
 
   it('names the missing field', () => {
@@ -57,14 +56,6 @@ describe('validateFrontMatter', () => {
   });
 });
 
-describe('ffrando placeholder flag', () => {
-  const base = { title: 'A', summary: 'S', commune: 'C', duration: '1h' };
-  it('keeps the flag when true and drops it otherwise', () => {
-    expect(validateFrontMatter({ ...base, ffrando: { effort: 1, technicite: 1, risque: 1, placeholder: true } }).ffrando?.placeholder).toBe(true);
-    expect(validateFrontMatter({ ...base, ffrando: { effort: 1, technicite: 1, risque: 1 } }).ffrando).not.toHaveProperty('placeholder');
-    expect(() => validateFrontMatter({ ...base, ffrando: { effort: 1, technicite: 1, risque: 1, placeholder: 'yes' } })).toThrow('placeholder');
-  });
-});
 
 describe('variants', () => {
   const base = { title: 'A', summary: 'S', commune: 'C', duration: '1h' };

@@ -12,8 +12,8 @@ start:
 tags: [forêt, patrimoine, mines]
 # Balisage (liste du club, colonne « Balisage »).
 waymark: anneau jaune
-# Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
-ffrando: { effort: 3, technicite: 2, risque: 1, placeholder: true }  # FICTIF : à remplacer
+# Difficulté (liste du club, colonne « Difficulté ») : facile, modérée ou difficile.
+difficulty: modérée
 captions:
   cover.jpg: Vue depuis les hauteurs de Chaligny
   eglise-chaligny.jpg: L'église de Chaligny

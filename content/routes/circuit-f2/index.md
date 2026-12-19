@@ -12,8 +12,8 @@ start:
 tags: [patrimoine, mines, rivière]
 # Balisage (liste du club, colonne « Balisage »).
 waymark: croix verte
-# Cotation FFRandonnée (1 à 5). Effort : calculé avec IBP Index à partir de la trace.
-ffrando: { effort: 3, technicite: 1, risque: 1, placeholder: true }  # FICTIF : à remplacer
+# Difficulté (liste du club, colonne « Difficulté ») : facile, modérée ou difficile.
+difficulty: difficile
 captions:
   cover.jpg: La Moselle sauvage
   rue-du-chateau-chaligny.jpg: Panneau historique, rue du Château à Chaligny

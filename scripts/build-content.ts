@@ -18,7 +18,6 @@ import { computeStats, elevationProfile, parseGpx, round, simplify, stepsFrom, s
 import { numberSteps } from './lib/steps.ts';
 import { boxHistory } from './lib/history.ts';
 import { processPhoto } from './lib/photos.ts';
-import { SHOW_FFRANDO } from '../src/lib/features.ts';
 import type { Download, Photo, ProfilePoint, RouteDetail, RouteSummary, VariantDetail } from '../src/lib/types.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -181,7 +180,7 @@ async function buildRoute(slug: string): Promise<Built> {
     loss: fig.loss,
     minEle: stats.minEle,
     maxEle: stats.maxEle,
-    ffrando: fm.ffrando,
+    difficulty: fm.difficulty,
     tags: fm.tags,
     months: fm.months,
     start: {
@@ -238,9 +237,7 @@ async function main() {
       const r = await buildRoute(slug);
       built.push(r);
       for (const w of r.warnings) warnings.push(`${slug}: ${w}`);
-      if (!SHOW_FFRANDO) { /* ratings hidden: no warning */ }
-      else if (!r.summary.ffrando) warnings.push(`${slug}: no FFRando rating (ffrando: effort/technicite/risque)`);
-      else if (r.summary.ffrando.placeholder) warnings.push(`${slug}: FFRando rating is a placeholder (remove "placeholder: true" once real)`);
+      if (!r.summary.difficulty) warnings.push(`${slug}: no difficulty (add "difficulty: facile", "modérée" or "difficile")`);
       if (!r.summary.cover) warnings.push(`${slug}: no photo (add photos/cover.jpg)`);
     } catch (e) {
       errors.push(`${slug}: ${(e as Error).message}`);

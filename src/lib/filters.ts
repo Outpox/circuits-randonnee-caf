@@ -1,5 +1,5 @@
-import { SHOW_FFRANDO } from './features';
-import type { Level, RouteSummary } from './types';
+import { DIFFICULTIES, DIFFICULTY_LABEL, type Difficulty } from './difficulty';
+import type { RouteSummary } from './types';
 
 /**
  * Filters are "facets": each facet has options that the visitor toggles.
@@ -10,8 +10,8 @@ export interface FacetOption {
   id: string;
   label: string;
   test: (r: RouteSummary) => boolean;
-  /** FFRandonnée colour, for the rating facets. */
-  level?: Level;
+  /** Colour of the chip, for the difficulty facet. */
+  difficulty?: Difficulty;
 }
 
 export interface Facet {
@@ -29,24 +29,15 @@ const ranges = (unit: string, edges: number[], get: (r: RouteSummary) => number,
     return { id: String(i), label, test: (r) => between(get(r), min, max) };
   });
 
-const levels = (get: (r: RouteSummary) => Level | undefined): FacetOption[] =>
-  ([1, 2, 3, 4, 5] as Level[]).map((l) => ({ id: String(l), label: String(l), level: l, test: (r) => get(r) === l }));
+const difficulties = (): FacetOption[] =>
+  DIFFICULTIES.map((d) => ({ id: d, label: DIFFICULTY_LABEL[d], difficulty: d, test: (r) => r.difficulty === d }));
 
-/** The facets; the three rating facets only with `ratings` (see SHOW_FFRANDO). */
-export const facetsFor = (ratings: boolean): Facet[] => [
+export const FACETS: Facet[] = [
+  { key: 'difficulte', label: 'Difficulté', options: difficulties() },
   { key: 'km', label: 'Distance', options: ranges('km', [0, 8, 12, 16, Infinity], (r) => r.distanceKm) },
   { key: 'dplus', label: 'Dénivelé positif', options: ranges('m', [0, 200, 400, 700, Infinity], (r) => r.gain) },
   { key: 'duree', label: 'Durée', options: ranges('h', [0, 120, 180, 240, Infinity], (r) => r.duration, (m) => String(m / 60)) },
-  ...(ratings
-    ? [
-        { key: 'effort', label: 'Effort', options: levels((r) => r.ffrando?.effort) },
-        { key: 'tech', label: 'Technicité', options: levels((r) => r.ffrando?.technicite) },
-        { key: 'risque', label: 'Risque', options: levels((r) => r.ffrando?.risque) },
-      ]
-    : []),
 ];
-
-export const FACETS: Facet[] = facetsFor(SHOW_FFRANDO);
 
 export interface FilterState {
   q: string;

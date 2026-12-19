@@ -1,5 +1,5 @@
 import { parse as parseYaml } from 'yaml';
-import type { FfrRating, Level } from '../../src/lib/types.ts';
+import { parseDifficulty, type Difficulty } from '../../src/lib/difficulty.ts';
 import { parseWaymark, type Waymark } from '../../src/lib/waymark.ts';
 
 export interface FrontMatter {
@@ -13,7 +13,8 @@ export interface FrontMatter {
   loss?: number;
   loop?: boolean;
   start?: { label: string; lat?: number; lon?: number };
-  ffrando: FfrRating | null;
+  /** Club list, column "Difficulté": facile, modérée or difficile. */
+  difficulty: Difficulty | null;
   tags: string[];
   months: number[];
   order?: number;
@@ -117,11 +118,6 @@ export function parseDuration(v: unknown): number {
   throw new ContentError(`duration: cannot read "${v}" (use "3h30")`);
 }
 
-function level(v: unknown, name: string): Level {
-  if (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 5) return v as Level;
-  throw new ContentError(`ffrando.${name}: expected a whole number from 1 to 5, got ${JSON.stringify(v)}`);
-}
-
 function requiredString(d: Record<string, unknown>, key: string): string {
   const v = d[key];
   if (typeof v !== 'string' || !v.trim()) throw new ContentError(`${key}: required text`);
@@ -132,13 +128,16 @@ export function validateFrontMatter(data: unknown): FrontMatter {
   if (!data || typeof data !== 'object') throw new ContentError('Front matter is empty');
   const d = data as Record<string, unknown>;
 
-  let ffrando: FfrRating | null = null;
-  if (d.ffrando != null) {
-    const f = d.ffrando as Record<string, unknown>;
-    ffrando = { effort: level(f.effort, 'effort'), technicite: level(f.technicite, 'technicite'), risque: level(f.risque, 'risque') };
-    if (f.placeholder != null && typeof f.placeholder !== 'boolean') throw new ContentError('ffrando.placeholder: expected true or false');
-    if (f.placeholder) ffrando.placeholder = true;
+  let difficulty: Difficulty | null = null;
+  if (d.difficulty != null) {
+    if (typeof d.difficulty !== 'string') throw new ContentError('difficulty: expected facile, modérée or difficile');
+    try {
+      difficulty = parseDifficulty(d.difficulty);
+    } catch (e) {
+      throw new ContentError((e as Error).message);
+    }
   }
+  if (d.ffrando != null) throw new ContentError('ffrando: the FFRandonnée rating is gone, use "difficulty: facile | modérée | difficile"');
 
   const months = (d.months ?? []) as unknown[];
   if (!Array.isArray(months) || months.some((m) => !Number.isInteger(m) || (m as number) < 1 || (m as number) > 12)) {
@@ -168,7 +167,7 @@ export function validateFrontMatter(data: unknown): FrontMatter {
     loss: d.loss as number | undefined,
     loop: d.loop as boolean | undefined,
     start,
-    ffrando,
+    difficulty,
     tags: tags as string[],
     months: (months as number[]).slice().sort((a, b) => a - b),
     order: d.order as number | undefined,
