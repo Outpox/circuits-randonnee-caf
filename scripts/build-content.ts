@@ -16,6 +16,7 @@ import { GAIN_THRESHOLD, officialFigures, scaleProfile } from './lib/figures.ts'
 import { ElevationCache, IGN_GAIN_THRESHOLD } from './lib/elevation.ts';
 import { computeStats, elevationProfile, parseGpx, round, simplify, stepsFrom, stripTimes, type TrackPoint, type TrackStats } from './lib/gpx.ts';
 import { numberSteps } from './lib/steps.ts';
+import { boxHistory } from './lib/history.ts';
 import { processPhoto } from './lib/photos.ts';
 import { SHOW_FFRANDO } from '../src/lib/features.ts';
 import type { Download, Photo, ProfilePoint, RouteDetail, RouteSummary, VariantDetail } from '../src/lib/types.ts';
@@ -192,7 +193,7 @@ async function buildRoute(slug: string): Promise<Built> {
     variants: variants.map((v) => ({ id: v.id, title: v.title, line: v.line })),
   };
 
-  const numbered = numberSteps(marked.parse(body, { async: false }), new Set(steps.map((s) => s.n)));
+  const numbered = numberSteps(boxHistory(marked.parse(body, { async: false })), new Set(steps.map((s) => s.n)));
   if (steps.length && numbered.count !== steps.length) {
     warnings.push(`trace.gpx has ${steps.length} step waypoints, the "Itinéraire" list has ${numbered.count} steps`);
   }

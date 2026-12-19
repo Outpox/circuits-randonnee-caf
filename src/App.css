@@ -385,6 +385,28 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .prose { max-width: 70ch; }
 .prose li { margin-bottom: 0.6rem; }
 
+/* History box: the sections after the walk (scripts/lib/history.ts), set apart from the numbered steps. */
+.prose .history {
+  margin: 2rem 0 0;
+  padding: 0.25rem 1.25rem 1rem;
+  border-radius: var(--radius);
+  background: #f6efe1;
+  border: 1px solid #e6dac2;
+  color: #2b2418;
+}
+.prose .history > h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid #e6dac2;
+  color: #7a5520;
+}
+.prose .history-icon { flex: none; }
+.prose .history h3 { margin: 1.25rem 0 0.4rem; font-size: 1.05rem; color: #4a3a1f; }
+.prose .history p { margin: 0 0 0.6rem; }
+@media (max-width: 40rem) { .prose .history { margin-inline: -0.25rem; padding-inline: 1rem; } }
+
 /* ---------- Map popup card ---------- */
 .map-popup .leaflet-popup-content-wrapper { padding: 0; border-radius: var(--radius); overflow: hidden; }
 .map-popup .leaflet-popup-content { margin: 0; width: auto !important; line-height: 1.35; font: inherit; }
