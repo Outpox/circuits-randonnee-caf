@@ -133,7 +133,7 @@ export default function Home() {
           )}
         </Show>
         <div class="hero-text">
-          <h1>Sentiers du Club Alpin de Nancy</h1>
+          <h1>Sentiers du Club Alpin Français de Nancy</h1>
           <p>
             {routes.length} circuits balisés et entretenus par les bénévoles du CAF Nancy, avec traces GPX et
             topoguides.
