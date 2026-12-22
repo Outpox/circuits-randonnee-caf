@@ -6,7 +6,7 @@ import OverviewMap from '../components/OverviewMap';
 import Icon from '../components/Icon';
 import RouteTile from '../components/RouteTile';
 import { activeCount, applyFilters, emptyFilters, fromQuery, optionCounts, toQuery, type FilterState } from '../lib/filters';
-import { routes, site } from '../lib/routes';
+import { routes, showLoops, site } from '../lib/routes';
 import { markLeftHome } from '../lib/nav';
 import { FOOTER_TEXT } from '../lib/copy';
 import { asset, paths, srcset } from '../router';
@@ -53,7 +53,9 @@ export default function Home() {
   const showMap = createMemo(() => hydrated() && (wide() || mapWanted()));
 
   onSettled(() => {
-    setFilters(fromQuery(location.search));
+    const fromUrl = fromQuery(location.search);
+    // An old link with ?boucle=1: no active filter without its button.
+    setFilters({ ...fromUrl, loop: showLoops && fromUrl.loop });
     if (new URLSearchParams(location.search).get('vue') === 'carte') {
       setView('map');
       setMapWanted(true);

@@ -95,7 +95,7 @@ waymark: anneau bleu           # optional, painted signs to follow (club list, c
                                # shapes: anneau, disque, croix, chevalet (X), rectangle;
                                # colours: bleu, jaune, vert, rouge; two signs: "chevalet vert et disque vert"
 months: [4, 5, 6, 7, 8, 9, 10] # optional, recommended months
-loop: true                     # optional, default is computed from the GPX
+loop: true                     # optional, default is computed from the GPX (the site shows it only when a route is not a loop)
 difficulty: modérée           # optional: facile, modérée or difficile (club list, column "Difficulté")
 captions:                      # optional, photo file name -> caption (also the alt text)
   cover.jpg: Sentier en forêt de Haye

@@ -1,5 +1,6 @@
 import { Show } from 'solid-js';
 import { formatDuration, formatKm, formatMeters } from '../lib/format';
+import { showLoops } from '../lib/routes';
 import type { RouteSummary } from '../lib/types';
 import { asset, paths, srcset } from '../router';
 import Icon from './Icon';
@@ -42,7 +43,7 @@ export default function RouteTile(props: {
               />
             )}
           </Show>
-          <Show when={props.route.loop}>
+          <Show when={showLoops && props.route.loop}>
             <span class="tile-badge">Boucle</span>
           </Show>
         </div>

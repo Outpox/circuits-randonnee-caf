@@ -14,7 +14,7 @@ import { formatDuration, formatKm, formatMeters } from '../../lib/format';
 import { cameFromHome } from '../../lib/nav';
 import { findPath, MAIN_PATH, routePaths } from '../../lib/paths';
 import { stepsOnProfile } from '../../lib/profile';
-import { getRouteDetail } from '../../lib/routes';
+import { getRouteDetail, showLoops } from '../../lib/routes';
 import { paths } from '../../router';
 
 export const route = {
@@ -107,7 +107,9 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
               <div><dt>Dénivelé positif</dt><dd>{formatMeters(selected().gain)}</dd></div>
               <div><dt>Dénivelé négatif</dt><dd>{formatMeters(selected().loss)}</dd></div>
               <div><dt>Altitude</dt><dd>{selected().minEle}–{selected().maxEle} m</dd></div>
-              <div><dt>Boucle</dt><dd>{r().loop ? 'Oui' : 'Non'}</dd></div>
+              <Show when={showLoops}>
+                <div><dt>Boucle</dt><dd>{r().loop ? 'Oui' : 'Non'}</dd></div>
+              </Show>
             </dl>
             <p class="start"><strong>Départ :</strong> {r().start.label}</p>
             <Show when={r().waymark}>

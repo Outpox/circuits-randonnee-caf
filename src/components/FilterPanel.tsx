@@ -1,5 +1,6 @@
 import { For, Show } from 'solid-js';
 import { FACETS, toggle, type FilterState } from '../lib/filters';
+import { showLoops } from '../lib/routes';
 
 export interface FilterPanelProps {
   state: FilterState;
@@ -24,14 +25,16 @@ export default function FilterPanel(props: FilterPanelProps) {
       <fieldset class="facet">
         <legend>Type de parcours</legend>
         <div class="chips">
-          <button
-            type="button"
-            class="chip"
-            aria-pressed={pressed(props.state.loop)}
-            onClick={() => props.onChange({ ...props.state, loop: !props.state.loop })}
-          >
-            Boucle uniquement
-          </button>
+          <Show when={showLoops}>
+            <button
+              type="button"
+              class="chip"
+              aria-pressed={pressed(props.state.loop)}
+              onClick={() => props.onChange({ ...props.state, loop: !props.state.loop })}
+            >
+              Boucle uniquement
+            </button>
+          </Show>
           <button
             type="button"
             class="chip"
