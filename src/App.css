@@ -818,12 +818,13 @@ html.has-map-fs { overflow: hidden; }
 }
 
 @media (min-width: 64rem) {
-  .btn-filters,
   .view-switch { display: none; }
-  .toolbar { grid-template-columns: minmax(0, 28rem); }
+  .toolbar { grid-template-columns: minmax(0, 28rem) auto; justify-content: start; }
+  /* The "Filtres" button shows or hides the filter column (closed by default: more room for the map). */
+  .btn-filters[aria-expanded='true'] { border-color: var(--accent); background: var(--accent-soft); }
   .layout {
     display: grid;
-    grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
     gap: 1.5rem;
     align-items: start;
     padding: 0 2rem;
@@ -841,6 +842,8 @@ html.has-map-fs { overflow: hidden; }
     overflow: visible;
     transition: none;
   }
+  .layout[data-filters='open'] { grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 1fr); }
+  .layout:not([data-filters='open']) .filters-side { display: none; }
   .filters-side,
   .map-pane {
     display: block;
@@ -862,7 +865,8 @@ html.has-map-fs { overflow: hidden; }
 }
 
 @media (min-width: 90rem) {
-  .layout { grid-template-columns: 16rem minmax(0, 1.1fr) minmax(0, 1fr); }
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .layout[data-filters='open'] { grid-template-columns: 16rem minmax(0, 1.1fr) minmax(0, 1fr); }
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .tile a { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .tile-cover { aspect-ratio: 16 / 9; }

@@ -14,6 +14,9 @@ import { asset, paths, srcset } from '../router';
 /** Width from which filters, list and map show side by side (keep in step with App.css). */
 const WIDE = '(min-width: 64rem)';
 
+/** localStorage: "1" when the visitor opened the filter column (wide screens). */
+const FILTERS_OPEN_KEY = 'caf-filters-open';
+
 export default function Home() {
   const navigate = useNavigate();
 
@@ -24,6 +27,17 @@ export default function Home() {
   const [view, setView] = createSignal<'list' | 'map'>('list');
   const [wide, setWide] = createSignal(false);
   const [highlight, setHighlight] = createSignal<string | null>(null);
+  // Wide screens: the filter column, hidden by default so the map has more room. The choice is kept.
+  const [filtersOpen, setFiltersOpen] = createSignal(false);
+  const toggleFilters = () => {
+    const open = !filtersOpen();
+    setFiltersOpen(open);
+    try {
+      localStorage.setItem(FILTERS_OPEN_KEY, open ? '1' : '0');
+    } catch {
+      /* private mode: the choice is not kept */
+    }
+  };
   let sheet!: HTMLDialogElement;
   let layout!: HTMLDivElement;
   let toolbar!: HTMLDivElement;
@@ -52,6 +66,11 @@ export default function Home() {
       }
     }
     setHydrated(true);
+    try {
+      setFiltersOpen(localStorage.getItem(FILTERS_OPEN_KEY) === '1');
+    } catch {
+      /* no storage: closed */
+    }
     const mq = window.matchMedia(WIDE);
     setWide(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setWide(e.matches);
@@ -151,7 +170,13 @@ export default function Home() {
             onInput={(e) => setFilters({ ...filters(), q: e.currentTarget.value })}
           />
         </label>
-        <button type="button" class="btn-filters" onClick={() => sheet.showModal()}>
+        <button
+          type="button"
+          class="btn-filters"
+          aria-controls={wide() ? 'filters-side' : undefined}
+          aria-expanded={wide() ? (filtersOpen() ? 'true' : 'false') : undefined}
+          onClick={() => (wide() ? toggleFilters() : sheet.showModal())}
+        >
           Filtres
           <Show when={active() > 0}>
             <span class="btn-count">{active()}</span>
@@ -167,8 +192,8 @@ export default function Home() {
         </div>
       </div>
 
-      <div class="layout" ref={layout} data-view={view()}>
-        <aside class="filters-side" aria-label="Filtres">
+      <div class="layout" ref={layout} data-view={view()} data-filters={filtersOpen() ? 'open' : undefined}>
+        <aside class="filters-side" id="filters-side" aria-label="Filtres">
           {panel()}
         </aside>
 
