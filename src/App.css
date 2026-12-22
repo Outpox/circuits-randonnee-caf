@@ -14,6 +14,8 @@
   --accent-soft: #e3efe8;
   --hi: #d9480f;
   --radius: 12px;
+  --radius-control: 8px; /* buttons, fields, chips */
+  --radius-tag: 4px; /* badges, counts, small labels */
   --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 14px rgb(0 0 0 / 6%);
   --toolbar-h: 7.3rem; /* two rows on a phone; one row from 40rem */
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -60,7 +62,7 @@ h1, h2 { line-height: 1.2; }
   gap: 0.4rem;
   min-height: 2.75rem;
   padding: 0.5rem 1rem;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--accent);
   text-decoration: none;
   cursor: pointer;
@@ -115,7 +117,7 @@ h1, h2 { line-height: 1.2; }
   min-height: 2.75rem;
   padding: 0.5rem 0.9rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: var(--bg);
   font: inherit;
   font-size: 1rem; /* 16px: no zoom on iOS focus */
@@ -127,14 +129,14 @@ h1, h2 { line-height: 1.2; }
   min-height: 2.75rem;
   padding: 0 1rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: var(--card);
   cursor: pointer;
 }
 .btn-count {
   min-width: 1.4rem;
   padding: 0 0.35rem;
-  border-radius: 999px;
+  border-radius: var(--radius-tag);
   background: var(--accent);
   color: var(--accent-ink);
   font-size: 0.8rem;
@@ -143,15 +145,15 @@ h1, h2 { line-height: 1.2; }
 .view-switch {
   grid-column: 1 / -1;
   position: relative;
-  isolation: isolate; /* the pill below stays behind the buttons, inside the switch */
+  isolation: isolate; /* the shape below stays behind the buttons, inside the switch */
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: 3px;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: var(--bg);
   border: 1px solid var(--line);
 }
-/* The white pill under the selected button: one shape that slides, with the same timing as the list/map strip. */
+/* The white shape under the selected button: one shape that slides, with the same timing as the list/map strip. */
 .view-switch::before {
   content: '';
   position: absolute;
@@ -160,7 +162,7 @@ h1, h2 { line-height: 1.2; }
   bottom: 3px;
   left: 3px;
   width: calc(50% - 3px);
-  border-radius: 999px;
+  border-radius: var(--radius-tag);
   background: var(--card);
   box-shadow: var(--shadow);
   transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -172,7 +174,7 @@ h1, h2 { line-height: 1.2; }
 .view-switch button {
   min-height: 2.25rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-tag);
   background: transparent;
   cursor: pointer;
 }
@@ -264,7 +266,7 @@ h1, h2 { line-height: 1.2; }
   right: 0.4rem;
   top: 0.4rem;
   padding: 0.05rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--radius-tag);
   background: rgb(255 255 255 / 92%);
   color: var(--ink);
   font-size: 0.7rem;
@@ -297,7 +299,7 @@ h1, h2 { line-height: 1.2; }
   align-items: center;
   gap: 0.35rem;
   padding: 0.1rem 0.55rem 0.1rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--radius-tag);
   background: color-mix(in srgb, var(--diff) 12%, #fff);
   color: var(--diff);
   font-size: 0.8rem;
@@ -329,7 +331,7 @@ h1, h2 { line-height: 1.2; }
   min-height: 2.5rem;
   padding: 0.3rem 0.8rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: var(--card);
   cursor: pointer;
 }
@@ -350,7 +352,7 @@ h1, h2 { line-height: 1.2; }
   margin: auto 0 0;
   padding: 0 1rem 1rem;
   border: 0;
-  border-radius: 18px 18px 0 0;
+  border-radius: 16px 16px 0 0;
   background: var(--card);
   overflow-y: auto;
   overscroll-behavior: contain; /* the scroll stays in the sheet at its ends */
@@ -372,7 +374,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   background: var(--card);
 }
 .sheet-head h2 { margin: 0; font-size: 1.15rem; }
-.sheet-close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 999px; background: var(--bg); font-size: 1.4rem; cursor: pointer; }
+.sheet-close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: var(--radius-control); background: var(--bg); font-size: 1.4rem; cursor: pointer; }
 .filters-sheet .filter-actions {
   position: sticky;
   bottom: -1rem; /* cover the dialog bottom padding too */
@@ -478,7 +480,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   top: 0.6rem;
   right: 0.6rem;
   padding: 0.1rem 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--radius-tag);
   background: rgb(0 0 0 / 55%);
   color: #fff;
   font-size: 0.8rem;
@@ -690,7 +692,7 @@ html.has-map-fs { overflow: hidden; }
   translate: -50% 0;
   margin: 0;
   padding: 0.35rem 0.8rem;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: rgb(27 42 34 / 75%);
   color: #fff;
   font-size: 0.85rem;
@@ -699,11 +701,11 @@ html.has-map-fs { overflow: hidden; }
 }
 @media (min-width: 40rem) {
   .route-map-wrap { margin: 1.5rem 0; }
-  .route-map { height: min(70dvh, 32rem); border-radius: 0.75rem; overflow: hidden; }
+  .route-map { height: min(70dvh, 32rem); border-radius: var(--radius); overflow: hidden; }
 }
 
 /* ---------- Route page: elevation profile ---------- */
-.profile { margin: 0 0 1.5rem; padding: 0.9rem 1rem 0.6rem; border-radius: 0.75rem; background: var(--card); box-shadow: var(--shadow); }
+.profile { margin: 0 0 1.5rem; padding: 0.9rem 1rem 0.6rem; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
 .profile-head h2 { margin: 0 0 0.6rem; font-size: 1.05rem; }
 .profile-chart {
   display: grid;
@@ -759,7 +761,7 @@ html.has-map-fs { overflow: hidden; }
   top: -0.35rem;
   translate: -50% -100%;
   padding: 0.15rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--radius-tag);
   background: var(--ink);
   color: #fff;
   font-size: 0.8rem;
@@ -783,7 +785,7 @@ html.has-map-fs { overflow: hidden; }
   flex: 1 1 18rem;
   padding: 0.75rem 1rem;
   border: 2px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
   background: var(--card);
 }
 .path-label { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
@@ -828,7 +830,7 @@ html.has-map-fs { overflow: hidden; }
   .tile a { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .tile-cover { aspect-ratio: 16 / 9; }
   .tile-body { padding: 0.75rem 1rem 0.9rem; }
-  .filters-sheet { max-width: 34rem; margin: auto; border-radius: 18px; }
+  .filters-sheet { max-width: 34rem; margin: auto; border-radius: 16px; }
   .page { padding: 1.5rem 2rem; }
   .carousel { margin: 0 0 1.25rem; }
   .carousel-track { border-radius: var(--radius); }
