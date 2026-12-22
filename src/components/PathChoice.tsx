@@ -7,8 +7,8 @@ import WaymarkIcon from './WaymarkIcon';
 
 /**
  * Choice between the main route and its variants (radio buttons). The map,
- * the profile and the figures follow the choice. Each variant has its text and
- * its GPX here, so the page says each thing about it once.
+ * the profile and the figures follow the choice. Each path has its GPX
+ * here, and each variant its text, so the page says each thing about it once.
  */
 export default function PathChoice(props: {
   paths: RoutePath[];
@@ -42,10 +42,8 @@ export default function PathChoice(props: {
                 </span>
                 <Show when={p.waymark}>{(w) => <WaymarkIcon waymark={w()} class="path-waymark" />}</Show>
               </label>
-              <Show when={p.summary}>
-                <p class="path-summary">{p.summary}</p>
-                <Show when={p.download}>{(d) => <DownloadLink download={d()} class="path-gpx" label="Trace GPX" />}</Show>
-              </Show>
+              <Show when={p.summary}>{(text) => <p class="path-summary">{text()}</p>}</Show>
+              <Show when={p.download}>{(d) => <DownloadLink download={d()} class="path-gpx" label="Trace GPX" />}</Show>
             </div>
           )}
         </For>

@@ -1,7 +1,7 @@
 import { Title } from '@solidjs/meta';
 import { useNavigate, type RouteDefinition, type RouteProps } from '@solidjs/router';
 import { httpStatus } from '@solidjs/web';
-import { createMemo, createSignal, For, onSettled, Show } from 'solid-js';
+import { createMemo, createSignal, onSettled, Show } from 'solid-js';
 import Carousel from '../../components/Carousel';
 import Icon from '../../components/Icon';
 import DownloadLink from '../../components/DownloadLink';
@@ -123,6 +123,15 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
                 </p>
               )}
             </Show>
+            {/* The figures above follow the selected path, and so does the GPX. */}
+            <div class="downloads">
+              <Show when={selected().download}>
+                {(d) => <DownloadLink download={d()} label={selected().id === MAIN_PATH ? 'Trace GPX' : 'GPX variante'} stacked />}
+              </Show>
+              <Show when={r().downloads.find((d) => d.kind === 'pdf')}>
+                {(d) => <DownloadLink download={d()} class="btn-ghost" label="Topoguide" stacked />}
+              </Show>
+            </div>
           </section>
 
           {/* Wide screens: the text on the left, the map and the profile stay in view on the right (CSS). */}
@@ -156,19 +165,6 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
               </Show>
             </div>
             <div class="route-text">
-              <section class="downloads" aria-label="Téléchargements">
-                <h2>Téléchargements</h2>
-                <ul>
-                  <For each={r().downloads}>
-                    {(d) => (
-                      <li>
-                        <DownloadLink download={d} />
-                      </li>
-                    )}
-                  </For>
-                </ul>
-              </section>
-
               {/* Our own Markdown from content/, rendered at build time: no visitor input. */}
               {/* oxlint-disable-next-line solid/no-innerhtml */}
               <article class="prose" innerHTML={r().html} onClick={onProseClick} />

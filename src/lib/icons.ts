@@ -14,7 +14,6 @@ export type IconName =
   | 'arrow-left'
   | 'arrow-right'
   | 'ascent'
-  | 'check'
   | 'chevron-left'
   | 'chevron-right'
   | 'clock'

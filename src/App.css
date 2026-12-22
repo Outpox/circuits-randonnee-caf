@@ -395,8 +395,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .back { margin: 0 0 0.5rem; }
 .back a { display: inline-flex; align-items: center; gap: 0.25rem; }
 .route h1 { margin: 0.2em 0; }
-.route .facts,
-.route .downloads {
+.route .facts {
   background: var(--card);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -406,8 +405,12 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0.5rem 1rem; margin: 0 0 0.5rem; }
 .stats dt { font-size: 0.75rem; color: var(--muted); }
 .stats dd { margin: 0; font-weight: 600; font-size: 1.125rem; }
-.downloads h2 { margin: 0 0 0.5rem; font-size: 1rem; }
-.downloads ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* GPX and topoguide: two equal buttons, under the figures; as wide as the box on a phone. */
+.downloads { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; margin-top: 1rem; }
+.dl-stacked { padding: 0.5rem; line-height: 1.25; }
+.dl-stacked .dl-text { font-weight: 600; }
+.dl-stacked small { display: block; font-size: 0.75rem; font-weight: 400; }
+.dl-stacked .dl-done { align-self: center; font-size: 0.875rem; }
 .prose { max-width: 70ch; }
 .prose li { margin-bottom: 0.5rem; }
 
@@ -788,6 +791,8 @@ html.has-map-fs { overflow: hidden; }
 .path-option {
   position: relative;
   flex: 1 1 18rem;
+  display: flex;
+  flex-direction: column;
   padding: 0.75rem 1rem;
   border: 2px solid var(--line);
   border-radius: var(--radius);
@@ -797,7 +802,7 @@ html.has-map-fs { overflow: hidden; }
 /* A tap anywhere on the card selects the path. */
 .path-label::after { content: ''; position: absolute; inset: 0; }
 .path-summary { margin: 0.5rem 0 0; font-size: 0.875rem; }
-.path-gpx { position: relative; z-index: 1; justify-items: start; margin-top: 0.25rem; padding: 0.25rem 0; color: var(--accent); font-size: 0.875rem; }
+.path-gpx { position: relative; z-index: 1; align-self: flex-start; justify-items: start; margin-top: auto; padding: 0.5rem 0 0.25rem; color: var(--accent); font-size: 0.875rem; }
 .path-option.is-missing { border-style: dashed; }
 .path-option.is-missing p { margin: 0.25rem 0 0; }
 .path-option input { position: absolute; opacity: 0; pointer-events: none; }
@@ -899,6 +904,20 @@ html.has-map-fs { overflow: hidden; }
   .tile-cover { aspect-ratio: 16 / 9; }
 }
 
+/* A finger needs a higher button. */
+@media (min-width: 48rem) and (pointer: coarse) { .facts .dl-stacked { min-height: 2.75rem; } }
+@media (min-width: 48rem) {
+  /* The figures, then the start and the waymark on one line, then the buttons. */
+  .route .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2rem; }
+  .facts > .stats, .facts > .downloads { flex: 0 0 100%; margin: 0; }
+  .facts > .start, .facts > .waymark-line { margin: 0; }
+  /* Quiet and low, on one line: the figures stay the first thing to read. */
+  .facts > .downloads { display: flex; }
+  .dl-stacked { min-height: 2.25rem; padding: 0.25rem 0.75rem; border-color: transparent; background: var(--accent-soft); color: var(--accent); font-size: 0.875rem; }
+  .dl-stacked small { display: inline; margin-left: 0.25rem; }
+  .dl-stacked:hover { border-color: var(--accent); }
+}
+
 /* ---------- Route page: the map stays next to the text ---------- */
 @media (min-width: 64rem) {
   .page.route { max-width: 84rem; }
@@ -912,7 +931,7 @@ html.has-map-fs { overflow: hidden; }
   /* The map takes the height that the profile leaves. */
   .route-visuals .route-map { height: calc(100dvh - 18rem); min-height: 16rem; }
   .route-visuals .profile { margin: 0; }
-  .route-text .downloads { margin-top: 0; }
+  .route-text .prose > h2:first-child { margin-top: 0; }
 }
 
 /* Steps of the itinerary: numbered circles, the same in the text and on the map. */

@@ -133,8 +133,8 @@ same number of steps.
 
 Variants: a route can have any number. Each `variante-<id>.gpx` is a full route of
 its own, from the start to the end (not only the part that differs). With the file,
-the route page shows a "Parcours" choice above the map, with the text and the GPX of
-each variant: the selected path is solid
+the route page shows a "Parcours" choice above the map, with the GPX of each path and
+the text of each variant (the GPX button in the facts box follows the choice): the selected path is solid
 green on the map, the others dashed grey (a click on one selects it), and the
 figures and the elevation profile follow the choice. The link keeps it
 (`?variante=<id>`). The overview map shows the variants as dashed lines,

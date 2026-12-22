@@ -13,6 +13,8 @@ type Props = {
   class?: string;
   /** Short text in place of the download's own label, which stays for screen readers. */
   label?: string;
+  /** Large button: the size on a second line. */
+  stacked?: boolean;
 };
 
 export default function DownloadLink(props: Props) {
@@ -23,13 +25,27 @@ export default function DownloadLink(props: Props) {
   );
 }
 
+function Text(props: Props) {
+  return (
+    <Show when={props.label} fallback={props.download.label}>
+      <span aria-hidden="true">{props.label}</span>
+      <span class="visually-hidden">{props.download.label}</span>
+    </Show>
+  );
+}
+
+function Size(props: Props) {
+  const size = () => formatBytes(props.download.bytes);
+  return <small>{!props.stacked ? `(${size()})` : props.download.kind === 'pdf' ? `PDF, ${size()}` : size()}</small>;
+}
+
 /** A PDF opens in a new tab: the browser shows it, and the visitor can save it from there. */
 function PdfLink(props: Props) {
   return (
-    <a class={[props.class ?? 'btn', 'dl']} href={asset(props.download.href)} target="_blank" rel="noopener">
+    <a class={[props.class ?? 'btn', 'dl', { 'dl-stacked': !!props.stacked }]} href={asset(props.download.href)} target="_blank" rel="noopener">
       <span class="dl-text">
-        {props.download.label} <small>({formatBytes(props.download.bytes)})</small>{' '}
-        <Icon name="external" />
+        <Text {...props} /> <Icon name="external" />
+        <Size {...props} />
         <span class="visually-hidden"> (nouvel onglet)</span>
       </span>
     </a>
@@ -50,24 +66,20 @@ function FileLink(props: Props) {
 
   return (
     <a
-      class={[props.class ?? 'btn', 'dl', { 'is-started': started() }]}
+      class={[props.class ?? 'btn', 'dl', { 'dl-stacked': !!props.stacked, 'is-started': started() }]}
       href={asset(props.download.href)}
       download
       onClick={onClick}
     >
       {/* Both texts share one grid cell, so the button keeps its width when the text changes. */}
       <span class="dl-text" aria-hidden={started() ? 'true' : undefined}>
-        <Show when={props.label} fallback={props.download.label}>
-          <span aria-hidden="true">{props.label}</span>
-          <span class="visually-hidden">{props.download.label}</span>
-        </Show>{' '}
-        <small>({formatBytes(props.download.bytes)})</small>
+        <Text {...props} /> <Size {...props} />
       </span>
       <span class="dl-done" aria-hidden="true">
-        <Icon name="check" /> Téléchargement lancé
+        Téléchargement…
       </span>
       <span class="visually-hidden" aria-live="polite">
-        {started() ? 'Téléchargement lancé' : ''}
+        {started() ? 'Téléchargement…' : ''}
       </span>
     </a>
   );
