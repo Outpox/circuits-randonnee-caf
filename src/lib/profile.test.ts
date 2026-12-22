@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nearestByKm, nearestByPosition, niceStep, profilePaths, profileScale, stepsOnProfile, toPercent } from './profile';
+import { isMinorTick, nearestByKm, nearestByPosition, niceStep, profilePaths, profileScale, stepsOnProfile, toPercent } from './profile';
 import type { ProfilePoint } from './types';
 
 /** A profile of n points at equal distance up to `km`, with the given elevations repeated. */
@@ -11,13 +11,19 @@ describe('profileScale', () => {
     const s = profileScale(make(12.7, [267, 300, 422, 350, 267]));
     expect(s.yTicks).toEqual([250, 300, 350, 400, 450]);
     expect([s.yMin, s.yMax]).toEqual([250, 450]);
-    expect(s.xTicks).toEqual([0, 2.1, 4.2, 6.4, 8.5, 10.6, 12.7]); // start, total, equal steps
+    expect(s.xTicks).toEqual([0, 2, 4, 6, 8, 10, 12.7]); // round steps, then the total
     expect(s.xMax).toBe(12.7);
   });
 
-  it('divides the distance axis in equal steps from the start to the total', () => {
-    expect(profileScale(make(10.7, [200, 300])).xTicks).toEqual([0, 1.8, 3.6, 5.4, 7.1, 8.9, 10.7]);
+  it('ends the distance axis with the total, and leaves out a step too close to it', () => {
+    expect(profileScale(make(10.7, [200, 300])).xTicks).toEqual([0, 2, 4, 6, 8, 10.7]);
     expect(profileScale(make(12, [200, 300])).xTicks).toEqual([0, 2, 4, 6, 8, 10, 12]);
+    expect(profileScale(make(6.7, [200, 300])).xTicks).toEqual([0, 1, 2, 3, 4, 5, 6, 6.7]);
+  });
+
+  it('leaves out every second label on a phone, and one too near the total', () => {
+    const s = profileScale(make(14.9, [200, 300]));
+    expect(s.xTicks.filter((_, i) => !isMinorTick(i, s))).toEqual([0, 4, 8, 14.9]);
   });
 
   it('shows at least 100 m of elevation, so a flat route looks flat', () => {

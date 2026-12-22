@@ -1,6 +1,6 @@
 import { createMemo, For, Show } from 'solid-js';
 import { formatKm } from '../lib/format';
-import { nearestByKm, profilePaths, profileScale, toPercent } from '../lib/profile';
+import { isMinorTick, nearestByKm, profilePaths, profileScale, toPercent } from '../lib/profile';
 import type { ProfilePoint } from '../lib/types';
 
 export interface ElevationProfileProps {
@@ -140,7 +140,7 @@ export default function ElevationProfile(props: ElevationProfileProps) {
               <span
                 style={{ left: `${(km / scale().xMax) * 100}%` }}
                 data-align={i() === 0 ? 'start' : i() === scale().xTicks.length - 1 ? 'end' : 'middle'}
-                data-minor={i() % 2 === 1 ? '' : undefined}
+                data-minor={isMinorTick(i(), scale()) ? '' : undefined}
               >
                 {fmtKmTick(km, i() === scale().xTicks.length - 1)}
               </span>

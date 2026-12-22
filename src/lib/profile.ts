@@ -15,8 +15,9 @@ export function niceStep(range: number, maxTicks: number, steps: number[]): numb
 }
 
 const Y_STEPS = [10, 20, 25, 50, 100, 200, 250, 500, 1000];
-/** Equal parts of the distance axis. Even, so that a phone can show every second label. */
-export const X_PARTS = 6;
+const X_STEPS = [0.5, 1, 2, 5, 10];
+/** At most this many steps on the distance axis (a route of 14,9 km has steps of 2 km). */
+const MAX_X_STEPS = 9;
 /** A flat route must look flat: the elevation axis shows at least this range. */
 const MIN_Y_RANGE = 100;
 
@@ -36,10 +37,18 @@ export function profileScale(profile: ProfilePoint[]): ProfileScale {
   for (let y = yMin; y <= yMax; y += yStep) yTicks.push(y);
 
   const xMax = profile[profile.length - 1][0];
-  // The start, the total, and equal steps between them (a phone shows every second one).
+  // Round steps from the start, then the total. A step too close to the total is left out: the labels would touch.
+  const xStep = niceStep(xMax, MAX_X_STEPS, X_STEPS);
   const xTicks: number[] = [];
-  for (let k = 0; k <= X_PARTS; k++) xTicks.push(Math.round(((xMax * k) / X_PARTS) * 10 + 1e-9) / 10); // 1e-9: 6.35 must round up, not to 6.3
+  for (let x = 0; x < xMax - 0.6 * xStep; x += xStep) xTicks.push(x);
+  xTicks.push(Math.round(xMax * 10 + 1e-9) / 10); // 1e-9: 6.35 must round up, not to 6.3
   return { yMin, yMax, yTicks, xMax, xTicks };
+}
+
+/** Labels that a phone leaves out: every second one, and one too near the total. */
+export function isMinorTick(i: number, s: ProfileScale): boolean {
+  if (i === s.xTicks.length - 1) return false;
+  return i % 2 === 1 || s.xMax - s.xTicks[i] < 0.22 * s.xMax;
 }
 
 /** Position of a point in percent of the plot: x from the left, y from the top. */
