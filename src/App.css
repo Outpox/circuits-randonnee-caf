@@ -81,10 +81,7 @@ h1, h2 { line-height: 1.2; }
 .dl-done { visibility: hidden; font-weight: 600; }
 .is-started .dl-text { visibility: hidden; }
 .is-started .dl-done { visibility: visible; }
-.btn.is-started { background: #2e8b3d; border-color: #2e8b3d; }
-.btn-ghost.is-started { color: #2e8b3d; border-color: #2e8b3d; }
 .btn-ghost { background: transparent; color: var(--accent); }
-.btn small { opacity: 0.85; }
 .link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
 
 /* ---------- Home: hero ---------- */
@@ -294,7 +291,7 @@ h1, h2 { line-height: 1.2; }
   white-space: nowrap;
 }
 .difficulty-facile { --diff: #2b7a3a; }
-.difficulty-moderee { --diff: #b35c00; }
+.difficulty-moderee { --diff: #9f5200; }
 .difficulty-difficile { --diff: #c0262d; }
 .difficulty-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 0.75rem; }
 .difficulty-bars > span { width: 3px; border-radius: 1px; background: color-mix(in srgb, var(--diff) 30%, #fff); }
@@ -323,7 +320,7 @@ h1, h2 { line-height: 1.2; }
 }
 .chip[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .chip:disabled { opacity: 0.4; cursor: default; }
-.chip-count { font-size: 0.75rem; opacity: 0.7; }
+.chip-count { font-size: 0.75rem; }
 /* Difficulty chips: the colour of the level; full colour when picked. */
 .chip-difficulty { color: var(--diff); border-color: color-mix(in srgb, var(--diff) 45%, #fff); }
 .chip-difficulty[aria-pressed='true'] { background: var(--diff); border-color: var(--diff); color: #fff; }
