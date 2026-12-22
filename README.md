@@ -91,7 +91,7 @@ start:
   label: Parking de la place du Souvenir Français, Houdemont
   # lat/lon: optional, default is the first GPX point
 tags: [forêt, patrimoine]
-waymark: anneau bleu           # optional, painted signs to follow (club list, column "Balisage")
+waymark: anneau bleu           # optional, painted signs to follow, also on the tile (club list, column "Balisage")
                                # shapes: anneau, disque, croix, chevalet (X), rectangle;
                                # colours: bleu, jaune, vert, rouge; two signs: "chevalet vert et disque vert"
 months: [4, 5, 6, 7, 8, 9, 10] # optional, recommended months

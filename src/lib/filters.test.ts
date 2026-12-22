@@ -5,7 +5,7 @@ import type { RouteSummary } from './types';
 const route = (over: Partial<RouteSummary>): RouteSummary => ({
   slug: 'x', title: 'X', summary: '', commune: 'Nancy', duration: 120, loop: true,
   distanceKm: 10, gain: 300, loss: 300, minEle: 200, maxEle: 400,
-  difficulty: 'moderee', tags: [], months: [],
+  difficulty: 'moderee', waymark: null, tags: [], months: [],
   start: { lat: 48, lon: 6, label: '' }, bbox: [6, 48, 6.1, 48.1], line: [], cover: null, variants: [],
   ...over,
 });

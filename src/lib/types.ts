@@ -74,6 +74,8 @@ export interface RouteSummary {
   maxEle: number;
   /** From the club list; null when it gives none. */
   difficulty: Difficulty | null;
+  /** Painted signs of the main route; null when the club list gives none. */
+  waymark: Waymark | null;
   tags: string[];
   /** Recommended months, 1 to 12. Empty means all year. */
   months: number[];
@@ -106,6 +108,4 @@ export interface RouteDetail extends RouteSummary {
   /** All photos, the cover first, then the others in file-name order. */
   photos: Photo[];
   variants: VariantDetail[];
-  /** Painted signs of the main route; null when the club list gives none. */
-  waymark: Waymark | null;
 }

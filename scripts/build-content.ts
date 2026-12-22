@@ -181,6 +181,7 @@ async function buildRoute(slug: string): Promise<Built> {
     minEle: stats.minEle,
     maxEle: stats.maxEle,
     difficulty: fm.difficulty,
+    waymark: fm.waymark,
     tags: fm.tags,
     months: fm.months,
     start: {
@@ -207,7 +208,6 @@ async function buildRoute(slug: string): Promise<Built> {
     downloads,
     photos,
     variants,
-    waymark: fm.waymark,
   };
 
   if (!fm.waymark) warnings.push('no waymark (add "waymark: anneau bleu" to index.md)');

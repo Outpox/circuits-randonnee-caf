@@ -4,6 +4,7 @@ import { showLoops } from '../lib/routes';
 import type { RouteSummary } from '../lib/types';
 import { asset, paths, srcset } from '../router';
 import Icon from './Icon';
+import WaymarkIcon from './WaymarkIcon';
 import DifficultyBadge from './DifficultyBadge';
 
 /**
@@ -43,6 +44,7 @@ export default function RouteTile(props: {
               />
             )}
           </Show>
+          <Show when={props.route.waymark}>{(w) => <WaymarkIcon waymark={w()} class="tile-waymark" />}</Show>
           <Show when={showLoops && props.route.loop}>
             <span class="tile-badge">Boucle</span>
           </Show>
@@ -56,6 +58,7 @@ export default function RouteTile(props: {
             </Show>
           </h2>
           <p class="tile-commune">{props.route.commune}</p>
+          <p class="tile-summary">{props.route.summary}</p>
           <dl class="tile-stats">
             <div><dt>Distance</dt><dd>{formatKm(props.route.distanceKm)}</dd></div>
             <div><dt>D+</dt><dd><Icon name="ascent" />{formatMeters(props.route.gain)}</dd></div>

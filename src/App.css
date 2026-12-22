@@ -225,6 +225,9 @@ h1, h2 { line-height: 1.2; }
 
 /* ---------- Tiles: a compact row on a phone ---------- */
 .tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+/* The painted sign to follow, on the photo as on the tree. */
+.tile-waymark { position: absolute; left: 0.5rem; top: 0.5rem; font-size: 1.15rem; }
+.tile { display: grid; } /* tiles of one row have the same height */
 .tile a {
   display: grid;
   grid-template-columns: 7.5rem 1fr;
@@ -257,7 +260,7 @@ h1, h2 { line-height: 1.2; }
 .tile-cover img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .tile-badge {
   position: absolute;
-  left: 0.4rem;
+  right: 0.4rem;
   top: 0.4rem;
   padding: 0.05rem 0.45rem;
   border-radius: 999px;
@@ -269,6 +272,17 @@ h1, h2 { line-height: 1.2; }
 .tile-body { padding: 0.55rem 0.75rem 0.6rem; min-width: 0; }
 .tile-body h2 { margin: 0; font-size: 1.05rem; }
 .tile-commune { margin: 0 0 0.3rem; color: var(--muted); font-size: 0.85rem; }
+/* Two lines at most; the route page has the full text. */
+.tile-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
 .tile-stats { display: flex; flex-wrap: wrap; gap: 0 0.9rem; margin: 0 0 0.35rem; font-size: 0.9rem; }
 .tile-stats dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .tile-stats dd { margin: 0; font-weight: 600; }
