@@ -9,11 +9,13 @@ import ElevationProfile from '../../components/ElevationProfile';
 import DifficultyBadge from '../../components/DifficultyBadge';
 import WaymarkIcon from '../../components/WaymarkIcon';
 import PathChoice from '../../components/PathChoice';
+import ShareTags from '../../components/ShareTags';
 import RouteMap from '../../components/RouteMap';
 import { formatDuration, formatKm, formatMeters } from '../../lib/format';
 import { cameFromHome } from '../../lib/nav';
 import { findPath, MAIN_PATH, routePaths } from '../../lib/paths';
 import { stepsOnProfile } from '../../lib/profile';
+import { shareDescription, shareTitle } from '../../lib/share';
 import { getRouteDetail, showLoops } from '../../lib/routes';
 import { paths } from '../../router';
 
@@ -84,6 +86,13 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
       {(r) => (
         <main class="page route">
           <Title>{`${r().title} - Sentiers du CAF Nancy`}</Title>
+          <ShareTags
+            title={shareTitle(r())}
+            description={shareDescription(r())}
+            path={`circuits/${r().slug}/`}
+            image={`routes/${r().slug}/share.jpg`}
+            imageAlt={`Tracé du ${r().title}`}
+          />
           {/* Desktop: a plain link at the top. Touch screens: a round button at the bottom right, under the thumb (CSS). */}
           <p class="back">
             <a href={paths()} onClick={back}>

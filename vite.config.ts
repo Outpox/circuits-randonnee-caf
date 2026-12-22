@@ -4,9 +4,12 @@ import solid from '@solidjs/vite-plugin';
 
 // Sub-path on GitHub Pages ("/<repo>/") until the site gets its own domain.
 const base = process.env.BASE_PATH ?? '/';
+// Where the site is published: link previews need full addresses. Change it here if the site moves.
+const origin = process.env.SITE_ORIGIN ?? 'https://outpox.github.io';
 
 export default defineConfig({
   base,
+  define: { 'import.meta.env.VITE_SITE_ORIGIN': JSON.stringify(origin) },
   plugins: [
     // SSR start mode: `vite build` emits dist/server (a request handler) and
     // dist/client. scripts/prerender.ts then renders every route to static HTML.

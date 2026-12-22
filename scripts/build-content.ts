@@ -3,8 +3,8 @@
  *   src/generated/routes.json          summaries for the home page (small, loaded up front)
  *   src/generated/routes/<slug>.json   full data for one route page (code-split, loaded on demand)
  *   src/generated/site.json            site-wide data (hero photo)
- *   public/routes/<slug>/...           files to download (GPX without timestamps, PDF) and photo sizes
- *   public/site/...                    site-wide photo sizes
+ *   public/routes/<slug>/...           files to download (GPX without timestamps, PDF), photo sizes and share.jpg (link preview)
+ *   public/site/...                    site-wide photo sizes and share.jpg
  *
  * Run: node scripts/build-content.ts
  */
@@ -18,6 +18,7 @@ import { computeStats, elevationProfile, parseGpx, round, simplify, stepsFrom, s
 import { numberSteps } from './lib/steps.ts';
 import { boxHistory } from './lib/history.ts';
 import { processPhoto } from './lib/photos.ts';
+import { shareOverlay, writeShareImage } from './lib/shareImage.ts';
 import type { Download, Photo, ProfilePoint, RouteDetail, RouteSummary, VariantDetail } from '../src/lib/types.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -101,10 +102,12 @@ async function buildRoute(slug: string): Promise<Built> {
 
   const photos: Photo[] = [];
   const photoDir = join(dir, 'photos');
+  let coverFile: string | null = null;
   if (existsSync(photoDir)) {
     const files = readdirSync(photoDir).filter((f) => PHOTO_EXT.has(extname(f).toLowerCase())).sort();
     // The cover goes first: cover.* if there is one, else the first file.
     const c = files.find((p) => p.startsWith('cover.')) ?? files[0];
+    coverFile = c ? join(photoDir, c) : null;
     const ordered = c ? [c, ...files.filter((f) => f !== c)] : [];
     for (const f of ordered) {
       photos.push(await processPhoto(join(photoDir, f), join(out, 'photos'), `${base}/photos`, fm.captions[f] ?? ''));
@@ -113,6 +116,9 @@ async function buildRoute(slug: string): Promise<Built> {
       if (!files.includes(name)) throw new ContentError(`captions: no photo named "${name}" in photos/`);
     }
   }
+
+  // The image of a shared link (ShareTags.tsx).
+  await writeShareImage(coverFile, join(out, 'share.jpg'), shareOverlay(simplify(points, DETAIL_TOLERANCE), fm.waymark));
 
   // Variants: variante-<id>.gpx next to trace.gpx. Without the file, the page shows the text and "GPX à venir".
   const variants: VariantDetail[] = [];
@@ -216,6 +222,8 @@ async function buildRoute(slug: string): Promise<Built> {
 
 async function buildSite(): Promise<{ hero: Photo | null }> {
   const hero = ['hero.jpg', 'hero.jpeg', 'hero.png', 'hero.webp'].map((f) => join(SITE, f)).find(existsSync);
+  mkdirSync(PUBLIC_SITE, { recursive: true });
+  await writeShareImage(hero ?? null, join(PUBLIC_SITE, 'share.jpg'));
   // Low quality is fine: the hero sits under a dark gradient and text.
   return { hero: hero ? await processPhoto(hero, PUBLIC_SITE, 'site', '', 45) : null };
 }

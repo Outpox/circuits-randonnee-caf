@@ -4,6 +4,7 @@ import { createEffect, createMemo, createSignal, flush, For, onSettled, Show } f
 import FilterPanel from '../components/FilterPanel';
 import OverviewMap from '../components/OverviewMap';
 import Icon from '../components/Icon';
+import ShareTags from '../components/ShareTags';
 import RouteTile from '../components/RouteTile';
 import { activeCount, applyFilters, emptyFilters, fromQuery, optionCounts, toQuery, type FilterState } from '../lib/filters';
 import { routes, showLoops, site } from '../lib/routes';
@@ -13,6 +14,9 @@ import { asset, paths, srcset } from '../router';
 
 /** Width from which filters, list and map show side by side (keep in step with App.css). */
 const WIDE = '(min-width: 64rem)';
+
+/** Under the title, and in the preview of a shared link. */
+const intro = `${routes.length} circuits balisés et entretenus par les bénévoles du CAF Nancy, avec traces GPX et topoguides.`;
 
 /** localStorage: "1" when the visitor opened the filter column (wide screens). */
 const FILTERS_OPEN_KEY = 'caf-filters-open';
@@ -138,6 +142,13 @@ export default function Home() {
   return (
     <main class="home">
       <Title>Sentiers du CAF Nancy</Title>
+      <ShareTags
+        title="Sentiers du Club Alpin Français de Nancy"
+        description={intro}
+        path=""
+        image="site/share.jpg"
+        imageAlt="Vue sur la vallée de la Moselle"
+      />
 
       <section class="hero">
         <Show when={site.hero}>
@@ -156,8 +167,7 @@ export default function Home() {
         <div class="hero-text">
           <h1>Sentiers du Club Alpin Français de Nancy</h1>
           <p>
-            {routes.length} circuits balisés et entretenus par les bénévoles du CAF Nancy, avec traces GPX et
-            topoguides.
+            {intro}
           </p>
         </div>
       </section>

@@ -5,7 +5,7 @@
  *
  * Run after `vite build`: node scripts/prerender.ts
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -30,6 +30,21 @@ const pages: [string, string, number][] = [
   ['__not-found__', '404.html', 404],
 ];
 
+/**
+ * What a page misses for the preview of a shared link (src/components/ShareTags.tsx).
+ * Nobody sees a missing tag in the browser, so the build must stop on it.
+ */
+function previewErrors(html: string): string[] {
+  const og = (name: string) => new RegExp(`<meta[^>]*property="og:${name}"[^>]*content="([^"]+)"`).exec(html)?.[1];
+  const errors = ['title', 'description', 'url', 'image'].filter((name) => !og(name)).map((name) => `no og:${name}`);
+  const image = og('image');
+  if (image) {
+    const path = new URL(image).pathname;
+    if (!path.startsWith(BASE) || !existsSync(join(CLIENT, path.slice(BASE.length)))) errors.push(`og:image: no file for ${image}`);
+  }
+  return errors;
+}
+
 let failed = 0;
 for (const [path, file, expected] of pages) {
   const url = `http://localhost${BASE}${path}`;
@@ -39,6 +54,10 @@ for (const [path, file, expected] of pages) {
     console.error(`  error    ${url}: status ${res.status}, expected ${expected}`);
     failed++;
     continue;
+  }
+  for (const e of expected === 200 ? previewErrors(html) : []) {
+    console.error(`  error    ${url}: ${e}`);
+    failed++;
   }
   const out = join(CLIENT, file);
   mkdirSync(dirname(out), { recursive: true });

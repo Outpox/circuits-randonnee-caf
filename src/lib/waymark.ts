@@ -30,6 +30,9 @@ export const PAINT: Record<Color, string> = {
   rouge: '#e0262b',
 };
 
+/** A cross with arms 4.6 wide and 16 long, centred on a plate of 24 x 24. */
+export const CROSS = 'M9.7 4h4.6v5.7H20v4.6h-5.7V20H9.7v-5.7H4V9.7h5.7Z';
+
 /** Colour words with their feminine form: "croix verte", "anneau vert". */
 const COLOR_WORDS: Record<string, Color> = {
   bleu: 'bleu', bleue: 'bleu',

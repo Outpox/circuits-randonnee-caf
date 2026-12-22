@@ -1,11 +1,9 @@
 import { For, Match, Switch } from 'solid-js';
-import { PAINT, type Mark, type Waymark } from '../lib/waymark';
+import { CROSS, PAINT, type Mark, type Waymark } from '../lib/waymark';
 
 /** Size of one sign's plate, in SVG units. */
 const S = 24;
 const C = S / 2;
-/** A cross with arms 4.6 wide and 16 long, centred on the plate. */
-const CROSS = 'M9.7 4h4.6v5.7H20v4.6h-5.7V20H9.7v-5.7H4V9.7h5.7Z';
 
 function Sign(props: { mark: Mark; x: number }) {
   const paint = () => PAINT[props.mark.color];

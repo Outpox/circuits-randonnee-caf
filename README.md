@@ -155,6 +155,19 @@ build stops if a route still has it.
 field or a bad duration). It prints a warning for a route without a rating, with a placeholder rating, or
 without a photo.
 
+## Previews of shared links
+
+WhatsApp, Signal, Facebook and the others read the `og:` tags of each page
+(`src/components/ShareTags.tsx`). The build makes the image of each circuit,
+`share.jpg` (1200 x 630): the cover photo with the trace and the waymark. The home page
+uses `content/site/hero.jpg`. The prerender stops if a page misses a tag or its image.
+
+The tags need full addresses. If the site moves, change `origin` in `vite.config.ts`
+(or set `SITE_ORIGIN` for the build).
+
+The apps keep a preview for some time: after a change, an old link can still show the
+old one.
+
 ## How the build works
 
 1. `scripts/build-content.ts` reads `content/` and writes:
