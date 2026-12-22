@@ -642,6 +642,18 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .is-topo path[stroke='#1f6f50'] { stroke: #1d4ed8; }
 .is-topo path[fill='#1f6f50'] { fill: #1d4ed8; }
 
+/* Overview map: the letter of each circuit at its start point. */
+.leaflet-marker-icon.start-label {
+  display: grid; place-items: center;
+  box-sizing: border-box;
+  border: 2px solid #fff; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font: 600 12px/1 system-ui, sans-serif;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+.is-topo .leaflet-marker-icon.start-label { background: #1d4ed8; }
+.leaflet-marker-icon.start-label.is-hi { background: var(--hi); }
+
 /* Map buttons: icons from src/icons/, centred on whole pixels (the font "+" looked 1 px too wide). */
 .leaflet-control-zoom a,
 .map-fs-btn { display: grid !important; place-items: center; color: var(--ink) !important; }

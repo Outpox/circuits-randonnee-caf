@@ -137,7 +137,8 @@ the route page shows a "Parcours" choice above the map, with the text and the GP
 each variant: the selected path is solid
 green on the map, the others dashed grey (a click on one selects it), and the
 figures and the elevation profile follow the choice. The link keeps it
-(`?variante=<id>`). The overview map shows the variants as dashed lines. Without the
+(`?variante=<id>`). The overview map shows the variants as dashed lines,
+and the letter of each circuit at its start point. Without the
 file, the page shows the text, the figures from the front matter and
 "Trace GPX à venir".
 

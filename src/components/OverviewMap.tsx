@@ -3,13 +3,14 @@ import type * as Leaflet from 'leaflet';
 import { createEffect, createSignal, onSettled } from 'solid-js';
 import { formatKm, formatMeters } from '../lib/format';
 import { iconSvg } from '../lib/icons';
-import { addFullscreenControl, addResetViewControl, createIgnMap, GREEN, HIT, LINE, LINE_HI, ORANGE, toLatLng, VARIANT, VARIANT_HI } from '../lib/ign';
+import { addFullscreenControl, addResetViewControl, createIgnMap, HIT, LINE, LINE_HI, toLatLng, VARIANT, VARIANT_HI } from '../lib/ign';
+import { startLabels, type StartLabel } from '../lib/startLabels';
 import type { RouteSummary } from '../lib/types';
 import { asset, paths, srcset } from '../router';
 
 interface RouteLayers {
   line: Leaflet.Polyline;
-  start: Leaflet.CircleMarker;
+  start: Leaflet.Marker;
   variants: Leaflet.Polyline[];
   hits: Leaflet.Polyline[];
 }
@@ -30,6 +31,18 @@ export interface OverviewMapProps {
   onHighlight: (slug: string | null) => void;
   onOpen: (slug: string) => void;
 }
+
+/** Size of a start label, and the distance between two labels of one start, in pixels. */
+const LABEL = 24;
+const LABEL_STEP = 26;
+
+const labelIcon = (L: typeof Leaflet, l: StartLabel) =>
+  L.divIcon({
+    className: 'start-label',
+    html: l.text,
+    iconSize: [LABEL, LABEL],
+    iconAnchor: [LABEL / 2 - l.offset * LABEL_STEP, LABEL / 2],
+  });
 
 /** The small card in the popup: photo, title, figures, link. Built with DOM calls, so no text is parsed as HTML. */
 function popupCard(r: RouteSummary, onOpen: (slug: string) => void): HTMLElement {
@@ -118,13 +131,8 @@ export default function OverviewMap(props: OverviewMapProps) {
       const layers: Ctx['layers'] = new Map();
       for (const r of props.routes) {
         const line = L.polyline(toLatLng(r.line), { ...LINE, interactive: false });
-        const start = L.circleMarker([r.start.lat, r.start.lon], {
-          radius: 8,
-          color: '#fff',
-          weight: 2,
-          fillColor: GREEN,
-          fillOpacity: 1,
-        });
+        // The letter of the circuit; its icon is set with the filters (see below). The list has a link for the keyboard.
+        const start = L.marker([r.start.lat, r.start.lon], { keyboard: false, riseOnHover: true });
         const variantLines = r.variants.flatMap((v) => (v.line ? [toLatLng(v.line)] : []));
         const variants = variantLines.map((ll) => L.polyline(ll, { ...VARIANT, interactive: false }));
         // The visible lines take no events: the wide invisible lines above them do.
@@ -176,6 +184,8 @@ export default function OverviewMap(props: OverviewMapProps) {
     () => ({ c: ctx(), visible: props.visible }),
     ({ c, visible }) => {
       if (!c) return;
+      // Only the visible routes share a row, so a filter leaves no hole in it.
+      for (const l of startLabels(props.routes.filter((r) => visible.has(r.slug)))) c.layers.get(l.slug)?.start.setIcon(labelIcon(c.L, l));
       for (const [slug, { line, start, variants, hits }] of c.layers) {
         for (const layer of [line, ...variants, ...hits, start]) {
           if (visible.has(slug)) layer.addTo(c.map);
@@ -199,18 +209,19 @@ export default function OverviewMap(props: OverviewMapProps) {
 
   // Orange: the route under the mouse in the list, else the selected one.
   createEffect(
-    () => ({ c: ctx(), hi: props.highlight ?? selected() }),
+    // props.visible: a filter makes new icons, which need the class again.
+    () => ({ c: ctx(), hi: props.highlight ?? selected(), visible: props.visible }),
     ({ c, hi }) => {
       if (!c) return;
       for (const [slug, { line, start, variants }] of c.layers) {
         const on = slug === hi;
         line.setStyle(on ? LINE_HI : LINE);
         for (const v of variants) v.setStyle(on ? VARIANT_HI : VARIANT);
-        start.setStyle({ fillColor: on ? ORANGE : GREEN });
+        start.getElement()?.classList.toggle('is-hi', on);
+        start.setZIndexOffset(on ? 1000 : 0);
         if (on) {
           for (const v of variants) v.bringToFront();
           line.bringToFront();
-          start.bringToFront();
         }
       }
     },
