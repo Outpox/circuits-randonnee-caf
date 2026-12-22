@@ -15,8 +15,8 @@ waymark: anneau bleu
 # Difficulté (liste du club, colonne « Difficulté ») : facile, modérée ou difficile.
 difficulty: facile
 captions:
-  cover.jpg: Panneau d'accueil de la Cité d'Affrique
-  remparts-cite-affrique.jpg: Les remparts de la Cité d'Affrique
+  cover.jpg: Les remparts de la Cité d'Affrique
+  panneau-cite-affrique.jpg: Panneau d'accueil de la Cité d'Affrique
 ---
 
 ## Itinéraire
