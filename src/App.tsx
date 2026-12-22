@@ -25,7 +25,7 @@ export default function App() {
           <Title>Sentiers du CAF Nancy</Title>
           <header class="site-header">
             <a class="brand" href={paths()}>
-              Sentiers du Club Alpin Français de Nancy
+              CAF Nancy
             </a>
           </header>
           <Loading fallback={<main class="page">Chargement…</main>}>{props.children}</Loading>
