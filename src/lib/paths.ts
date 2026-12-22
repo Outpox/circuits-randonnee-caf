@@ -10,6 +10,8 @@ export interface RoutePath {
   /** "" for the main route, else the variant id (also used in the URL: ?variante=<id>). */
   id: string;
   title: string;
+  /** What differs from the main route; null for the main route. */
+  summary: string | null;
   distanceKm: number;
   gain: number;
   loss: number;
@@ -31,6 +33,7 @@ export function routePaths(r: RouteDetail): RoutePath[] {
   const main: RoutePath = {
     id: MAIN_PATH,
     title: 'Circuit complet',
+    summary: null,
     distanceKm: r.distanceKm,
     gain: r.gain,
     loss: r.loss,
@@ -48,6 +51,7 @@ export function routePaths(r: RouteDetail): RoutePath[] {
     variants.push({
       id: v.id,
       title: v.title,
+      summary: v.summary,
       distanceKm: v.distanceKm,
       gain: v.gain,
       loss: v.loss,

@@ -768,16 +768,19 @@ html.has-map-fs { overflow: hidden; }
 .path-options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .path-option {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  flex: 1 1 14rem;
-  padding: 0.55rem 0.8rem;
+  flex: 1 1 18rem;
+  padding: 0.75rem 1rem;
   border: 2px solid var(--line);
   border-radius: 0.75rem;
   background: var(--card);
-  cursor: pointer;
 }
+.path-label { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
+/* A tap anywhere on the card selects the path. */
+.path-label::after { content: ''; position: absolute; inset: 0; }
+.path-summary { margin: 0.5rem 0 0; font-size: 0.9rem; }
+.path-gpx { position: relative; z-index: 1; justify-items: start; margin-top: 0.25rem; padding: 0.25rem 0; color: var(--accent); font-size: 0.9rem; }
+.path-option.is-missing { border-style: dashed; }
+.path-option.is-missing p { margin: 0.25rem 0 0; }
 .path-option input { position: absolute; opacity: 0; pointer-events: none; }
 .path-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .path-option.is-selected { border-color: #1f6f50; box-shadow: var(--shadow); }
@@ -792,15 +795,6 @@ html.has-map-fs { overflow: hidden; }
 .waymark { display: inline-block; vertical-align: middle; }
 .waymark-line { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0; }
 .waymark-line .waymark { font-size: 1.15rem; }
-.variant-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-
-/* ---------- Route page: variants ---------- */
-.variants ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
-.variant { background: var(--card); border-radius: 0 var(--radius) var(--radius) 0; /* square left corners: the dashed border stays straight */ box-shadow: var(--shadow); padding: 0.9rem 1rem; border-left: 4px dashed var(--accent); }
-.variant h3 { margin: 0 0 0.25rem; font-size: 1rem; }
-.variant p { margin: 0 0 0.4rem; }
-.variant-stats { font-weight: 600; }
-.variant-missing { color: var(--muted); font-style: italic; font-size: 0.9rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .tile a:active { transform: none; }

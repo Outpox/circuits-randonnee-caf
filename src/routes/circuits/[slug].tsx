@@ -64,9 +64,6 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
     void li.offsetWidth; // restart the animation
     li.classList.add('is-flash');
   };
-  const showMap = () => {
-    document.querySelector('.path-choice, .route-map-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
   // Back in history keeps the home page as the visitor left it; after a direct visit, open the home page.
   const back = (e: MouseEvent) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -121,8 +118,13 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
             </Show>
           </section>
 
-          <Show when={routeList().length > 1}>
-            <PathChoice paths={routeList()} selected={selected().id} onSelect={select} />
+          <Show when={r().variants.length > 0}>
+            <PathChoice
+              paths={routeList()}
+              selected={selected().id}
+              onSelect={select}
+              missing={r().variants.filter((v) => !routeList().some((p) => p.id === v.id))}
+            />
           </Show>
           <RouteMap
             route={r()}
@@ -155,46 +157,6 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
               </For>
             </ul>
           </section>
-
-          <Show when={r().variants.length > 0}>
-            <section class="variants" aria-label="Variantes">
-              <h2>Variante{r().variants.length > 1 ? 's' : ''}</h2>
-              <ul>
-                <For each={r().variants}>
-                  {(v) => (
-                    <li class="variant">
-                      <h3>{v.title}</h3>
-                      <p>{v.summary}</p>
-                      <Show when={v.distanceKm != null || v.gain != null}>
-                        <p class="variant-stats">
-                          <Show when={v.distanceKm != null}>{formatKm(v.distanceKm!)}</Show>
-                          <Show when={v.distanceKm != null && v.gain != null}> · </Show>
-                          <Show when={v.gain != null}>D+ {formatMeters(v.gain!)}</Show>
-                        </p>
-                      </Show>
-                      <Show when={v.download} fallback={<p class="variant-missing">Trace GPX à venir</p>}>
-                        {(d) => (
-                          <div class="variant-actions">
-                            <button
-                              type="button"
-                              class="btn-ghost"
-                              onClick={() => {
-                                select(v.id);
-                                showMap();
-                              }}
-                            >
-                              Voir sur la carte
-                            </button>
-                            <DownloadLink download={d()} class="btn-ghost" />
-                          </div>
-                        )}
-                      </Show>
-                    </li>
-                  )}
-                </For>
-              </ul>
-            </section>
-          </Show>
 
           {/* Our own Markdown from content/, rendered at build time: no visitor input. */}
           {/* oxlint-disable-next-line solid/no-innerhtml */}

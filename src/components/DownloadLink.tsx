@@ -8,7 +8,12 @@ import Icon from './Icon';
  * A download button. Phones often show nothing when a download starts, so
  * the button says so for a moment after the tap. A PDF opens in a new tab.
  */
-type Props = { download: Download; class?: string };
+type Props = {
+  download: Download;
+  class?: string;
+  /** Short text in place of the download's own label, which stays for screen readers. */
+  label?: string;
+};
 
 export default function DownloadLink(props: Props) {
   return (
@@ -52,7 +57,11 @@ function FileLink(props: Props) {
     >
       {/* Both texts share one grid cell, so the button keeps its width when the text changes. */}
       <span class="dl-text" aria-hidden={started() ? 'true' : undefined}>
-        {props.download.label} <small>({formatBytes(props.download.bytes)})</small>
+        <Show when={props.label} fallback={props.download.label}>
+          <span aria-hidden="true">{props.label}</span>
+          <span class="visually-hidden">{props.download.label}</span>
+        </Show>{' '}
+        <small>({formatBytes(props.download.bytes)})</small>
       </span>
       <span class="dl-done" aria-hidden="true">
         <Icon name="check" /> Téléchargement lancé
