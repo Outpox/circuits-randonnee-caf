@@ -32,7 +32,12 @@ html { touch-action: pan-x pan-y; }
 a { color: var(--accent); }
 img { max-width: 100%; }
 button { font: inherit; color: inherit; }
-h1, h2 { line-height: 1.2; }
+/* Type: 12, 14, 16, 18, 24 and 32 px; 600 for titles and figures, 400 for the rest. */
+h1, h2, h3 { line-height: 1.25; }
+h1, h2, h3, strong { font-weight: 600; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.125rem; }
 
 /* Icons (src/icons/): 1em square, text colour, on the text baseline. */
 .icon { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -0.125em; }
@@ -50,9 +55,9 @@ h1, h2 { line-height: 1.2; }
 
 /* ---------- Site frame ---------- */
 .site-header { padding: 0.6rem 1rem; background: var(--card); border-bottom: 1px solid var(--line); }
-.brand { font-weight: 700; text-decoration: none; color: var(--ink); font-size: 0.95rem; }
-.site-footer { padding: 1.5rem 1rem 2rem; color: var(--muted); font-size: 0.85rem; }
-.results-footer { display: none; color: var(--muted); font-size: 0.85rem; margin: 1.5rem 0 0; }
+.brand { font-weight: 600; text-decoration: none; color: var(--ink); font-size: 0.875rem; }
+.site-footer { padding: 1.5rem 1rem 2rem; color: var(--muted); font-size: 0.875rem; }
+.results-footer { display: none; color: var(--muted); font-size: 0.875rem; margin: 1.5rem 0 0; }
 
 .btn,
 .btn-ghost {
@@ -98,7 +103,7 @@ h1, h2 { line-height: 1.2; }
 }
 .hero-text { position: absolute; inset: auto 0 0; z-index: 1; padding: 1rem; color: #fff; }
 .hero-text h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
-.hero-text p { margin: 0; font-size: 0.95rem; max-width: 40rem; opacity: 0.95; }
+.hero-text p { margin: 0; font-size: 0.875rem; max-width: 40rem; opacity: 0.95; }
 
 /* ---------- Home: toolbar (sticks under the top of the screen) ---------- */
 .toolbar {
@@ -139,7 +144,7 @@ h1, h2 { line-height: 1.2; }
   border-radius: var(--radius-tag);
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   text-align: center;
 }
 .view-switch {
@@ -214,7 +219,7 @@ h1, h2 { line-height: 1.2; }
 }
 .filters-side { display: none; }
 
-.results-count { margin: 0.9rem 0 0.6rem; color: var(--muted); font-size: 0.9rem; }
+.results-count { margin: 0.9rem 0 0.6rem; color: var(--muted); font-size: 0.875rem; }
 .empty { padding: 2rem 1rem; text-align: center; color: var(--muted); }
 
 .overview-map {
@@ -223,13 +228,13 @@ h1, h2 { line-height: 1.2; }
   background: #dfe8e1;
 }
 .leaflet-container { font: inherit; }
-.leaflet-tooltip { font-size: 0.85rem; }
+.leaflet-tooltip { font-size: 0.875rem; }
 .has-card .leaflet-tooltip { display: none; }
 
 /* ---------- Tiles: a compact row on a phone ---------- */
 .tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
 /* The painted sign to follow, on the photo as on the tree. */
-.tile-waymark { position: absolute; left: 0.5rem; top: 0.5rem; font-size: 1.15rem; }
+.tile-waymark { position: absolute; left: 0.5rem; top: 0.5rem; font-size: 1.125rem; }
 .tile { display: grid; } /* tiles of one row have the same height */
 .tile a {
   display: grid;
@@ -249,7 +254,7 @@ h1, h2 { line-height: 1.2; }
   .tile a:hover { border-color: var(--hi); }
 }
 .tile a:active { transform: scale(0.985); }
-.tile-variants { font-size: 0.8rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.tile-variants { font-size: 0.75rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
 .tile-cover {
   position: relative;
   overflow: hidden;
@@ -257,7 +262,7 @@ h1, h2 { line-height: 1.2; }
   display: grid;
   place-items: center;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 /* Absolute: a portrait photo must not make the tile taller than its text. */
 .tile-cover img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -269,12 +274,12 @@ h1, h2 { line-height: 1.2; }
   border-radius: var(--radius-tag);
   background: rgb(255 255 255 / 92%);
   color: var(--ink);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 .tile-body { padding: 0.55rem 0.75rem 0.6rem; min-width: 0; }
-.tile-body h2 { margin: 0; font-size: 1.05rem; }
-.tile-commune { margin: 0 0 0.3rem; color: var(--muted); font-size: 0.85rem; }
+.tile-body h2 { margin: 0; font-size: 1rem; }
+.tile-commune { margin: 0 0 0.3rem; color: var(--muted); font-size: 0.875rem; }
 /* Two lines at most; the route page has the full text. */
 .tile-summary {
   display: -webkit-box;
@@ -283,10 +288,10 @@ h1, h2 { line-height: 1.2; }
   line-clamp: 2;
   overflow: hidden;
   margin: 0 0 0.35rem;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   line-height: 1.4;
 }
-.tile-stats { display: flex; flex-wrap: wrap; gap: 0 0.9rem; margin: 0 0 0.35rem; font-size: 0.9rem; }
+.tile-stats { display: flex; flex-wrap: wrap; gap: 0 0.9rem; margin: 0 0 0.35rem; font-size: 0.875rem; }
 .tile-stats dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .tile-stats dd { margin: 0; font-weight: 600; }
 .tile-stats dd { display: inline-flex; align-items: center; gap: 0.25rem; }
@@ -302,8 +307,8 @@ h1, h2 { line-height: 1.2; }
   border-radius: var(--radius-tag);
   background: color-mix(in srgb, var(--diff) 12%, #fff);
   color: var(--diff);
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.75rem;
+  font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
 }
@@ -317,12 +322,12 @@ h1, h2 { line-height: 1.2; }
 .difficulty-bars > span:nth-child(3) { height: 100%; }
 .difficulty-bars > span.is-on { background: var(--diff); }
 .tile-difficulty { margin-top: 0.1rem; }
-.stats dd .difficulty { font-size: 0.95rem; vertical-align: middle; }
+.stats dd .difficulty { font-size: 0.875rem; vertical-align: middle; }
 
 /* ---------- Filters ---------- */
 .filter-panel { display: grid; gap: 0.9rem; }
 .facet { border: 0; margin: 0; padding: 0; }
-.facet legend { padding: 0; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.9rem; }
+.facet legend { padding: 0; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.875rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .chip {
   display: inline-flex;
@@ -341,7 +346,7 @@ h1, h2 { line-height: 1.2; }
 /* Difficulty chips: the colour of the level; full colour when picked. */
 .chip-difficulty { color: var(--diff); border-color: color-mix(in srgb, var(--diff) 45%, #fff); }
 .chip-difficulty[aria-pressed='true'] { background: var(--diff); border-color: var(--diff); color: #fff; }
-.filter-note { margin: 0; font-size: 0.8rem; color: var(--muted); }
+.filter-note { margin: 0; font-size: 0.75rem; color: var(--muted); }
 .filter-actions { display: flex; gap: 0.5rem; justify-content: space-between; flex-wrap: wrap; }
 
 /* Mobile sheet: slides up from the bottom */
@@ -373,8 +378,8 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   padding: 0.75rem 0;
   background: var(--card);
 }
-.sheet-head h2 { margin: 0; font-size: 1.15rem; }
-.sheet-close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: var(--radius-control); background: var(--bg); font-size: 1.4rem; cursor: pointer; }
+.sheet-head h2 { margin: 0; font-size: 1.125rem; }
+.sheet-close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: var(--radius-control); background: var(--bg); font-size: 1.5rem; cursor: pointer; }
 .filters-sheet .filter-actions {
   position: sticky;
   bottom: -1rem; /* cover the dialog bottom padding too */
@@ -386,7 +391,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 
 /* ---------- Route page ---------- */
 .page { max-width: 72rem; margin: 0 auto; padding: 1rem; }
-.lead { color: var(--muted); font-size: 1.05rem; max-width: 60ch; }
+.lead { color: var(--muted); font-size: 1rem; max-width: 60ch; }
 .back { margin: 0 0 0.5rem; }
 .back a { display: inline-flex; align-items: center; gap: 0.35rem; }
 .route h1 { margin: 0.2em 0; }
@@ -399,9 +404,9 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   margin: 1rem 0;
 }
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0.5rem 1rem; margin: 0 0 0.5rem; }
-.stats dt { font-size: 0.8rem; color: var(--muted); }
-.stats dd { margin: 0; font-weight: 600; font-size: 1.1rem; }
-.downloads h2 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+.stats dt { font-size: 0.75rem; color: var(--muted); }
+.stats dd { margin: 0; font-weight: 600; font-size: 1.125rem; }
+.downloads h2 { margin: 0 0 0.5rem; font-size: 1rem; }
 .downloads ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .prose { max-width: 70ch; }
 .prose li { margin-bottom: 0.6rem; }
@@ -424,7 +429,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   color: #7a5520;
 }
 .prose .history-icon { flex: none; }
-.prose .history h3 { margin: 1.25rem 0 0.4rem; font-size: 1.05rem; color: #4a3a1f; }
+.prose .history h3 { margin: 1.25rem 0 0.4rem; font-size: 1rem; color: #4a3a1f; }
 .prose .history p { margin: 0 0 0.6rem; }
 @media (max-width: 40rem) { .prose .history { margin-inline: -0.25rem; padding-inline: 1rem; } }
 
@@ -435,7 +440,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .map-card img { width: 6rem; height: auto; aspect-ratio: 1; object-fit: cover; display: block; }
 /* Icons in the popup card (built with DOM calls, no .icon wrapper). */
 .map-card svg { display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em; }
-.map-card-body { display: flex; flex-direction: column; justify-content: center; gap: 0.15rem; padding: 0.5rem 0.75rem 0.5rem 0; font-size: 0.85rem; color: var(--muted); }
+.map-card-body { display: flex; flex-direction: column; justify-content: center; gap: 0.15rem; padding: 0.5rem 0.75rem 0.5rem 0; font-size: 0.875rem; color: var(--muted); }
 .map-card-body strong { color: var(--ink); font-size: 1rem; }
 .map-card-facts { white-space: nowrap; color: var(--ink); font-weight: 600; }
 .map-card-go { color: var(--accent); font-weight: 600; margin-top: 0.2rem; }
@@ -473,7 +478,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   padding: 1.6rem 0.9rem 1.6rem;
   background: linear-gradient(to top, rgb(0 0 0 / 60%), transparent);
   color: #fff;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 .carousel-count {
   position: absolute;
@@ -483,7 +488,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   border-radius: var(--radius-tag);
   background: rgb(0 0 0 / 55%);
   color: #fff;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 .carousel-dots { position: absolute; inset: auto 0 0.45rem; display: flex; justify-content: center; gap: 0.1rem; }
 .carousel-dots button {
@@ -583,9 +588,9 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   inset: auto 0 0;
   padding: 2rem 1rem calc(1rem + env(safe-area-inset-bottom));
   background: linear-gradient(to top, rgb(0 0 0 / 75%), transparent);
-  font-size: 0.95rem;
+  font-size: 0.875rem;
 }
-.viewer-count { position: absolute; top: calc(1rem + env(safe-area-inset-top)); left: 1rem; font-size: 0.9rem; opacity: 0.85; }
+.viewer-count { position: absolute; top: calc(1rem + env(safe-area-inset-top)); left: 1rem; font-size: 0.875rem; opacity: 0.85; }
 .viewer-close {
   position: absolute;
   top: calc(0.5rem + env(safe-area-inset-top));
@@ -695,7 +700,7 @@ html.has-map-fs { overflow: hidden; }
   border-radius: var(--radius-control);
   background: rgb(27 42 34 / 75%);
   color: #fff;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -706,7 +711,7 @@ html.has-map-fs { overflow: hidden; }
 
 /* ---------- Route page: elevation profile ---------- */
 .profile { margin: 0 0 1.5rem; padding: 0.9rem 1rem 0.6rem; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
-.profile-head h2 { margin: 0 0 0.6rem; font-size: 1.05rem; }
+.profile-head h2 { margin: 0 0 0.6rem; font-size: 1rem; }
 .profile-chart {
   display: grid;
   grid-template-columns: 3.2rem minmax(0, 1fr);
@@ -748,11 +753,11 @@ html.has-map-fs { overflow: hidden; }
 .profile-step {
   position: absolute;
   display: grid; place-items: center;
-  width: 1.15rem; height: 1.15rem;
+  width: 1.25rem; height: 1.25rem;
   translate: -50% -50%;
   border: 2px solid var(--accent); border-radius: 50%;
   background: #fff; color: var(--accent);
-  font-size: 0.65rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+  font-size: 0.75rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
   box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
   pointer-events: none;
 }
@@ -764,7 +769,7 @@ html.has-map-fs { overflow: hidden; }
   border-radius: var(--radius-tag);
   background: var(--ink);
   color: #fff;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
   pointer-events: none;
@@ -778,7 +783,7 @@ html.has-map-fs { overflow: hidden; }
 
 /* ---------- Route page: choice of path (main route or a variant) ---------- */
 .path-choice { margin: 0 0 0.75rem; padding: 0; border: 0; min-width: 0; }
-.path-choice legend { padding: 0; margin: 0 0 0.4rem; font-weight: 700; font-size: 1.05rem; }
+.path-choice legend { padding: 0; margin: 0 0 0.4rem; font-weight: 600; font-size: 1rem; }
 .path-options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .path-option {
   position: relative;
@@ -791,8 +796,8 @@ html.has-map-fs { overflow: hidden; }
 .path-label { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
 /* A tap anywhere on the card selects the path. */
 .path-label::after { content: ''; position: absolute; inset: 0; }
-.path-summary { margin: 0.5rem 0 0; font-size: 0.9rem; }
-.path-gpx { position: relative; z-index: 1; justify-items: start; margin-top: 0.25rem; padding: 0.25rem 0; color: var(--accent); font-size: 0.9rem; }
+.path-summary { margin: 0.5rem 0 0; font-size: 0.875rem; }
+.path-gpx { position: relative; z-index: 1; justify-items: start; margin-top: 0.25rem; padding: 0.25rem 0; color: var(--accent); font-size: 0.875rem; }
 .path-option.is-missing { border-style: dashed; }
 .path-option.is-missing p { margin: 0.25rem 0 0; }
 .path-option input { position: absolute; opacity: 0; pointer-events: none; }
@@ -803,12 +808,12 @@ html.has-map-fs { overflow: hidden; }
 .path-option.is-selected .path-swatch { border-top-style: solid; border-top-color: #1f6f50; }
 .path-text { display: grid; line-height: 1.25; }
 .path-title { font-weight: 600; }
-.path-stats { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.path-waymark { margin-left: auto; flex: none; font-size: 1.2rem; }
+.path-stats { font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.path-waymark { margin-left: auto; flex: none; font-size: 1.125rem; }
 /* Waymark icons (WaymarkIcon.tsx): on the text baseline when they sit in a line of text. */
 .waymark { display: inline-block; vertical-align: middle; }
 .waymark-line { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0; }
-.waymark-line .waymark { font-size: 1.15rem; }
+.waymark-line .waymark { font-size: 1.125rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .tile a:active { transform: none; }
@@ -918,7 +923,7 @@ html.has-map-fs { overflow: hidden; }
   width: 1.6rem; height: 1.6rem; padding: 0;
   border: 2px solid var(--accent); border-radius: 50%;
   background: var(--card); color: var(--accent);
-  font-family: inherit; font-size: 0.8rem; font-weight: 700; line-height: 1;
+  font-family: inherit; font-size: 0.75rem; font-weight: 600; line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 button.step-num { cursor: pointer; }
@@ -933,7 +938,7 @@ span.step-num { border-color: var(--line); color: var(--muted); }
   box-sizing: border-box;
   border: 2px solid var(--accent); border-radius: 50%;
   background: #fff; color: var(--accent);
-  font: 700 12px/1 system-ui, sans-serif;
+  font: 600 12px/1 system-ui, sans-serif;
   box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
 }
 .step-marker.is-start { background: var(--accent); color: #fff; border-color: #fff; }
