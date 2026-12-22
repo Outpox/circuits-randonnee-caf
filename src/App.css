@@ -890,6 +890,22 @@ html.has-map-fs { overflow: hidden; }
   .tile-cover { aspect-ratio: 16 / 9; }
 }
 
+/* ---------- Route page: the map stays next to the text ---------- */
+@media (min-width: 64rem) {
+  .page.route { max-width: 84rem; }
+  .route-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: auto 1fr; column-gap: 2rem; align-items: start; margin-top: 1.5rem; }
+  .route-body > .path-choice { grid-column: 1; grid-row: 1; margin-bottom: 1.5rem; }
+  .route-body .path-options { flex-direction: column; }
+  .route-body .path-option { flex: none; }
+  .route-text { grid-column: 1; grid-row: 2; }
+  .route-visuals { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 1rem; }
+  .route-visuals .route-map-wrap { margin: 0 0 1rem; }
+  /* The map takes the height that the profile leaves. */
+  .route-visuals .route-map { height: calc(100dvh - 18rem); min-height: 16rem; }
+  .route-visuals .profile { margin: 0; }
+  .route-text .downloads { margin-top: 0; }
+}
+
 /* Steps of the itinerary: numbered circles, the same in the text and on the map. */
 .prose ol.steps { list-style: none; padding-left: 0; }
 .prose ol.steps > li { position: relative; padding-left: 2.25rem; border-radius: 8px; }

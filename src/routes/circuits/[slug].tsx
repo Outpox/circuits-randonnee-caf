@@ -17,6 +17,9 @@ import { stepsOnProfile } from '../../lib/profile';
 import { getRouteDetail, showLoops } from '../../lib/routes';
 import { paths } from '../../router';
 
+/** Width from which the map stays next to the text (keep in step with App.css). */
+const SIDE_BY_SIDE = '(min-width: 64rem)';
+
 export const route = {
   preload: ({ params }) => void getRouteDetail(params.slug!),
 } satisfies RouteDefinition;
@@ -54,7 +57,11 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button.step-num');
     if (!btn) return;
     setFocus({ n: Number(btn.dataset.step), seq: ++focusSeq });
-    document.querySelector('.route-map-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.querySelector('.route-map-wrap')?.scrollIntoView({
+      behavior: 'smooth',
+      // Side by side, the map is already in view: the text must not move.
+      block: window.matchMedia(SIDE_BY_SIDE).matches ? 'nearest' : 'center',
+    });
   };
   const showStep = (n: number) => {
     const li = document.getElementById(`etape-${n}`);
@@ -118,50 +125,55 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
             </Show>
           </section>
 
-          <Show when={r().variants.length > 0}>
-            <PathChoice
-              paths={routeList()}
-              selected={selected().id}
-              onSelect={select}
-              missing={r().variants.filter((v) => !routeList().some((p) => p.id === v.id))}
-            />
-          </Show>
-          <RouteMap
-            route={r()}
-            paths={routeList()}
-            selected={selected().id}
-            onSelect={select}
-            cursor={cursor()}
-            onCursor={setCursor}
-            focus={focus()}
-            onStep={showStep}
-          />
-          <Show when={selected().profile.length > 1}>
-            <ElevationProfile
-              profile={selected().profile}
-              index={cursor()}
-              onIndex={setCursor}
-              steps={stepsOnProfile(selected().profile, r().steps)}
-            />
-          </Show>
+          {/* Wide screens: the text on the left, the map and the profile stay in view on the right (CSS). */}
+          <div class="route-body">
+            <Show when={r().variants.length > 0}>
+              <PathChoice
+                paths={routeList()}
+                selected={selected().id}
+                onSelect={select}
+                missing={r().variants.filter((v) => !routeList().some((p) => p.id === v.id))}
+              />
+            </Show>
+            <div class="route-visuals">
+              <RouteMap
+                route={r()}
+                paths={routeList()}
+                selected={selected().id}
+                onSelect={select}
+                cursor={cursor()}
+                onCursor={setCursor}
+                focus={focus()}
+                onStep={showStep}
+              />
+              <Show when={selected().profile.length > 1}>
+                <ElevationProfile
+                  profile={selected().profile}
+                  index={cursor()}
+                  onIndex={setCursor}
+                  steps={stepsOnProfile(selected().profile, r().steps)}
+                />
+              </Show>
+            </div>
+            <div class="route-text">
+              <section class="downloads" aria-label="Téléchargements">
+                <h2>Téléchargements</h2>
+                <ul>
+                  <For each={r().downloads}>
+                    {(d) => (
+                      <li>
+                        <DownloadLink download={d} />
+                      </li>
+                    )}
+                  </For>
+                </ul>
+              </section>
 
-          <section class="downloads" aria-label="Téléchargements">
-            <h2>Téléchargements</h2>
-            <ul>
-              <For each={r().downloads}>
-                {(d) => (
-                  <li>
-                    <DownloadLink download={d} />
-                  </li>
-                )}
-              </For>
-            </ul>
-          </section>
-
-          {/* Our own Markdown from content/, rendered at build time: no visitor input. */}
-          {/* oxlint-disable-next-line solid/no-innerhtml */}
-          <article class="prose" innerHTML={r().html} onClick={onProseClick} />
-
+              {/* Our own Markdown from content/, rendered at build time: no visitor input. */}
+              {/* oxlint-disable-next-line solid/no-innerhtml */}
+              <article class="prose" innerHTML={r().html} onClick={onProseClick} />
+            </div>
+          </div>
         </main>
       )}
     </Show>
