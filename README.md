@@ -154,6 +154,11 @@ A variant can have its own start point (`start:` in the variant): the "Départ" 
 the start marker follow the choice. The build warns when a variant starts more than
 150 m from the route's start and has no `start:`.
 
+The coordinates under "Départ" open in a map application: on Android the phone offers
+its own list, elsewhere a menu gives a few applications and a copy button
+(`src/lib/mapLinks.ts`). They are the first point of the GPX; `lat` and `lon` under
+`start:` replace it, for example to give the exact car park.
+
 Link paths (`access:`): a way from another start point to the route. `acces-<id>.gpx`
 goes one way, from that start point to the route. The facts box shows an "Autre
 départ" line with the return distance and the GPX, and the map a dotted line. It is not

@@ -23,6 +23,7 @@ export type IconName =
   | 'fullscreen-exit'
   | 'layers'
   | 'minus'
+  | 'pin'
   | 'plus'
   | 'reset-view';
 

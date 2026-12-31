@@ -9,6 +9,7 @@ import ElevationProfile from '../../components/ElevationProfile';
 import DifficultyBadge from '../../components/DifficultyBadge';
 import WaymarkIcon from '../../components/WaymarkIcon';
 import PathChoice from '../../components/PathChoice';
+import StartCoords from '../../components/StartCoords';
 import ShareTags from '../../components/ShareTags';
 import RouteMap from '../../components/RouteMap';
 import { formatDuration, formatKm, formatMeters } from '../../lib/format';
@@ -124,13 +125,19 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
                 <div><dt>Boucle</dt><dd>{r().loop ? 'Oui' : 'Non'}</dd></div>
               </Show>
             </dl>
-            <p class="start"><strong>Départ :</strong> {selected().start.label}</p>
+            <div class="start">
+              <p><strong>Départ :</strong> {selected().start.label}</p>
+              <StartCoords start={selected().start} />
+            </div>
             <For each={r().access}>
               {(a) => (
-                <p class="start access">
-                  <strong>Autre départ :</strong> {a.start.label} (+{formatKm(2 * a.distanceKm)} aller-retour, {a.summary}){' '}
-                  <DownloadLink download={a.download} class="access-gpx" label="GPX liaison" />
-                </p>
+                <div class="start access">
+                  <p>
+                    <strong>Autre départ :</strong> {a.start.label} (+{formatKm(2 * a.distanceKm)} aller-retour, {a.summary}){' '}
+                    <DownloadLink download={a.download} class="access-gpx" label="GPX liaison" />
+                  </p>
+                  <StartCoords start={a.start} />
+                </div>
               )}
             </For>
             <Show when={r().waymark}>
