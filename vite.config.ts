@@ -9,7 +9,11 @@ const origin = process.env.SITE_ORIGIN ?? 'https://outpox.github.io';
 
 export default defineConfig({
   base,
-  define: { 'import.meta.env.VITE_SITE_ORIGIN': JSON.stringify(origin) },
+  define: {
+    'import.meta.env.VITE_SITE_ORIGIN': JSON.stringify(origin),
+    // DEV badge in the header: on every build except the published one, which only GitHub Actions makes.
+    'import.meta.env.VITE_DEV_BADGE': JSON.stringify(!process.env.GITHUB_ACTIONS),
+  },
   plugins: [
     // SSR start mode: `vite build` emits dist/server (a request handler) and
     // dist/client. scripts/prerender.ts then renders every route to static HTML.

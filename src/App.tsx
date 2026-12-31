@@ -1,5 +1,5 @@
 import { Title } from '@solidjs/meta';
-import { Loading, onSettled } from 'solid-js';
+import { Loading, onSettled, Show } from 'solid-js';
 import { asset, paths, Router } from './router';
 import './App.css';
 import { FOOTER_TEXT } from './lib/copy';
@@ -28,6 +28,9 @@ export default function App() {
               CAF Nancy
             </a>
           </header>
+          <Show when={import.meta.env.VITE_DEV_BADGE}>
+            <span class="dev-badge">DEV</span>
+          </Show>
           <Loading fallback={<main class="page">Chargement…</main>}>{props.children}</Loading>
           <footer class="site-footer">
             <p>{FOOTER_TEXT}</p>
