@@ -71,6 +71,7 @@ content/routes/circuit-a/
   guide.pdf     optional, offered as "Topoguide (PDF)"
   photos/       optional, cover.jpg is the tile image and the first carousel photo
   variante-<id>.gpx   optional, one file per entry in "variants:"
+  acces-<id>.gpx      one file per entry in "access:"
 ```
 
 Site-wide: `content/site/hero.jpg` is the home page header photo.
@@ -107,6 +108,13 @@ variants:                      # optional, alternative ways
     distance_km: 10.7          # optional, guide figures (as for the route)
     gain: 255
     waymark: anneau jaune      # optional, the variant's signs (club list, column "Variante")
+    start:                     # only if the variant starts at another place than the route
+      label: Carrefour des Siphons (D 32)
+access:                        # optional, link paths from another start point
+  - id: bouxieres-aux-dames    # trace file: acces-bouxieres-aux-dames.gpx
+    label: Lieu-dit « La Pelouse », Bouxières-aux-Dames
+    summary: rejoint le circuit complet à l'étape 7
+    distance_km: 2.7           # optional, one way (else from the GPX)
 ---
 Markdown text: route steps, points of interest, history.
 ```
@@ -141,6 +149,15 @@ figures and the elevation profile follow the choice. The link keeps it
 and the letter of each circuit at its start point. Without the
 file, the page shows the text, the figures from the front matter and
 "Trace GPX à venir".
+
+A variant can have its own start point (`start:` in the variant): the "Départ" line and
+the start marker follow the choice. The build warns when a variant starts more than
+150 m from the route's start and has no `start:`.
+
+Link paths (`access:`): a way from another start point to the route. `acces-<id>.gpx`
+goes one way, from that start point to the route. The facts box shows an "Autre
+départ" line with the return distance and the GPX, and the map a dotted line. It is not
+a choice in "Parcours", and the figures of the route do not change.
 
 Photos: the build makes WebP copies 480, 960 and 1600 px wide (never wider than
 the original), and the page lets the browser pick one. The copies are kept in

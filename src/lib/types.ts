@@ -22,6 +22,25 @@ export interface Photo {
 }
 
 /** An alternative way along part of a route. */
+/** A start point of a walk. */
+export interface StartPoint {
+  lat: number;
+  lon: number;
+  label: string;
+}
+
+/** A link path from another start point to the route. Not a walk of its own: the map shows it, no choice in "Parcours". */
+export interface AccessPath {
+  id: string;
+  start: StartPoint;
+  /** Where it joins the route. */
+  summary: string;
+  /** One way. */
+  distanceKm: number;
+  track: LonLat[];
+  download: Download;
+}
+
 export interface VariantSummary {
   id: string;
   title: string;
@@ -49,6 +68,8 @@ export interface VariantDetail extends VariantSummary {
   download: Download | null;
   /** Painted signs to follow; null when the club list gives none. */
   waymark: Waymark | null;
+  /** Its own start point; null when it starts where the route starts. */
+  start: StartPoint | null;
 }
 
 export interface Download {
@@ -79,7 +100,7 @@ export interface RouteSummary {
   tags: string[];
   /** Recommended months, 1 to 12. Empty means all year. */
   months: number[];
-  start: { lat: number; lon: number; label: string };
+  start: StartPoint;
   /** [west, south, east, north] */
   bbox: [number, number, number, number];
   /** Coarse line for the overview map. */
@@ -108,4 +129,5 @@ export interface RouteDetail extends RouteSummary {
   /** All photos, the cover first, then the others in file-name order. */
   photos: Photo[];
   variants: VariantDetail[];
+  access: AccessPath[];
 }

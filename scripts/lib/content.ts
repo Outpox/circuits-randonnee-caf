@@ -12,17 +12,37 @@ export interface FrontMatter {
   gain?: number;
   loss?: number;
   loop?: boolean;
-  start?: { label: string; lat?: number; lon?: number };
+  start?: StartFrontMatter;
   /** Club list, column "Difficulté": facile, modérée or difficile. */
   difficulty: Difficulty | null;
   tags: string[];
   months: number[];
   order?: number;
   variants: VariantFrontMatter[];
+  /** Link paths from another start point. */
+  access: AccessFrontMatter[];
   /** Waymark of the main route, for example "anneau bleu" (club list, column "Balisage"). */
   waymark: Waymark | null;
   /** Photo file name -> caption, for example "lavoir-chaligny.jpg": "Le lavoir de Chaligny". */
   captions: Record<string, string>;
+}
+
+export interface StartFrontMatter {
+  label: string;
+  /** Default: the first point of the GPX. */
+  lat?: number;
+  lon?: number;
+}
+
+/** A link path in index.md. Its trace is acces-<id>.gpx, from the other start point to the route (one way). */
+export interface AccessFrontMatter {
+  id: string;
+  /** Name of the other start point. */
+  label: string;
+  /** Where it joins the route, for example "rejoint le circuit à l'étape 7". */
+  summary: string;
+  /** One way; replaces the value computed from the GPX. */
+  distanceKm?: number;
 }
 
 /** A variant in index.md. Its trace is variante-<id>.gpx, next to trace.gpx. */
@@ -38,6 +58,8 @@ export interface VariantFrontMatter {
   duration?: number;
   /** Waymark of the variant (club list, column "Variante"). */
   waymark: Waymark | null;
+  /** Only for a variant that does not start where the route starts. */
+  start?: StartFrontMatter;
 }
 
 function captions(v: unknown): Record<string, string> {
@@ -74,8 +96,34 @@ function variants(v: unknown): VariantFrontMatter[] {
       loss: d.loss as number | undefined,
       duration: d.duration == null ? undefined : parseDuration(d.duration),
       waymark: waymark(d.waymark, `${where}.`),
+      start: start(d.start, `${where}.`),
     };
   });
+}
+
+function access(v: unknown): AccessFrontMatter[] {
+  if (v == null) return [];
+  if (!Array.isArray(v)) throw new ContentError('access: expected a list');
+  const seen = new Set<string>();
+  return v.map((raw, i) => {
+    const d = (raw ?? {}) as Record<string, unknown>;
+    const where = `access[${i}]`;
+    if (typeof d.id !== 'string' || !ID.test(d.id)) throw new ContentError(`${where}.id: use lower-case letters, digits and dashes`);
+    if (seen.has(d.id)) throw new ContentError(`${where}.id: "${d.id}" is used twice`);
+    seen.add(d.id);
+    for (const k of ['label', 'summary']) {
+      if (typeof d[k] !== 'string' || !(d[k] as string).trim()) throw new ContentError(`${where}.${k}: required text`);
+    }
+    figures(d, `${where}.`);
+    return { id: d.id, label: (d.label as string).trim(), summary: (d.summary as string).trim(), distanceKm: d.distance_km as number | undefined };
+  });
+}
+
+function start(v: unknown, where: string): StartFrontMatter | undefined {
+  if (v == null) return undefined;
+  const s = v as Record<string, unknown>;
+  if (typeof s.label !== 'string') throw new ContentError(`${where}start.label: required text`);
+  return { label: s.label, lat: s.lat as number | undefined, lon: s.lon as number | undefined };
 }
 
 export class ContentError extends Error {}
@@ -146,13 +194,6 @@ export function validateFrontMatter(data: unknown): FrontMatter {
   const tags = (d.tags ?? []) as unknown[];
   if (!Array.isArray(tags) || tags.some((t) => typeof t !== 'string')) throw new ContentError('tags: expected a list of words');
 
-  let start: FrontMatter['start'];
-  if (d.start != null) {
-    const s = d.start as Record<string, unknown>;
-    if (typeof s.label !== 'string') throw new ContentError('start.label: required text');
-    start = { label: s.label, lat: s.lat as number | undefined, lon: s.lon as number | undefined };
-  }
-
   if (d.loop != null && typeof d.loop !== 'boolean') throw new ContentError('loop: expected true or false');
   figures(d, '');
   if (d.order != null && typeof d.order !== 'number') throw new ContentError('order: expected a number');
@@ -166,12 +207,13 @@ export function validateFrontMatter(data: unknown): FrontMatter {
     gain: d.gain as number | undefined,
     loss: d.loss as number | undefined,
     loop: d.loop as boolean | undefined,
-    start,
+    start: start(d.start, ''),
     difficulty,
     tags: tags as string[],
     months: (months as number[]).slice().sort((a, b) => a - b),
     order: d.order as number | undefined,
     variants: variants(d.variants),
+    access: access(d.access),
     waymark: waymark(d.waymark, ''),
     captions: captions(d.captions),
   };

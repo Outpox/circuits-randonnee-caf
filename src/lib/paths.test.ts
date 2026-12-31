@@ -17,6 +17,7 @@ const variant = (id: string, withGpx: boolean): VariantDetail => ({
   profile: withGpx ? [[0, 250, 6, 48], [8.5, 260, 6.1, 48.1]] : null,
   download: null,
   waymark: { marks: [{ shape: 'chevalet', color: 'bleu' }], label: 'chevalet bleu' },
+  start: id === 'c' ? { lat: 48.1, lon: 6.1, label: 'Carrefour' } : null,
 });
 
 const route = {
@@ -26,6 +27,7 @@ const route = {
   minEle: 247,
   maxEle: 403,
   duration: 210,
+  start: { lat: 48, lon: 6, label: 'Mairie' },
   track: [[6, 48]],
   profile: [[0, 260, 6, 48]],
   downloads: [
@@ -39,6 +41,10 @@ const route = {
 describe('routePaths', () => {
   it('gives each path its own waymark', () => {
     expect(routePaths(route).map((p) => p.waymark?.label)).toEqual(['disque bleu', 'chevalet bleu', 'chevalet bleu']);
+  });
+
+  it('gives a variant its own start, else the start of the route', () => {
+    expect(routePaths(route).map((p) => p.start.label)).toEqual(['Mairie', 'Mairie', 'Carrefour']);
   });
 
   it('puts the main route first, with its GPX download', () => {

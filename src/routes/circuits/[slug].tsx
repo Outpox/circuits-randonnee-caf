@@ -1,7 +1,7 @@
 import { Title } from '@solidjs/meta';
 import { useNavigate, type RouteDefinition, type RouteProps } from '@solidjs/router';
 import { httpStatus } from '@solidjs/web';
-import { createMemo, createSignal, onSettled, Show } from 'solid-js';
+import { createMemo, createSignal, For, onSettled, Show } from 'solid-js';
 import Carousel from '../../components/Carousel';
 import Icon from '../../components/Icon';
 import DownloadLink from '../../components/DownloadLink';
@@ -124,7 +124,15 @@ export default function Circuit(props: RouteProps<'/circuits/:slug'>) {
                 <div><dt>Boucle</dt><dd>{r().loop ? 'Oui' : 'Non'}</dd></div>
               </Show>
             </dl>
-            <p class="start"><strong>Départ :</strong> {r().start.label}</p>
+            <p class="start"><strong>Départ :</strong> {selected().start.label}</p>
+            <For each={r().access}>
+              {(a) => (
+                <p class="start access">
+                  <strong>Autre départ :</strong> {a.start.label} (+{formatKm(2 * a.distanceKm)} aller-retour, {a.summary}){' '}
+                  <DownloadLink download={a.download} class="access-gpx" label="GPX liaison" />
+                </p>
+              )}
+            </For>
             <Show when={r().waymark}>
               {(w) => (
                 <p class="waymark-line">

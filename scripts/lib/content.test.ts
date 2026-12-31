@@ -74,6 +74,24 @@ describe('variants', () => {
   });
 });
 
+describe('start points', () => {
+  const base = { title: 'A', summary: 'S', commune: 'C', duration: '1h' };
+  const v = { id: 'a', title: 'T', summary: 'S' };
+  it('reads the own start of a variant', () => {
+    const fm = validateFrontMatter({ ...base, variants: [{ ...v, start: { label: 'Carrefour' } }, { ...v, id: 'b' }] });
+    expect(fm.variants.map((x) => x.start?.label)).toEqual(['Carrefour', undefined]);
+    expect(() => validateFrontMatter({ ...base, variants: [{ ...v, start: {} }] })).toThrow('variants[0].start.label');
+  });
+  it('reads link paths', () => {
+    expect(validateFrontMatter(base).access).toEqual([]);
+    expect(validateFrontMatter({ ...base, access: [{ id: 'gare', label: ' Gare ', summary: 'S', distance_km: 2.7 }] }).access).toEqual([
+      { id: 'gare', label: 'Gare', summary: 'S', distanceKm: 2.7 },
+    ]);
+    expect(() => validateFrontMatter({ ...base, access: [{ id: 'gare', summary: 'S' }] })).toThrow('access[0].label');
+    expect(() => validateFrontMatter({ ...base, access: [{ id: 'Gare', label: 'G', summary: 'S' }] })).toThrow('access[0].id');
+  });
+});
+
 describe('waymark', () => {
   const base = { title: 'A', summary: 'S', commune: 'C', duration: '1h' };
   it('reads the waymark of the route and of a variant', () => {

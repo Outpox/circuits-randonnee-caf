@@ -34,6 +34,8 @@ export const VARIANT = { color: GREEN, weight: 2.5, opacity: 0.9, dashArray: '6 
 export const VARIANT_HI = { color: ORANGE, weight: 3.5, opacity: 1, dashArray: '6 6' };
 /** Route page: a path that is not selected (the main route or a variant). Grey: it stays visible on all base maps, also the topo one. */
 export const OTHER_PATH = { color: '#5b6670', weight: 4, opacity: 0.9, dashArray: '6 8', lineCap: 'butt' as const };
+/** Route page: a link path from another start point. Thin: it is not a walk of its own. */
+export const ACCESS_PATH = { color: GREEN, weight: 3, opacity: 0.9, dashArray: '2 7' };
 /** Invisible wide line over a trace: a finger does not have to hit the thin visible line. */
 /** Direction arrows: white chevrons on a green outline, in the "arrows" pane. Same green as LINE, so the topo map turns them blue too. */
 export const ARROW_OUTLINE = { color: GREEN, weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round', pane: 'arrows', interactive: false } as const;

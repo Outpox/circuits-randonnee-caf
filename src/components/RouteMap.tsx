@@ -2,7 +2,7 @@ import 'leaflet/dist/leaflet.css';
 import type * as Leaflet from 'leaflet';
 import { createEffect, createSignal, onSettled, Show } from 'solid-js';
 import { chevrons, type Pt } from '../lib/arrows';
-import { addFullscreenControl, addResetViewControl, ARROW, ARROW_OUTLINE, ARROW_SPACING, ARROW_TWO_WAY, ARROWS_NAME, createIgnMap, STEPS_NAME, GREEN, HIT, LINE, ORANGE, OTHER_PATH, toLatLng, type FullscreenEvent } from '../lib/ign';
+import { ACCESS_PATH, addFullscreenControl, addResetViewControl, ARROW, ARROW_OUTLINE, ARROW_SPACING, ARROW_TWO_WAY, ARROWS_NAME, createIgnMap, STEPS_NAME, GREEN, HIT, LINE, ORANGE, OTHER_PATH, toLatLng, type FullscreenEvent } from '../lib/ign';
 import { findPath, type RoutePath } from '../lib/paths';
 import { nearestByPosition } from '../lib/profile';
 import type { RouteDetail } from '../lib/types';
@@ -19,6 +19,9 @@ import type { RouteDetail } from '../lib/types';
  * Paths (src/lib/paths.ts): the selected one is drawn solid green, the
  * others dashed grey under it (where they share the way, only the green line
  * shows). The mouse on a grey path shows its name; a click selects it.
+ *
+ * The start marker follows the selected path (a variant can have its own start).
+ * Link paths from another start point: a thin dotted line and a white start point.
  *
  * Link with the elevation profile of the selected path: an orange point shows
  * the profile point `cursor`; the mouse along the path (or a tap on it) gives
@@ -42,7 +45,7 @@ export interface RouteMapProps {
   onStep: (n: number) => void;
 }
 
-/** Step 1 closer than this to the start point sits on it. */
+/** A step closer than this to the start point stands for it (step 1 moves onto it). */
 const START_MERGE_M = 150;
 
 interface Drawn {
@@ -88,7 +91,12 @@ export default function RouteMap(props: RouteMapProps) {
       for (const [pid, { hit }] of d.layers) if (pid !== id) hit.addTo(d.map);
       d.layers.get(id)?.hit.addTo(d.map);
       d.layers.get(id)?.line.bringToFront();
-      d.start.bringToFront();
+      const { start } = selectedPath();
+      d.start.setLatLng([start.lat, start.lon]).setTooltipContent(`Départ : ${start.label}`).bringToFront();
+      // The step on the start point hides the marker, so it takes its look: step 1, or another step for a variant with its own start.
+      const near = [...d.steps.values()].filter((m) => m.getLatLng().distanceTo([start.lat, start.lon]) < START_MERGE_M);
+      const at = near.sort((a, b) => a.getLatLng().distanceTo([start.lat, start.lon]) - b.getLatLng().distanceTo([start.lat, start.lon]))[0];
+      for (const m of d.steps.values()) m.getElement()?.classList.toggle('is-start', m === at);
       d.arrows();
     },
   );
@@ -186,6 +194,12 @@ export default function RouteMap(props: RouteMapProps) {
         // oxlint-disable-next-line solid/reactivity
         hit.on('mouseout', () => isSelected() && props.onCursor(null));
         layers.set(p.id, { line, hit, title: p.title });
+      }
+      for (const a of r.access) {
+        const label = `Autre départ : ${a.start.label}`;
+        const line = L.polyline(toLatLng(a.track), ACCESS_PATH).bindTooltip(`Liaison depuis ${a.start.label}`, { sticky: true }).addTo(map);
+        bounds.extend(line.getBounds());
+        L.circleMarker([a.start.lat, a.start.lon], { radius: 7, color: GREEN, weight: 3, fillColor: '#fff', fillOpacity: 1 }).bindTooltip(label).addTo(map);
       }
       const start = L.circleMarker([r.start.lat, r.start.lon], { radius: 9, color: '#fff', weight: 3, fillColor: GREEN, fillOpacity: 1 })
         .bindTooltip(`Départ : ${r.start.label}`)

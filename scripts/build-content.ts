@@ -11,15 +11,15 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { marked } from 'marked';
-import { ContentError, splitFrontMatter, validateFrontMatter } from './lib/content.ts';
+import { ContentError, splitFrontMatter, validateFrontMatter, type StartFrontMatter } from './lib/content.ts';
 import { GAIN_THRESHOLD, officialFigures, scaleProfile } from './lib/figures.ts';
 import { ElevationCache, IGN_GAIN_THRESHOLD } from './lib/elevation.ts';
-import { computeStats, elevationProfile, parseGpx, round, simplify, stepsFrom, stripTimes, type TrackPoint, type TrackStats } from './lib/gpx.ts';
+import { computeStats, cumulativeDistances, elevationProfile, haversine, parseGpx, round, simplify, stepsFrom, stripTimes, type TrackPoint, type TrackStats } from './lib/gpx.ts';
 import { numberSteps } from './lib/steps.ts';
 import { boxHistory } from './lib/history.ts';
 import { processPhoto } from './lib/photos.ts';
 import { shareOverlay, writeShareImage } from './lib/shareImage.ts';
-import type { Download, Photo, ProfilePoint, RouteDetail, RouteSummary, VariantDetail } from '../src/lib/types.ts';
+import type { AccessPath, Download, Photo, ProfilePoint, RouteDetail, RouteSummary, StartPoint, VariantDetail } from '../src/lib/types.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CONTENT = join(ROOT, 'content/routes');
@@ -61,6 +61,14 @@ interface Built {
   detail: RouteDetail;
   order: number;
   warnings: string[];
+}
+
+/** A variant that starts farther than this from the route's start needs its own "start:"; a link path must end this close to the route. */
+const FAR_START_M = 150;
+
+/** Coordinates default to the first point of the trace. */
+function startPoint(s: StartFrontMatter, first: TrackPoint): StartPoint {
+  return { lat: round(s.lat ?? first.lat, 5), lon: round(s.lon ?? first.lon, 5), label: s.label };
 }
 
 async function buildRoute(slug: string): Promise<Built> {
@@ -141,6 +149,7 @@ async function buildRoute(slug: string): Promise<Built> {
         profile: null,
         download: null,
         waymark: v.waymark,
+        start: null,
       });
       continue;
     }
@@ -166,6 +175,32 @@ async function buildRoute(slug: string): Promise<Built> {
       profile: scaleProfile(vp, vf.kmScale),
       download: { kind: 'gpx', label: `GPX ${v.title}`, href: `${base}/${name}`, bytes: Buffer.byteLength(pub) },
       waymark: v.waymark,
+      start: v.start ? startPoint(v.start, pts[0]) : null,
+    });
+    const offset = Math.round(haversine(pts[0], points[0]));
+    if (!v.start && offset > FAR_START_M) warnings.push(`variant "${v.id}": starts ${offset} m from the route's start, add "start:" with a label`);
+  }
+
+  // Link paths from another start point: acces-<id>.gpx.
+  const access: AccessPath[] = [];
+  for (const a of fm.access) {
+    const file = join(dir, `acces-${a.id}.gpx`);
+    if (!existsSync(file)) throw new ContentError(`access "${a.id}": acces-${a.id}.gpx is missing`);
+    const xml = readFileSync(file, 'utf8');
+    const pts = parseGpx(xml).points;
+    const end = pts[pts.length - 1];
+    const gap = Math.round(Math.min(...points.map((p) => haversine(p, end))));
+    if (gap > FAR_START_M) warnings.push(`access "${a.id}": its end is ${gap} m from the route, check the direction of the trace`);
+    const name = `caf-nancy-${slug}-acces-${a.id}.gpx`;
+    const pub = stripTimes(xml);
+    writeFileSync(join(out, name), pub);
+    access.push({
+      id: a.id,
+      start: startPoint({ label: a.label }, pts[0]),
+      summary: a.summary,
+      distanceKm: a.distanceKm ?? round(cumulativeDistances(pts)[pts.length - 1] / 1000, 1),
+      track: simplify(pts, DETAIL_TOLERANCE),
+      download: { kind: 'gpx', label: `GPX liaison depuis ${a.label}`, href: `${base}/${name}`, bytes: Buffer.byteLength(pub) },
     });
   }
   for (const f of readdirSync(dir)) {
@@ -190,11 +225,7 @@ async function buildRoute(slug: string): Promise<Built> {
     waymark: fm.waymark,
     tags: fm.tags,
     months: fm.months,
-    start: {
-      lat: round(fm.start?.lat ?? first.lat, 5),
-      lon: round(fm.start?.lon ?? first.lon, 5),
-      label: fm.start?.label ?? fm.commune,
-    },
+    start: startPoint({ ...fm.start, label: fm.start?.label ?? fm.commune }, first),
     bbox: stats.bbox.map((v) => round(v, 5)) as RouteSummary['bbox'],
     line: simplify(points, OVERVIEW_TOLERANCE),
     cover: photos[0] ?? null,
@@ -214,6 +245,7 @@ async function buildRoute(slug: string): Promise<Built> {
     downloads,
     photos,
     variants,
+    access,
   };
 
   if (!fm.waymark) warnings.push('no waymark (add "waymark: anneau bleu" to index.md)');

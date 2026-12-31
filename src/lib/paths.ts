@@ -1,4 +1,4 @@
-import type { Download, LonLat, ProfilePoint, RouteDetail } from './types';
+import type { Download, LonLat, ProfilePoint, RouteDetail, StartPoint } from './types';
 import type { Waymark } from './waymark';
 
 /**
@@ -24,6 +24,8 @@ export interface RoutePath {
   download: Download | null;
   /** Painted signs of this path; null when unknown. */
   waymark: Waymark | null;
+  /** A variant can start at another place than the route. */
+  start: StartPoint;
 }
 
 export const MAIN_PATH = '';
@@ -44,6 +46,7 @@ export function routePaths(r: RouteDetail): RoutePath[] {
     profile: r.profile,
     download: r.downloads.find((d) => d.kind === 'gpx') ?? null,
     waymark: r.waymark,
+    start: r.start,
   };
   const variants: RoutePath[] = [];
   for (const v of r.variants) {
@@ -62,6 +65,7 @@ export function routePaths(r: RouteDetail): RoutePath[] {
       profile: v.profile,
       download: v.download,
       waymark: v.waymark,
+      start: v.start ?? r.start,
     });
   }
   return [main, ...variants];
